@@ -48,7 +48,7 @@
 }
 
 .score-matrix .score-matrix-group {
-  border-bottom: 1px solid #c7d2ce;
+  border-bottom: 1px solid var(--line);
   padding: .9rem .3rem .35rem;
   text-align: left;
   font-weight: 650;
@@ -60,9 +60,9 @@
 
 .score-matrix .score-matrix-band-0 { color: #fff; background: #075669; }
 .score-matrix .score-matrix-band-1 { color: #fff; background: #286d7d; }
-.score-matrix .score-matrix-band-2 { color: #152e38; background: #afd1d8; }
-.score-matrix .score-matrix-band-3 { color: #152e38; background: #d1e5e9; }
-.score-matrix .score-matrix-band-4 { color: #152e38; background: #e8f0f4; }
+.score-matrix .score-matrix-band-2 { color: #152e38; background: var(--score-band-2, #afd1d8); }
+.score-matrix .score-matrix-band-3 { color: #152e38; background: var(--score-band-3, #d1e5e9); }
+.score-matrix .score-matrix-band-4 { color: #152e38; background: var(--score-band-4, #e8f0f4); }
 
 .score-matrix .score-matrix-best {
   outline: 1px solid currentColor;

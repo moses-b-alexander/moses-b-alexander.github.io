@@ -6,22 +6,39 @@
   <meta name="description" content="About and contact information for Moses B. Alexander.">
   <title>Moses B. Alexander · About</title>
   <link rel="stylesheet" href="assets/portfolio/site.css">
+  <link rel="stylesheet" href="assets/portfolio/appearance.css">
+  <link id="dark-palette" rel="stylesheet" href="assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <script src="assets/portfolio/appearance.js"></script>
   <script src="assets/portfolio/site.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
-    <nav class="nav shell" aria-label="Main navigation">
-      <a class="tab current" href="index.html" aria-current="page">About</a>
-      <details class="nav-projects">
-        <summary class="tab">Projects</summary>
-        <div class="menu">
-          <a href="projects/doctoral-thesis/index.html">Doctoral thesis</a>
-          <a href="https://moses-b-alexander.github.io/cincog-experiments/">Cincog · Missing Letters</a>
-        </div>
-      </details>
-      <a class="tab" href="miscellaneous/">Miscellaneous</a>
-    </nav>
+    <div class="mast-inner shell">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="tab current" href="index.html" aria-current="page">About</a>
+        <details class="nav-projects">
+          <summary class="tab">Projects</summary>
+          <div class="menu">
+            <a href="projects/doctoral-thesis/index.html">Doctoral thesis</a>
+            <a href="https://moses-b-alexander.github.io/cincog-experiments/">Cincog · Missing Letters</a>
+          </div>
+        </details>
+        <a class="tab" href="miscellaneous/">Miscellaneous</a>
+      </nav>
+      <div class="appearance-controls" role="group" aria-label="Appearance">
+        <label id="theme-control" hidden>Theme
+          <select id="theme">
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <label id="font-control" hidden>Font
+          <select id="font">
+            <option value="system">System sans</option><option value="serif">Serif</option><option value="mono">Monospace</option>
+          </select>
+        </label>
+      </div>
+    </div>
   </header>
   <main class="shell about" id="main">
     <h1>Moses B. Alexander</h1>

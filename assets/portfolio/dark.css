@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  --paper: #10191f;
+  --panel: #17242c;
+  --ink: #eef4f6;
+  --muted: #b5c6ce;
+  --accent: #88d7f5;
+  --teal: #64d8d1;
+  --line: #40535f;
+  --tint: #1e303b;
+  --focus: #ffd181;
+  --control-border: #7d949f;
+  --chart-rule: #839eac;
+  --score-band-2: #6e9ca8;
+  --score-band-3: #8eafb9;
+  --score-band-4: #aac6cb;
+}

@@ -1,0 +1,27 @@
+:root[data-font="serif"] { font-family: Georgia, "Times New Roman", serif; }
+:root[data-font="mono"] { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+.appearance-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.appearance-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.appearance-controls [hidden] { display: none; }
+.appearance-controls select {
+  min-height: 2.5rem;
+  padding: .3rem .45rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--control-border, #738690);
+  border-radius: .375rem;
+  font: inherit;
+}
+@media print { .appearance-controls { display: none; } }
