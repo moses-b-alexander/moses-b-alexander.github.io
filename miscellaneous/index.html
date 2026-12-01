@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Five projects by Moses B. Alexander, explained through worked examples in Haskell, Python, Rust, C++, and computer vision.">
+  <title>Miscellaneous · Moses B. Alexander</title>
+  <link rel="stylesheet" href="../assets/portfolio/site.css">
+  <link rel="stylesheet" href="examples.css">
+  <script src="../assets/portfolio/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <nav class="nav shell" aria-label="Main navigation">
+      <a class="tab" href="../">About</a>
+      <details class="nav-projects">
+        <summary class="tab">Projects</summary>
+        <div class="menu">
+          <a href="../projects/doctoral-thesis/">Doctoral thesis</a>
+          <a href="https://moses-b-alexander.github.io/cincog-experiments/">Cincog · Missing Letters</a>
+        </div>
+      </details>
+      <a class="tab current" href="./" aria-current="page">Miscellaneous</a>
+    </nav>
+  </header>
+  <main class="shell examples" id="main">
+    <header class="examples-intro">
+      <h1>Miscellaneous</h1>
+      <p class="lead">Five small projects, from asking a compiler a true-or-false question to reading a round of Valorant from its broadcast.</p>
+    </header>
+    <nav class="jump" aria-label="Worked examples">
+      <a href="#haskell">Haskell</a>
+      <a href="#python">Python</a>
+      <a href="#rust">Rust</a>
+      <a href="#cpp">C++</a>
+      <a href="#valytix">Valytix</a>
+    </nav>
+
+    <section class="example" id="haskell" aria-labelledby="haskell-question">
+      <div class="question">
+        <p class="meta">Haskell · Type families</p>
+        <h2 id="haskell-question">Can a compiler work out whether an expression is true?</h2>
+        <p>Yes. The program uses one type for true and another for false. GHC works out which one an expression has while checking the program, before it runs.</p>
+        <p class="sources"><a href="https://github.com/moses-b-alexander/simple-type-level-bool-exprs/blob/cc798e3d3d72193bdf44182b22eadf3e9edda3a2/Main.hs">Read the Haskell source</a></p>
+      </div>
+      <figure class="worked">
+        <figcaption>One negation, in words and in types</figcaption>
+        <p class="formula">NOT false <span aria-hidden="true">→</span> <strong>true</strong></p>
+        <p class="type-rule"><code>Rdc (Neg F) → Rdcd T</code></p>
+        <p><code>Rdc</code> is a closed type family, a set of rules the compiler follows. Here <code>F</code> stands for false and <code>Rdcd T</code> marks a result of true.</p>
+        <div class="nested-example">
+          <h3>The nested expression behind <code>a</code></h3>
+          <p class="expression"><code>Neg (And (Or T (If T F)) T)</code></p>
+          <p>The OR is true because its first input is true. That leaves true AND true. The outer negation turns the result into false.</p>
+          <dl class="annotations">
+            <div><dt>Accepted</dt><dd><code>a :: F</code></dd></div>
+            <div><dt>Rejected</dt><dd><code>a :: T</code></dd></div>
+          </dl>
+          <details class="evidence">
+            <summary>GHC 9.10.3 diagnostic</summary>
+            <pre><code>[GHC-83865]
+Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
+          </details>
+        </div>
+      </figure>
+    </section>
+
+    <section class="example" id="python" aria-labelledby="python-question">
+      <div class="question">
+        <p class="meta">Python · Integer optimization</p>
+        <h2 id="python-question">Can four smaller packs beat the $100 pack?</h2>
+        <p>Yes, by 120 units of premium currency. With all first-purchase bonuses available in this historical Genshin Impact price list, the best $100 basket contains one pack each at $50, $30, $15, and $5.</p>
+        <p>Each pack size earns its bonus once. After all bonuses are spent, the $100 pack gives 8,080 units and is the best single or combined purchase for that budget.</p>
+        <p class="sources"><a href="https://github.com/moses-b-alexander/gacha_premium_currency_optimal_allocation/blob/ba24bd0b372a6f79c111723f8c7edcb966a42ea6/main.py">Read the Python optimization</a></p>
+      </div>
+      <figure class="worked">
+        <figcaption>Premium currency for a $100 budget</figcaption>
+        <div class="pack-comparison">
+          <h3>With first-purchase bonuses</h3>
+          <div class="bar-row best"><span>$50 + $30 + $15 + $5</span><b>13,080</b><div class="track" aria-hidden="true"><i style="--width: 100%"></i></div></div>
+          <div class="bar-row"><span>One $100 pack</span><b>12,960</b><div class="track" aria-hidden="true"><i style="--width: 99.08%"></i></div></div>
+          <h3>After the bonuses are spent</h3>
+          <div class="bar-row"><span>$50 + $30 + $15 + $5</span><b>7,540</b><div class="track" aria-hidden="true"><i style="--width: 57.65%"></i></div></div>
+          <div class="bar-row best"><span>One $100 pack</span><b>8,080</b><div class="track" aria-hidden="true"><i style="--width: 61.77%"></i></div></div>
+        </div>
+        <details class="evidence price-list">
+          <summary>Historical pack table</summary>
+          <table>
+            <caption>Currency per pack, including any applicable bonus</caption>
+            <thead><tr><th scope="col">Pack</th><th scope="col">First purchase</th><th scope="col">Later purchase</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">$1</th><td>120</td><td>60</td></tr>
+              <tr><th scope="row">$5</th><td>600</td><td>330</td></tr>
+              <tr><th scope="row">$15</th><td>1,960</td><td>1,090</td></tr>
+              <tr><th scope="row">$30</th><td>3,960</td><td>2,240</td></tr>
+              <tr><th scope="row">$50</th><td>6,560</td><td>3,880</td></tr>
+              <tr><th scope="row">$100</th><td>12,960</td><td>8,080</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+    </section>
+
+    <section class="example" id="rust" aria-labelledby="rust-question">
+      <div class="question">
+        <p class="meta">Rust · Satisfiability</p>
+        <h2 id="rust-question">Is there any assignment that makes this rule true?</h2>
+        <p>For <code>x AND NOT x</code>, both choices fail. Change AND to OR, and the first choice succeeds. A satisfiability solver needs only one assignment that works.</p>
+        <p>The archived solver tries true first. If that choice fails, it goes back and tries false.</p>
+        <p class="sources"><a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/expr.rs">Read the Rust solver</a> <a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/test.rs">See the two inputs</a></p>
+      </div>
+      <figure class="worked">
+        <figcaption>Two rules, the same two choices</figcaption>
+        <div class="traces">
+          <div class="trace">
+            <h3><code>x AND NOT x</code></h3>
+            <ul>
+              <li><strong>x = true</strong><span>true AND false → false</span></li>
+              <li><strong>x = false</strong><span>false AND true → false</span></li>
+            </ul>
+            <p>Contradiction. Both branches fail.</p>
+          </div>
+          <div class="trace">
+            <h3><code>x OR NOT x</code></h3>
+            <ul>
+              <li><strong>x = true</strong><span>true OR false → true</span></li>
+              <li class="skipped"><strong>x = false · skipped</strong><span>false OR true would also give true</span></li>
+            </ul>
+            <p><code>x = true</code> satisfies the rule on the first try.</p>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="example" id="cpp" aria-labelledby="cpp-question">
+      <div class="question">
+        <p class="meta">C++ · Graph traversal</p>
+        <h2 id="cpp-question">How many vertices can we reach from here?</h2>
+        <p>Starting at A reaches four of the five vertices. A breadth-first search puts each newly discovered neighbor at the back of a queue. When the queue empties, the count is the size of A’s connected component.</p>
+        <p>The original experiment repeated this check on random graphs with 40 vertices. It counted a graph as a success if some starting vertex could reach at least 30 vertices, including itself.</p>
+        <p class="sources"><a href="https://github.com/moses-b-alexander/CSCI-303-projs/blob/d95a815cae0d174696b274cd78a4d0c4f372fa71/random_graph.cpp">Read the C++ graph experiment</a></p>
+      </div>
+      <figure class="worked">
+        <figcaption>The frontier after processing A</figcaption>
+        <svg class="graph" viewBox="0 0 330 110" role="img" aria-labelledby="graph-title graph-desc">
+          <title id="graph-title">Breadth-first search on five vertices</title>
+          <desc id="graph-desc">Undirected edges connect A to B, A to C, and B to D. A has been processed. B and C, shown with double rings, are queued. D is still undiscovered and E is isolated.</desc>
+          <path class="edges" d="M40 55 127 27 218 27 M40 55 127 83"/>
+          <g class="processed"><circle cx="40" cy="55" r="17"/><text x="40" y="55">A</text></g>
+          <g class="queued"><circle cx="127" cy="27" r="20"/><circle cx="127" cy="27" r="15"/><text x="127" y="27">B</text></g>
+          <g class="queued"><circle cx="127" cy="83" r="20"/><circle cx="127" cy="83" r="15"/><text x="127" y="83">C</text></g>
+          <g><circle cx="218" cy="27" r="17"/><text x="218" y="27">D</text></g>
+          <g><circle cx="286" cy="82" r="17"/><text x="286" y="82">E</text></g>
+        </svg>
+        <p>A has been processed. B and C are the frontier, marked with double rings. They are queued to be explored. E has no edges.</p>
+        <table class="queue">
+          <caption>Queue, front to back, and running component size</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">Queue</th><th scope="col">Size</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Start at A</th><td>A</td><td>1</td></tr>
+            <tr class="current-step"><th scope="row">Process A</th><td>B, C</td><td>3</td></tr>
+            <tr><th scope="row">Process B</th><td>C, D</td><td>4</td></tr>
+            <tr><th scope="row">Process C</th><td>D</td><td>4</td></tr>
+            <tr><th scope="row">Process D</th><td>Empty</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </figure>
+    </section>
+
+    <section class="example" id="valytix" aria-labelledby="valytix-question">
+      <div class="question">
+        <p class="meta">Valytix · Computer vision</p>
+        <h2 id="valytix-question">How does a broadcast overlay become a round record?</h2>
+        <p>In a 2021 Valorant broadcast on Icebox, Valytix recorded a spike plant at frame 37. The attackers went on to eliminate the defenders and win the round.</p>
+        <p>The program compares small reference images of score digits and icons with fixed regions of each frame. A match for the planted-spike icon marks a plant. Changes in the score help establish the round boundary and winner.</p>
+        <p class="sources"><a href="https://github.com/moses-b-alexander/valytix/blob/0251b5ceeac77045bc32612d8f09485ffa5bae47/src/game/minimap.py">Read the template matcher</a> <a href="https://github.com/moses-b-alexander/valytix/blob/0251b5ceeac77045bc32612d8f09485ffa5bae47/output/one_round.txt">Inspect the archived round</a></p>
+      </div>
+      <figure class="worked">
+        <figcaption>Icebox · Round 1</figcaption>
+        <div class="broadcast" role="img" aria-label="Illustration of a broadcast overlay with the left attacking side, the right defending side, and a planted-spike indicator in the center.">
+          <div class="broadcast-sides"><span>Attack</span><span>Defense</span></div>
+          <div class="broadcast-icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32"><path d="M18 3 29 27 18 33 7 27Z M18 3v30 M7 27l11-8 11 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <b>Spike planted</b>
+          </div>
+        </div>
+        <p class="illustration-label">Broadcast overlay illustration</p>
+        <dl class="record">
+          <div><dt>MAP</dt><dd>ICEBOX</dd></div>
+          <div><dt>NUMBER</dt><dd>1</dd></div>
+          <div><dt>PLANTED</dt><dd>37</dd></div>
+          <div><dt>WINNER</dt><dd>L</dd></div>
+          <div><dt>RESULT</dt><dd>ATK_PLANT_ELIM</dd></div>
+        </dl>
+        <p class="record-note"><code>L</code> identifies the left side, which attacked in round 1.</p>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

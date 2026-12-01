@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Results and original figures from a 45-model comparison of spatiotemporal graph neural networks for forecasting air pollution in Beijing.">
-  <title>Forecasting Beijing’s air pollution · Moses B. Alexander</title>
+  <meta name="description" content="How well can 36 sensor stations forecast fine particle pollution four hours ahead? Explore 45 architectures, their test scores and the original figures from Moses B. Alexander’s doctoral thesis.">
+  <title>Forecasting urban air pollution · Moses B. Alexander</title>
   <link rel="stylesheet" href="../../assets/portfolio/site.css">
   <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css">
   <script src="../../assets/portfolio/site.js" defer></script>
+  <script src="architecture.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -21,57 +22,115 @@
           <a href="https://moses-b-alexander.github.io/cincog-experiments/">Cincog · Missing Letters</a>
         </div>
       </details>
+      <a class="tab" href="/miscellaneous/">Miscellaneous</a>
     </nav>
   </header>
 <main class="shell" id="main">
     <div class="hero">
       <div>
         <p class="meta">Doctoral thesis · 2025</p>
-        <h1>Forecasting Beijing’s air pollution</h1>
-        <p class="lead">Can a network of air-quality sensors predict fine particle pollution four hours ahead? I tested 45 neural network architectures on hourly PM<sub>2.5</sub> readings from 36 Beijing stations.</p>
+        <h1>Forecasting urban air pollution</h1>
+        <p class="lead">How well can a network of 36 sensors forecast fine particle pollution four hours ahead? I compared 45 models on readings from Microsoft Research’s Urban Air project. The best cut average forecast error by 18.1% against its matched baseline.</p>
         <p class="study">Moses B. Alexander · The George Washington University</p>
       </div>
       <figure class="comparison">
-        <figcaption>How the best model improved</figcaption>
+        <figcaption>One layer pair, three test scores</figcaption>
         <div class="unit">DiffConv + LSTM · test MAE · lower is better</div>
         <div class="bars">
           <div class="bar-row">
-            <span>Baseline</span><b>23.189</b>
+            <span>DL-1 · Baseline</span><b>23.189</b>
             <div class="track" aria-hidden="true"><i style="--width:92.756%"></i></div>
           </div>
           <div class="bar-row">
-            <span>Concatenative encoding</span><b>21.474</b>
+            <span>DL-3 · Concat</span><b>21.474</b>
             <div class="track" aria-hidden="true"><i style="--width:85.896%"></i></div>
           </div>
           <div class="bar-row best">
-            <span>Encoding + attention</span><b>19.000</b>
+            <span>DL-5 · Concat + attention</span><b>19.000</b>
             <div class="track" aria-hidden="true"><i style="--width:76.000%"></i></div>
           </div>
         </div>
-        <p>Combining positional encoding with attention reduced error by <strong>18.1%</strong> against the same architecture’s baseline.</p>
+        <p>Mean absolute error (MAE) is the average size of a forecast’s miss, regardless of direction. DL-5 scored <strong>18.1% lower</strong> than DL-1 on the held-out test readings.</p>
       </figure>
     </div>
     <nav class="jump" aria-label="On this page">
-      <a href="#findings">Findings</a><a href="#scores">Model scores</a><a href="#figures">Original figures</a><a href="#sources">Sources</a>
+      <a href="#findings">Findings</a><a href="#architecture">Architecture</a><a href="#scores">Model scores</a><a href="#figures">Original figures</a><a href="#sources">Sources</a>
     </nav>
     <section class="section" id="findings">
       <h2>Findings</h2>
       <div class="body findings">
         <div><h3>Two diffusion models led the field</h3>
-          <p>Diffusion convolution lets a forecast draw on readings from neighboring stations. Paired with long short-term memory (LSTM), concatenative positional encoding and attention, it achieved the lowest mean absolute error (MAE), <strong>19.000</strong>. A gated recurrent unit (GRU) with additive encoding and attention came second at <strong>19.482</strong> and used 18.2 million parameters compared with the winner’s 23.1 million.</p></div>
+          <p>Both leaders drew on nearby stations with diffusion convolution. The winner, DL-5, used long short-term memory (LSTM) to follow each station over time. Runner-up DG-4 used a gated recurrent unit (GRU) with additive encoding and attention. It scored <strong>19.482</strong>, 17.8% below its DG-1 baseline of 23.703, using 18.2 million parameters to the winner’s 23.1 million.</p></div>
         <div><h3>The same design choice could also raise error</h3>
-          <p>With a plain recurrent layer (RNN), adding concatenative encoding and attention raised MAE from 20.818 to 32.198 for graph convolution and from 20.086 to 31.524 for diffusion convolution. The graph-attention version improved slightly, from 22.232 to 21.531.</p></div>
+          <p>With a plain recurrent layer (RNN), concatenative encoding and attention raised error for two layer pairs. CR-5 scored 54.7% higher than CR-1 (32.198 vs. 20.818) and DR-5 scored 56.9% higher than DR-1 (31.524 vs. 20.086). With a graph-attention layer, AR-5 scored 3.2% lower than AR-1 (21.531 vs. 22.232).</p></div>
         <div><h3>How the comparison worked</h3>
-          <p>Each model used 20 hours of observations to forecast the next four. The Beijing data span May 2014 through April 2015. Crossing three spatial layers with three recurrent layers and five encoding and attention settings gave 45 architectures. Each reported score averages three trials on the held-out test data.</p></div>
+          <p>Each model saw 20 hours of fine particle (PM<sub>2.5</sub>) readings to forecast the next four hours at every station. Observations span May 2014 through April 2015. Three spatial layers, three recurrent layers and five encoding and attention settings gave 45 architectures. Each score averages three trials on held-out test data.</p></div>
+      </div>
+    </section>
+    <section class="section" id="architecture">
+      <h2>Inside a forecast</h2>
+      <div class="body">
+        <p class="intro">Follow one station from its last 20 hourly readings to its next four predictions. Choose a model to see where it draws on neighbors, past hours and position in the network.</p>
+        <div class="figure-control architecture-control" hidden>
+          <label for="architecture-select">Model architecture</label>
+          <select id="architecture-select" aria-controls="architecture-diagram"></select>
+        </div>
+        <figure id="architecture-diagram" class="architecture-diagram" aria-labelledby="architecture-title">
+          <figcaption>
+            <h3 id="architecture-title">DL-5 · DiffConv + LSTM</h3>
+            <p id="architecture-result" aria-live="polite">Test MAE 19.000 · 18.1% lower than DL-1 (23.189).</p>
+          </figcaption>
+          <ol class="architecture-path" aria-label="Forecast from input to output">
+            <li>
+              <svg aria-hidden="true"><use href="flow.svg#observations"/></svg>
+              <strong>20 hours in</strong><span>Collect hourly particle readings across all 36 stations.</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use id="architecture-input-icon" href="flow.svg#concat"/></svg>
+              <strong id="architecture-encoding">Join position features</strong><span id="architecture-encoding-detail">Place each reading beside learned features for the hour’s place in the window, station connections and station degree. Append temperature features.</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="flow.svg#stations"/></svg>
+              <strong id="architecture-spatial">DiffConv · across stations</strong><span id="architecture-spatial-detail">At each hour, two diffusion layers trace paths through the station graph to combine readings from connected stations.</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="flow.svg#history"/></svg>
+              <strong id="architecture-temporal">LSTM · across hours</strong><span id="architecture-temporal-detail">For each station, an LSTM steps through the 20 hourly representations. Gates control what its memory keeps or forgets.</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use id="architecture-readout-icon" href="flow.svg#attention"/></svg>
+              <strong id="architecture-readout">Attend across stations and hours</strong><span id="architecture-readout-detail">Four attention heads weight the station-hour states against one another. Average the resulting 20 states for each station.</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="flow.svg#forecast"/></svg>
+              <strong>4 hours out</strong><span>A linear layer maps each station’s summary to four PM<sub>2.5</sub> predictions, one for each coming hour.</span>
+            </li>
+          </ol>
+        </figure>
+        <p class="source-note"><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis/blob/f9aa0c80d0a9156ccb2fdc1b2ed1dcccce173243/src/main.py#L123-L1117">Architecture definitions in the experiment code</a></p>
       </div>
     </section>
     <section class="section" id="scores">
       <h2>Model scores</h2>
       <div class="body">
         <figure class="score-matrix" aria-labelledby="score-matrix-caption">
-          <figcaption id="score-matrix-caption">Test mean absolute error by architecture and encoding strategy</figcaption>
-          <p class="score-matrix-note" id="score-matrix-note">Each score is the average of three trials. Darker cells indicate lower error. The outlined score is the lowest overall.</p>
-          <table aria-labelledby="score-matrix-caption" aria-describedby="score-matrix-note">
+          <figcaption id="score-matrix-caption">Test MAE by architecture and encoding strategy</figcaption>
+          <p class="score-matrix-note" id="score-matrix-note">Read across a row to hold the spatial and temporal layers fixed. Darker cells indicate lower error. The outlined 19.000 is the lowest score overall.</p>
+          <ol class="score-matrix-key" id="score-matrix-key" aria-label="Heatmap column definitions">
+            <li><strong>Baseline</strong> uses the sensor and temperature features alone, with no positional encoding or extra attention layer.</li>
+            <li><strong>Add</strong> is additive positional encoding. Corresponding values in the reading and position features are added.</li>
+            <li><strong>Concat</strong> is concatenative positional encoding. Reading and position features are joined side by side.</li>
+            <li><strong>Add + attention</strong> uses Add at the input and applies attention across stations and hours after the recurrent layer.</li>
+            <li><strong>Concat + attention</strong> joins the input features and applies the same attention after the recurrent layer.</li>
+          </ol>
+          <ul class="score-scale" aria-label="Test MAE color scale, from lowest to highest">
+            <li class="score-matrix-band-0">Under 20</li>
+            <li class="score-matrix-band-1">20–&lt;22</li>
+            <li class="score-matrix-band-2">22–&lt;24</li>
+            <li class="score-matrix-band-3">24–&lt;26</li>
+            <li class="score-matrix-band-4">26 or more</li>
+          </ul>
+          <table aria-labelledby="score-matrix-caption" aria-describedby="score-matrix-note score-matrix-key">
             <thead>
               <tr>
                 <th scope="col" class="score-matrix-row-label">Temporal layer</th>
@@ -170,13 +229,6 @@
               </tr>
             </tbody>
           </table>
-          <ol class="score-matrix-key" aria-label="Model variants">
-            <li>Baseline</li>
-            <li>Additive positional encoding</li>
-            <li>Concatenative positional encoding</li>
-            <li>Additive positional encoding with attention</li>
-            <li>Concatenative positional encoding with attention</li>
-          </ol>
         </figure>
         <p class="downloads"><a href="results.csv" download>Download the full results table (CSV)</a></p>
       </div>
@@ -333,6 +385,7 @@
       <div class="body">
         <p>Moses B. Alexander (2025). <cite>Evaluating Spatiotemporal Graph Neural Network Architectural Design for Urban Air Pollution Forecasting.</cite> Doctor of Engineering praxis, The George Washington University.</p>
         <ul class="source-list">
+          <li><a href="https://www.microsoft.com/en-us/research/project/urban-air/">Urban Air sensor observations · Microsoft Research</a></li>
           <li><a href="https://www.proquest.com/dissertations-theses/evaluating-spatiotemporal-graph-neural-network/docview/3237654380/se-2">Dissertation on ProQuest</a></li>
           <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis">Experiment code and documentation on GitHub</a></li>
           <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis/blob/f9aa0c80d0a9156ccb2fdc1b2ed1dcccce173243/experiment.zip">Original experiment archive</a></li>
