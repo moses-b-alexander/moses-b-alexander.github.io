@@ -1,15 +1,3 @@
-const projectMenu = document.querySelector(".nav-projects");
-
-document.addEventListener("click", (event) => {
-  if (!projectMenu.contains(event.target)) projectMenu.open = false;
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && projectMenu.open) {
-    projectMenu.open = false;
-    projectMenu.querySelector("summary").focus();
-  }
-});
-
 const figureSelect = document.getElementById("figure-select");
 if (figureSelect) {
   const figureImage = document.getElementById("figure-image");

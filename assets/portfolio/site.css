@@ -25,22 +25,6 @@ a:hover { text-decoration-thickness: 2px; }
 .skip { position: absolute; top: -5rem; left: var(--gutter); z-index: 4; background: var(--panel); padding: .5rem; }
 .skip:focus { top: .4rem; }
 .shell { width: min(100%, 76rem); margin-inline: auto; padding-inline: var(--gutter); }
-.mast { border-bottom: 1px solid var(--line); }
-.mast-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: 2rem; }
-.mast .appearance-controls { margin-block: .45rem; }
-.mast .appearance-controls:not(:has(label:not([hidden]))) { display: none; }
-.nav { display: flex; align-items: stretch; gap: clamp(1rem, 4vw, 1.6rem); font-size: .95rem; }
-.tab { display: flex; gap: .55rem; align-items: center; min-height: 3.8rem; width: fit-content; border-block: 2px solid transparent; color: var(--muted); text-decoration: none; cursor: pointer; }
-.tab.current { border-bottom-color: var(--teal); color: var(--ink); font-weight: 700; }
-.tab:hover, .menu a:hover { color: var(--accent); }
-.nav-projects { position: relative; }
-.nav-projects summary { list-style: none; }
-.nav-projects summary::-webkit-details-marker { display: none; }
-.nav-projects summary::after { content: ""; width: .4rem; height: .4rem; transform: translateY(-.1rem) rotate(45deg); border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
-.nav-projects[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
-.menu { position: absolute; z-index: 2; left: -.85rem; top: calc(100% + .3rem); min-width: 12.5rem; padding: .35rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--panel); box-shadow: 0 5px 18px #0001; }
-.menu a { display: block; padding: .55rem .65rem; color: var(--ink); text-decoration: none; }
-.menu a:hover, .menu a:focus-visible { background: var(--tint); }
 h1, h2 { font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
 h1 { font-size: clamp(2.9rem, 6.1vw, 5.9rem); line-height: 1.02; }
 h2 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.12; }
@@ -100,7 +84,7 @@ h3 { font-size: 1.08rem; line-height: 1.45; }
   .jump { gap: .5rem 1rem; }
 }
 @media print {
-  .mast, .jump, .skip, .figure-control { display: none; }
+  .jump, .skip, .figure-control { display: none; }
   .hero, .section { display: block; padding-block: 1.5rem; }
   .section h2, .comparison { margin-block: 1rem; }
   figure { break-inside: avoid; }
