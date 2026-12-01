@@ -1,0 +1,117 @@
+.score-matrix {
+  container-type: inline-size;
+  margin: 0;
+  min-width: 0;
+  font-family: inherit;
+}
+
+.score-matrix figcaption {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.score-matrix .score-matrix-note {
+  max-width: 62ch;
+  margin: .45rem 0 1rem;
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+
+.score-matrix table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.score-matrix th,
+.score-matrix td {
+  border: 0;
+  padding: .55rem .3rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.score-matrix thead th {
+  vertical-align: bottom;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.score-matrix .score-matrix-row-label {
+  text-align: left;
+}
+
+.score-matrix .score-matrix-group {
+  border-bottom: 1px solid #c7d2ce;
+  padding: .9rem .3rem .35rem;
+  text-align: left;
+  font-weight: 650;
+}
+
+.score-matrix tbody .score-matrix-row-label {
+  font-weight: 500;
+}
+
+.score-matrix .score-matrix-band-0 { color: #fff; background: #105950; }
+.score-matrix .score-matrix-band-1 { color: #fff; background: #2a7063; }
+.score-matrix .score-matrix-band-2 { color: #0b302b; background: #a4cbbd; }
+.score-matrix .score-matrix-band-3 { color: #0b302b; background: #cddfd7; }
+.score-matrix .score-matrix-band-4 { color: #0b302b; background: #edf2ef; }
+
+.score-matrix .score-matrix-best {
+  outline: 1px solid currentColor;
+  outline-offset: -3px;
+}
+
+.score-matrix .score-matrix-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.score-matrix .score-matrix-short,
+.score-matrix .score-matrix-key {
+  display: none;
+}
+
+@container (max-width: 39rem) {
+  .score-matrix table {
+    font-size: clamp(.8125rem, 3.55cqi, 1rem);
+  }
+  .score-matrix th,
+  .score-matrix td {
+    padding: .55rem .05rem;
+  }
+  .score-matrix thead .score-matrix-row-label {
+    font-size: .8125rem;
+  }
+  .score-matrix .score-matrix-wide {
+    display: none;
+  }
+  .score-matrix .score-matrix-short {
+    display: inline;
+  }
+  .score-matrix .score-matrix-key {
+    display: block;
+    margin: .8rem 0 0;
+    padding-inline-start: 1.5rem;
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .score-matrix .score-matrix-best {
+    outline: 2px solid currentColor;
+  }
+}

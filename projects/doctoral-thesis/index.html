@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Results and original figures from a 45-model comparison of spatiotemporal graph neural networks for forecasting air pollution in Beijing.">
+  <title>Forecasting Beijing’s air pollution · Moses B. Alexander</title>
+  <link rel="stylesheet" href="../../assets/portfolio/site.css">
+  <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css">
+  <script src="../../assets/portfolio/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <nav class="nav shell" aria-label="Main navigation">
+      <a class="tab" href="../../index.html">About</a>
+      <details class="nav-projects">
+        <summary class="tab current">Projects</summary>
+        <div class="menu">
+          <a href="../../projects/doctoral-thesis/index.html" aria-current="page">Doctoral thesis</a>
+        </div>
+      </details>
+    </nav>
+  </header>
+<main class="shell" id="main">
+    <div class="hero">
+      <div>
+        <p class="meta">Doctoral thesis · 2025</p>
+        <h1>Forecasting Beijing’s air pollution</h1>
+        <p class="lead">Can a network of air-quality sensors predict fine particle pollution four hours ahead? I tested 45 neural network architectures on hourly PM<sub>2.5</sub> readings from 36 Beijing stations.</p>
+        <p class="study">Moses B. Alexander · The George Washington University</p>
+      </div>
+      <figure class="comparison">
+        <figcaption>How the best model improved</figcaption>
+        <div class="unit">DiffConv + LSTM · test MAE · lower is better</div>
+        <div class="bars">
+          <div class="bar-row">
+            <span>Baseline</span><b>23.189</b>
+            <div class="track" aria-hidden="true"><i style="--width:92.756%"></i></div>
+          </div>
+          <div class="bar-row">
+            <span>Concatenative encoding</span><b>21.474</b>
+            <div class="track" aria-hidden="true"><i style="--width:85.896%"></i></div>
+          </div>
+          <div class="bar-row best">
+            <span>Encoding + attention</span><b>19.000</b>
+            <div class="track" aria-hidden="true"><i style="--width:76.000%"></i></div>
+          </div>
+        </div>
+        <p>Combining positional encoding with attention reduced error by <strong>18.1%</strong> against the same architecture’s baseline.</p>
+      </figure>
+    </div>
+    <nav class="jump" aria-label="On this page">
+      <a href="#findings">Findings</a><a href="#scores">Model scores</a><a href="#figures">Original figures</a><a href="#sources">Sources</a>
+    </nav>
+    <section class="section" id="findings">
+      <h2>Findings</h2>
+      <div class="body findings">
+        <div><h3>Two diffusion models led the field</h3>
+          <p>Diffusion convolution lets a forecast draw on readings from neighboring stations. Paired with long short-term memory (LSTM), concatenative positional encoding and attention, it achieved the lowest mean absolute error (MAE), <strong>19.000</strong>. A gated recurrent unit (GRU) with additive encoding and attention came second at <strong>19.482</strong> and used 18.2 million parameters compared with the winner’s 23.1 million.</p></div>
+        <div><h3>The same design choice could also raise error</h3>
+          <p>With a plain recurrent layer (RNN), adding concatenative encoding and attention raised MAE from 20.818 to 32.198 for graph convolution and from 20.086 to 31.524 for diffusion convolution. The graph-attention version improved slightly, from 22.232 to 21.531.</p></div>
+        <div><h3>How the comparison worked</h3>
+          <p>Each model used 20 hours of observations to forecast the next four. The Beijing data span May 2014 through April 2015. Crossing three spatial layers with three recurrent layers and five encoding and attention settings gave 45 architectures. Each reported score averages three trials on the held-out test data.</p></div>
+      </div>
+    </section>
+    <section class="section" id="scores">
+      <h2>Model scores</h2>
+      <div class="body">
+        <figure class="score-matrix" aria-labelledby="score-matrix-caption">
+          <figcaption id="score-matrix-caption">Test mean absolute error by architecture and encoding strategy</figcaption>
+          <p class="score-matrix-note" id="score-matrix-note">Each score is the average of three trials. Darker cells indicate lower error. The outlined score is the lowest overall.</p>
+          <table aria-labelledby="score-matrix-caption" aria-describedby="score-matrix-note">
+            <thead>
+              <tr>
+                <th scope="col" class="score-matrix-row-label">Temporal layer</th>
+                <th scope="col" id="score-v1"><span class="score-matrix-wide" aria-hidden="true">Baseline</span><span class="score-matrix-short" aria-hidden="true">1</span><span class="score-matrix-sr">Variant 1, baseline</span></th>
+                <th scope="col" id="score-v2"><span class="score-matrix-wide" aria-hidden="true">Add</span><span class="score-matrix-short" aria-hidden="true">2</span><span class="score-matrix-sr">Variant 2, additive positional encoding</span></th>
+                <th scope="col" id="score-v3"><span class="score-matrix-wide" aria-hidden="true">Concat</span><span class="score-matrix-short" aria-hidden="true">3</span><span class="score-matrix-sr">Variant 3, concatenative positional encoding</span></th>
+                <th scope="col" id="score-v4"><span class="score-matrix-wide" aria-hidden="true">Add + attention</span><span class="score-matrix-short" aria-hidden="true">4</span><span class="score-matrix-sr">Variant 4, additive positional encoding with attention</span></th>
+                <th scope="col" id="score-v5"><span class="score-matrix-wide" aria-hidden="true">Concat + attention</span><span class="score-matrix-short" aria-hidden="true">5</span><span class="score-matrix-sr">Variant 5, concatenative positional encoding with attention</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colspan="6" class="score-matrix-group" id="score-C">GraphConv</th>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-CR">RNN</th>
+                <td data-model="CR-1" headers="score-C score-CR score-v1" class="score-matrix-band-1">20.818</td>
+                <td data-model="CR-2" headers="score-C score-CR score-v2" class="score-matrix-band-1">20.970</td>
+                <td data-model="CR-3" headers="score-C score-CR score-v3" class="score-matrix-band-1">20.579</td>
+                <td data-model="CR-4" headers="score-C score-CR score-v4" class="score-matrix-band-2">22.029</td>
+                <td data-model="CR-5" headers="score-C score-CR score-v5" class="score-matrix-band-4">32.198</td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-CL">LSTM</th>
+                <td data-model="CL-1" headers="score-C score-CL score-v1" class="score-matrix-band-2">23.603</td>
+                <td data-model="CL-2" headers="score-C score-CL score-v2" class="score-matrix-band-3">24.423</td>
+                <td data-model="CL-3" headers="score-C score-CL score-v3" class="score-matrix-band-2">23.716</td>
+                <td data-model="CL-4" headers="score-C score-CL score-v4" class="score-matrix-band-1">21.306</td>
+                <td data-model="CL-5" headers="score-C score-CL score-v5" class="score-matrix-band-1">20.788</td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-CG">GRU</th>
+                <td data-model="CG-1" headers="score-C score-CG score-v1" class="score-matrix-band-2">23.430</td>
+                <td data-model="CG-2" headers="score-C score-CG score-v2" class="score-matrix-band-2">22.666</td>
+                <td data-model="CG-3" headers="score-C score-CG score-v3" class="score-matrix-band-2">22.960</td>
+                <td data-model="CG-4" headers="score-C score-CG score-v4" class="score-matrix-band-1">20.382</td>
+                <td data-model="CG-5" headers="score-C score-CG score-v5" class="score-matrix-band-1">20.172</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colspan="6" class="score-matrix-group" id="score-D">DiffConv</th>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-DR">RNN</th>
+                <td data-model="DR-1" headers="score-D score-DR score-v1" class="score-matrix-band-1">20.086</td>
+                <td data-model="DR-2" headers="score-D score-DR score-v2" class="score-matrix-band-1">20.316</td>
+                <td data-model="DR-3" headers="score-D score-DR score-v3" class="score-matrix-band-1">20.888</td>
+                <td data-model="DR-4" headers="score-D score-DR score-v4" class="score-matrix-band-2">23.590</td>
+                <td data-model="DR-5" headers="score-D score-DR score-v5" class="score-matrix-band-4">31.524</td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-DL">LSTM</th>
+                <td data-model="DL-1" headers="score-D score-DL score-v1" class="score-matrix-band-2">23.189</td>
+                <td data-model="DL-2" headers="score-D score-DL score-v2" class="score-matrix-band-2">22.952</td>
+                <td data-model="DL-3" headers="score-D score-DL score-v3" class="score-matrix-band-1">21.474</td>
+                <td data-model="DL-4" headers="score-D score-DL score-v4" class="score-matrix-band-1">20.312</td>
+                <td data-model="DL-5" headers="score-D score-DL score-v5" class="score-matrix-band-0 score-matrix-best"><strong>19.000</strong><span class="score-matrix-sr"> (lowest overall)</span></td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-DG">GRU</th>
+                <td data-model="DG-1" headers="score-D score-DG score-v1" class="score-matrix-band-2">23.703</td>
+                <td data-model="DG-2" headers="score-D score-DG score-v2" class="score-matrix-band-2">22.448</td>
+                <td data-model="DG-3" headers="score-D score-DG score-v3" class="score-matrix-band-2">22.393</td>
+                <td data-model="DG-4" headers="score-D score-DG score-v4" class="score-matrix-band-0">19.482</td>
+                <td data-model="DG-5" headers="score-D score-DG score-v5" class="score-matrix-band-1">21.081</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colspan="6" class="score-matrix-group" id="score-A">GATConv</th>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-AR">RNN</th>
+                <td data-model="AR-1" headers="score-A score-AR score-v1" class="score-matrix-band-2">22.232</td>
+                <td data-model="AR-2" headers="score-A score-AR score-v2" class="score-matrix-band-2">22.954</td>
+                <td data-model="AR-3" headers="score-A score-AR score-v3" class="score-matrix-band-1">21.850</td>
+                <td data-model="AR-4" headers="score-A score-AR score-v4" class="score-matrix-band-3">24.186</td>
+                <td data-model="AR-5" headers="score-A score-AR score-v5" class="score-matrix-band-1">21.531</td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-AL">LSTM</th>
+                <td data-model="AL-1" headers="score-A score-AL score-v1" class="score-matrix-band-3">25.922</td>
+                <td data-model="AL-2" headers="score-A score-AL score-v2" class="score-matrix-band-3">25.499</td>
+                <td data-model="AL-3" headers="score-A score-AL score-v3" class="score-matrix-band-2">23.608</td>
+                <td data-model="AL-4" headers="score-A score-AL score-v4" class="score-matrix-band-2">22.718</td>
+                <td data-model="AL-5" headers="score-A score-AL score-v5" class="score-matrix-band-1">21.552</td>
+              </tr>
+              <tr>
+                <th scope="row" class="score-matrix-row-label" id="score-AG">GRU</th>
+                <td data-model="AG-1" headers="score-A score-AG score-v1" class="score-matrix-band-3">24.613</td>
+                <td data-model="AG-2" headers="score-A score-AG score-v2" class="score-matrix-band-3">24.411</td>
+                <td data-model="AG-3" headers="score-A score-AG score-v3" class="score-matrix-band-2">23.536</td>
+                <td data-model="AG-4" headers="score-A score-AG score-v4" class="score-matrix-band-2">22.358</td>
+                <td data-model="AG-5" headers="score-A score-AG score-v5" class="score-matrix-band-1">21.781</td>
+              </tr>
+            </tbody>
+          </table>
+          <ol class="score-matrix-key" aria-label="Model variants">
+            <li>Baseline</li>
+            <li>Additive positional encoding</li>
+            <li>Concatenative positional encoding</li>
+            <li>Additive positional encoding with attention</li>
+            <li>Concatenative positional encoding with attention</li>
+          </ol>
+        </figure>
+        <p class="downloads"><a href="results.csv" download>Download the full results table (CSV)</a></p>
+      </div>
+    </section>
+    <section class="section" id="figures">
+      <h2>Original figures</h2>
+      <div class="body">
+        <p class="intro">Explore the 52 plots from the experiment. They compare forecast error, parameter counts and training time. Select a plot to view it, or open the image at full size.</p>
+        <details class="code-key">
+          <summary>How to read a model code</summary>
+          <p>In <strong>DL-5</strong>, D means diffusion convolution, L means LSTM and 5 is the encoding and attention setting.</p>
+          <ul>
+            <li><strong>First letter.</strong> C = graph convolution, D = diffusion convolution, A = graph attention.</li>
+            <li><strong>Second letter.</strong> R = plain RNN, L = LSTM, G = GRU.</li>
+            <li><strong>Number.</strong> 1 = baseline, 2 = additive encoding, 3 = concatenative encoding, 4 = additive encoding with attention, 5 = concatenative encoding with attention.</li>
+          </ul>
+        </details>
+        <div class="figure-control" hidden>
+          <label for="figure-select">Figure</label>
+          <select id="figure-select">
+            <optgroup label="Forecast error">
+              <option value="figures/Models-with-Lowest-Model-Error_final.png" data-caption="The five models with the lowest test MAE, in ascending order, are DL-5 (19.000), DG-4 (19.482), DR-1 (20.086), CG-5 (20.172), DL-4 (20.312)." data-description="Five lowest · forecast error. Bar chart.">Five lowest · forecast error</option>
+              <option value="figures/Models-with-Highest-Model-Error_final.png" data-caption="The five models with the highest test MAE, in ascending order, are AG-1 (24.613), AL-2 (25.499), AL-1 (25.922), DR-5 (31.524), CR-5 (32.198)." data-description="Five highest · forecast error. Bar chart.">Five highest · forecast error</option>
+              <option value="figures/Model-Error-for-All-Models_final.png" data-caption="Models are ordered from DL-5 to CR-5 by forecast error (test MAE)." data-description="All 45 models · forecast error. Bar chart.">All 45 models · forecast error</option>
+              <option value="figures/Model-Error-Mean-for-All-Model-Classes_final.png" data-caption="All model classes. Mean across architectures within each variant. variant 1 (23.066), variant 2 (22.960), variant 3 (22.334), variant 4 (21.818), variant 5 (23.292)." data-description="All model classes · mean forecast error. Bar chart.">All model classes · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Graph-Convolutional-Networks_final.png" data-caption="GraphConv. Mean across architectures within each variant. variant 1 (22.617), variant 2 (22.686), variant 3 (22.418), variant 4 (21.239), variant 5 (24.386)." data-description="GraphConv · mean forecast error. Bar chart.">GraphConv · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Diffusion-Convolutional-Networks_final.png" data-caption="DiffConv. Mean across architectures within each variant. variant 1 (22.326), variant 2 (21.905), variant 3 (21.585), variant 4 (21.128), variant 5 (23.868)." data-description="DiffConv · mean forecast error. Bar chart.">DiffConv · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Attention-Convolutional-Networks_final.png" data-caption="GATConv. Mean across architectures within each variant. variant 1 (24.256), variant 2 (24.288), variant 3 (22.998), variant 4 (23.087), variant 5 (21.621)." data-description="GATConv · mean forecast error. Bar chart.">GATConv · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Recurrent-Neural-Networks_final.png" data-caption="RNN. Mean across architectures within each variant. variant 1 (21.045), variant 2 (21.413), variant 3 (21.106), variant 4 (23.268), variant 5 (28.418)." data-description="RNN · mean forecast error. Bar chart.">RNN · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Long-Short-term-Memory-Networks_final.png" data-caption="LSTM. Mean across architectures within each variant. variant 1 (24.238), variant 2 (24.291), variant 3 (22.933), variant 4 (21.445), variant 5 (20.447)." data-description="LSTM · mean forecast error. Bar chart.">LSTM · mean forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Gated-Recurrent-Unit-Networks_final.png" data-caption="GRU. Mean across architectures within each variant. variant 1 (23.915), variant 2 (23.175), variant 3 (22.963), variant 4 (20.741), variant 5 (21.011)." data-description="GRU · mean forecast error. Bar chart.">GRU · mean forecast error</option>
+              <option value="figures/Model-Error-Variance-for-All-Model-Classes_final.png" data-caption="All model classes. Variance across architectures within each variant. variant 1 (3.253), variant 2 (2.749), variant 3 (1.440), variant 4 (2.493), variant 5 (24.351)." data-description="All model classes · variance forecast error. Bar chart.">All model classes · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Graph-Convolutional-Networks_final.png" data-caption="GraphConv. Variance across architectures within each variant. variant 1 (2.435), variant 2 (2.981), variant 3 (2.680), variant 4 (0.682), variant 5 (45.865)." data-description="GraphConv · variance forecast error. Bar chart.">GraphConv · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Diffusion-Convolutional-Networks_final.png" data-caption="DiffConv. Variance across architectures within each variant. variant 1 (3.829), variant 2 (1.958), variant 3 (0.575), variant 4 (4.718), variant 5 (45.040)." data-description="DiffConv · variance forecast error. Bar chart.">DiffConv · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Attention-Convolutional-Networks_final.png" data-caption="GATConv. Variance across architectures within each variant. variant 1 (3.500), variant 2 (1.631), variant 3 (0.990), variant 4 (0.938), variant 5 (0.019)." data-description="GATConv · variance forecast error. Bar chart.">GATConv · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Recurrent-Neural-Networks_final.png" data-caption="RNN. Variance across architectures within each variant. variant 1 (1.190), variant 2 (1.887), variant 3 (0.439), variant 4 (1.241), variant 5 (35.683)." data-description="RNN · variance forecast error. Bar chart.">RNN · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Long-Short-term-Memory-Networks_final.png" data-caption="LSTM. Variance across architectures within each variant. variant 1 (2.170), variant 2 (1.635), variant 3 (1.599), variant 4 (1.462), variant 5 (1.716)." data-description="LSTM · variance forecast error. Bar chart.">LSTM · variance forecast error</option>
+              <option value="figures/Model-Error-Variance-for-Gated-Recurrent-Unit-Networks_final.png" data-caption="GRU. Variance across architectures within each variant. variant 1 (0.384), variant 2 (1.158), variant 3 (0.327), variant 4 (2.164), variant 5 (0.651)." data-description="GRU · variance forecast error. Bar chart.">GRU · variance forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png" data-caption="Forecast error for the nine layer pairs using baseline (test MAE). CR (20.818), CL (23.603), CG (23.430), DR (20.086), DL (23.189), DG (23.703), AR (22.232), AL (25.922), AG (24.613)." data-description="Baseline · forecast error. Bar chart.">Baseline · forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png" data-caption="Forecast error for the nine layer pairs using additive encoding (test MAE). CR (20.970), CL (24.423), CG (22.666), DR (20.316), DL (22.952), DG (22.448), AR (22.954), AL (25.499), AG (24.411)." data-description="Additive encoding · forecast error. Bar chart.">Additive encoding · forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png" data-caption="Forecast error for the nine layer pairs using concatenative encoding (test MAE). CR (20.579), CL (23.716), CG (22.960), DR (20.888), DL (21.474), DG (22.393), AR (21.850), AL (23.608), AG (23.536)." data-description="Concatenative encoding · forecast error. Bar chart.">Concatenative encoding · forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png" data-caption="Forecast error for the nine layer pairs using additive encoding with attention (test MAE). CR (22.029), CL (21.306), CG (20.382), DR (23.590), DL (20.312), DG (19.482), AR (24.186), AL (22.718), AG (22.358)." data-description="Additive encoding with attention · forecast error. Bar chart.">Additive encoding with attention · forecast error</option>
+              <option value="figures/Model-Error-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png" data-caption="Forecast error for the nine layer pairs using concatenative encoding with attention (test MAE). CR (32.198), CL (20.788), CG (20.172), DR (31.524), DL (19.000), DG (21.081), AR (21.531), AL (21.552), AG (21.781)." data-description="Concatenative encoding with attention · forecast error. Bar chart.">Concatenative encoding with attention · forecast error</option>
+            </optgroup>
+            <optgroup label="Parameter count">
+              <option value="figures/Models-with-Lowest-Model-Parameter-Count_final.png" data-caption="The five models with the lowest parameter count, in ascending order, are AR-1 (3,946,500), AR-2 (4,021,508), AR-3 (4,152,836), CR-1 (4,209,668), CR-2 (4,349,700). Values are in parameters." data-description="Five lowest · parameter count. Bar chart.">Five lowest · parameter count</option>
+              <option value="figures/Models-with-Highest-Model-Parameter-Count_final.png" data-caption="The five models with the highest parameter count, in ascending order, are DG-5 (19,392,004), CL-4 (19,570,436), CL-5 (19,833,348), DL-4 (21,882,116), DL-5 (23,066,116). Values are in parameters." data-description="Five highest · parameter count. Bar chart.">Five highest · parameter count</option>
+              <option value="figures/Model-Parameter-Count-for-All-Models_final.png" data-caption="Models are ordered from AR-1 to DL-5 by parameter count (parameters)." data-description="All 45 models · parameter count. Bar chart.">All 45 models · parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-All-Model-Classes_final.png" data-caption="All model classes. Mean across architectures within each variant. variant 1 (10,864,302), variant 2 (11,134,382), variant 3 (11,660,462), variant 4 (15,332,782), variant 5 (15,858,862)." data-description="All model classes · mean parameter count. Bar chart.">All model classes · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Graph-Convolutional-Networks_final.png" data-caption="GraphConv. Mean across architectures within each variant. variant 1 (10,333,188), variant 2 (10,473,220), variant 3 (10,736,132), variant 4 (14,671,620), variant 5 (14,934,532)." data-description="GraphConv · mean parameter count. Bar chart.">GraphConv · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Diffusion-Convolutional-Networks_final.png" data-caption="DiffConv. Mean across architectures within each variant. variant 1 (12,189,700), variant 2 (12,784,900), variant 3 (13,968,900), variant 4 (16,983,300), variant 5 (18,167,300)." data-description="DiffConv · mean parameter count. Bar chart.">DiffConv · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Attention-Convolutional-Networks_final.png" data-caption="GATConv. Mean across architectures within each variant. variant 1 (10,070,020), variant 2 (10,145,028), variant 3 (10,276,356), variant 4 (14,343,428), variant 5 (14,474,756)." data-description="GATConv · mean parameter count. Bar chart.">GATConv · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Recurrent-Neural-Networks_final.png" data-caption="RNN. Mean across architectures within each variant. variant 1 (4,740,783), variant 2 (5,010,863), variant 3 (5,536,943), variant 4 (9,209,263), variant 5 (9,735,343)." data-description="RNN · mean parameter count. Bar chart.">RNN · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Long-Short-term-Memory-Networks_final.png" data-caption="LSTM. Mean across architectures within each variant. variant 1 (15,763,118), variant 2 (16,033,198), variant 3 (16,559,278), variant 4 (20,231,599), variant 5 (20,757,679)." data-description="LSTM · mean parameter count. Bar chart.">LSTM · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Gated-Recurrent-Unit-Networks_final.png" data-caption="GRU. Mean across architectures within each variant. variant 1 (12,089,007), variant 2 (12,359,086), variant 3 (12,885,166), variant 4 (16,557,486), variant 5 (17,083,566)." data-description="GRU · mean parameter count. Bar chart.">GRU · mean parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png" data-caption="Parameter count for the nine layer pairs using baseline (parameters). CR (4,209,668), CL (15,232,003), CG (11,557,892), DR (6,066,180), DL (17,088,516), DG (13,414,404), AR (3,946,500), AL (14,968,835), AG (11,294,724)." data-description="Baseline · parameter count. Bar chart.">Baseline · parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png" data-caption="Parameter count for the nine layer pairs using additive encoding (parameters). CR (4,349,700), CL (15,372,035), CG (11,697,924), DR (6,661,380), DL (17,683,716), DG (14,009,603), AR (4,021,508), AL (15,043,843), AG (11,369,732)." data-description="Additive encoding · parameter count. Bar chart.">Additive encoding · parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png" data-caption="Parameter count for the nine layer pairs using concatenative encoding (parameters). CR (4,612,612), CL (15,634,947), CG (11,960,836), DR (7,845,380), DL (18,867,716), DG (15,193,603), AR (4,152,836), AL (15,175,171), AG (11,501,060)." data-description="Concatenative encoding · parameter count. Bar chart.">Concatenative encoding · parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png" data-caption="Parameter count for the nine layer pairs using additive encoding with attention (parameters). CR (8,548,100), CL (19,570,436), CG (15,896,323), DR (10,859,780), DL (21,882,116), DG (18,208,004), AR (8,219,908), AL (19,242,244), AG (15,568,131)." data-description="Additive encoding with attention · parameter count. Bar chart.">Additive encoding with attention · parameter count</option>
+              <option value="figures/Model-Parameter-Count-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png" data-caption="Parameter count for the nine layer pairs using concatenative encoding with attention (parameters). CR (8,811,012), CL (19,833,348), CG (16,159,235), DR (12,043,780), DL (23,066,116), DG (19,392,004), AR (8,351,236), AL (19,373,572), AG (15,699,459)." data-description="Concatenative encoding with attention · parameter count. Bar chart.">Concatenative encoding with attention · parameter count</option>
+            </optgroup>
+            <optgroup label="Training time">
+              <option value="figures/Models-with-Lowest-Model-Training-Time_final.png" data-caption="The five models with the lowest training time, in ascending order, are CR-1 (1,742.3), CR-2 (1,819.1), CR-3 (1,856.8), AR-1 (2,180.8), AR-2 (2,233.0). Values are in seconds." data-description="Five lowest · training time. Bar chart.">Five lowest · training time</option>
+              <option value="figures/Models-with-Highest-Model-Training-Time_final.png" data-caption="The five models with the highest training time, in ascending order, are DG-3 (8,889.1), DL-4 (8,974.0), DL-3 (9,388.6), DG-5 (10,241.6), DL-5 (10,900.7). Values are in seconds." data-description="Five highest · training time. Bar chart.">Five highest · training time</option>
+              <option value="figures/Model-Training-Time-for-All-Models_final.png" data-caption="Models are ordered from CR-1 to DL-5 by training time (seconds)." data-description="All 45 models · training time. Bar chart.">All 45 models · training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-All-Model-Classes_final.png" data-caption="All model classes. Mean across architectures within each variant. variant 1 (3,964.9), variant 2 (4,347.5), variant 3 (4,984.7), variant 4 (5,760.1), variant 5 (6,393.1)." data-description="All model classes · mean training time. Bar chart.">All model classes · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Graph-Convolutional-Networks_final.png" data-caption="GraphConv. Mean across architectures within each variant. variant 1 (2,896.8), variant 2 (2,973.4), variant 3 (3,016.5), variant 4 (4,407.7), variant 5 (4,444.1)." data-description="GraphConv · mean training time. Bar chart.">GraphConv · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Diffusion-Convolutional-Networks_final.png" data-caption="DiffConv. Mean across architectures within each variant. variant 1 (5,681.8), variant 2 (6,705.4), variant 3 (8,572.8), variant 4 (8,083.4), variant 5 (9,970.0)." data-description="DiffConv · mean training time. Bar chart.">DiffConv · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Attention-Convolutional-Networks_final.png" data-caption="GATConv. Mean across architectures within each variant. variant 1 (3,316.2), variant 2 (3,363.6), variant 3 (3,364.7), variant 4 (4,789.1), variant 5 (4,765.1)." data-description="GATConv · mean training time. Bar chart.">GATConv · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Recurrent-Neural-Networks_final.png" data-caption="RNN. Mean across architectures within each variant. variant 1 (2,806.2), variant 2 (3,182.5), variant 3 (3,844.2), variant 4 (4,568.2), variant 5 (5,208.4)." data-description="RNN · mean training time. Bar chart.">RNN · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Long-Short-term-Memory-Networks_final.png" data-caption="LSTM. Mean across architectures within each variant. variant 1 (4,823.3), variant 2 (5,177.0), variant 3 (5,818.1), variant 4 (6,640.2), variant 5 (7,288.3)." data-description="LSTM · mean training time. Bar chart.">LSTM · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Gated-Recurrent-Unit-Networks_final.png" data-caption="GRU. Mean across architectures within each variant. variant 1 (4,265.3), variant 2 (4,682.9), variant 3 (5,291.8), variant 4 (6,071.8), variant 5 (6,682.6)." data-description="GRU · mean training time. Bar chart.">GRU · mean training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png" data-caption="Training time for the nine layer pairs using baseline (seconds). CR (1,742.3), CL (3,763.4), CG (3,184.6), DR (4,495.5), DL (6,544.8), DG (6,005.2), AR (2,180.8), AL (4,161.6), AG (3,606.1)." data-description="Baseline · training time. Bar chart.">Baseline · training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png" data-caption="Training time for the nine layer pairs using additive encoding (seconds). CR (1,819.1), CL (3,825.0), CG (3,276.1), DR (5,495.4), DL (7,504.9), DG (7,115.9), AR (2,233.0), AL (4,201.0), AG (3,656.8)." data-description="Additive encoding · training time. Bar chart.">Additive encoding · training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png" data-caption="Training time for the nine layer pairs using concatenative encoding (seconds). CR (1,856.8), CL (3,871.0), CG (3,321.8), DR (7,440.8), DL (9,388.6), DG (8,889.1), AR (2,235.1), AL (4,194.7), AG (3,664.4)." data-description="Concatenative encoding · training time. Bar chart.">Concatenative encoding · training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png" data-caption="Training time for the nine layer pairs using additive encoding with attention (seconds). CR (3,202.4), CL (5,280.3), CG (4,740.5), DR (6,899.6), DL (8,974.0), DG (8,376.7), AR (3,602.7), AL (5,666.4), AG (5,098.2)." data-description="Additive encoding with attention · training time. Bar chart.">Additive encoding with attention · training time</option>
+              <option value="figures/Model-Training-Time-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png" data-caption="Training time for the nine layer pairs using concatenative encoding with attention (seconds). CR (3,237.4), CL (5,308.6), CG (4,786.3), DR (8,767.6), DL (10,900.7), DG (10,241.6), AR (3,620.1), AL (5,655.5), AG (5,019.8)." data-description="Concatenative encoding with attention · training time. Bar chart.">Concatenative encoding with attention · training time</option>
+            </optgroup>
+          </select>
+        </div>
+        <figure>
+          <a id="figure-link" class="plate" href="figures/Models-with-Lowest-Model-Error_final.png" aria-label="Open full-size figure: Five lowest · forecast error">
+            <img id="figure-image" src="figures/Models-with-Lowest-Model-Error_final.png" alt="Five lowest · forecast error. Bar chart." width="2400" height="1500" loading="lazy">
+          </a>
+          <figcaption id="figure-caption" class="gallery-caption" aria-live="polite">The five models with the lowest test MAE, in ascending order, are DL-5 (19.000), DG-4 (19.482), DR-1 (20.086), CG-5 (20.172), DL-4 (20.312).</figcaption>
+        </figure>
+        <noscript><details><summary>All 52 figure files</summary>
+          <h3>Forecast error</h3>
+          <ul>
+            <li><a href="figures/Models-with-Lowest-Model-Error_final.png">Five lowest · forecast error</a></li>
+            <li><a href="figures/Models-with-Highest-Model-Error_final.png">Five highest · forecast error</a></li>
+            <li><a href="figures/Model-Error-for-All-Models_final.png">All 45 models · forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-All-Model-Classes_final.png">All model classes · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Graph-Convolutional-Networks_final.png">GraphConv · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Diffusion-Convolutional-Networks_final.png">DiffConv · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Attention-Convolutional-Networks_final.png">GATConv · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Recurrent-Neural-Networks_final.png">RNN · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Long-Short-term-Memory-Networks_final.png">LSTM · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Gated-Recurrent-Unit-Networks_final.png">GRU · mean forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-All-Model-Classes_final.png">All model classes · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Graph-Convolutional-Networks_final.png">GraphConv · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Diffusion-Convolutional-Networks_final.png">DiffConv · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Attention-Convolutional-Networks_final.png">GATConv · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Recurrent-Neural-Networks_final.png">RNN · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Long-Short-term-Memory-Networks_final.png">LSTM · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Variance-for-Gated-Recurrent-Unit-Networks_final.png">GRU · variance forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png">Baseline · forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png">Additive encoding · forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png">Concatenative encoding · forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png">Additive encoding with attention · forecast error</a></li>
+            <li><a href="figures/Model-Error-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png">Concatenative encoding with attention · forecast error</a></li>
+          </ul>
+          <h3>Parameter count</h3>
+          <ul>
+            <li><a href="figures/Models-with-Lowest-Model-Parameter-Count_final.png">Five lowest · parameter count</a></li>
+            <li><a href="figures/Models-with-Highest-Model-Parameter-Count_final.png">Five highest · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-for-All-Models_final.png">All 45 models · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-All-Model-Classes_final.png">All model classes · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Graph-Convolutional-Networks_final.png">GraphConv · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Diffusion-Convolutional-Networks_final.png">DiffConv · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Attention-Convolutional-Networks_final.png">GATConv · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Recurrent-Neural-Networks_final.png">RNN · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Long-Short-term-Memory-Networks_final.png">LSTM · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Gated-Recurrent-Unit-Networks_final.png">GRU · mean parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png">Baseline · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png">Additive encoding · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png">Concatenative encoding · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png">Additive encoding with attention · parameter count</a></li>
+            <li><a href="figures/Model-Parameter-Count-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png">Concatenative encoding with attention · parameter count</a></li>
+          </ul>
+          <h3>Training time</h3>
+          <ul>
+            <li><a href="figures/Models-with-Lowest-Model-Training-Time_final.png">Five lowest · training time</a></li>
+            <li><a href="figures/Models-with-Highest-Model-Training-Time_final.png">Five highest · training time</a></li>
+            <li><a href="figures/Model-Training-Time-for-All-Models_final.png">All 45 models · training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-All-Model-Classes_final.png">All model classes · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Graph-Convolutional-Networks_final.png">GraphConv · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Diffusion-Convolutional-Networks_final.png">DiffConv · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Attention-Convolutional-Networks_final.png">GATConv · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Recurrent-Neural-Networks_final.png">RNN · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Long-Short-term-Memory-Networks_final.png">LSTM · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Gated-Recurrent-Unit-Networks_final.png">GRU · mean training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Models-without-Positional-Encoding-and-without-Attention_final.png">Baseline · training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Models-with-Additive-Positional-Encoding-and-without-Attention_final.png">Additive encoding · training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Models-with-Concatenative-Positional-Encoding-and-without-Attention_final.png">Concatenative encoding · training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Models-with-Additive-Positional-Encoding-and-with-Attention_final.png">Additive encoding with attention · training time</a></li>
+            <li><a href="figures/Model-Training-Time-Mean-for-Models-with-Concatenative-Positional-Encoding-and-with-Attention_final.png">Concatenative encoding with attention · training time</a></li>
+          </ul>
+        </details></noscript>
+      </div>
+    </section>
+    <section class="section" id="sources">
+      <h2>Sources</h2>
+      <div class="body">
+        <p>Moses B. Alexander (2025). <cite>Evaluating Spatiotemporal Graph Neural Network Architectural Design for Urban Air Pollution Forecasting.</cite> Doctor of Engineering praxis, The George Washington University.</p>
+        <ul class="source-list">
+          <li><a href="https://www.proquest.com/dissertations-theses/evaluating-spatiotemporal-graph-neural-network/docview/3237654380/se-2">Dissertation on ProQuest</a></li>
+          <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis">Experiment code and documentation on GitHub</a></li>
+          <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis/blob/f9aa0c80d0a9156ccb2fdc1b2ed1dcccce173243/experiment.zip">Original experiment archive</a></li>
+        </ul>
+        <p class="source-note">Figures and experimental results © 2025 Moses B. Alexander. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

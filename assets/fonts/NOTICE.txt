@@ -1,0 +1,3 @@
+Noto Sans Regular and Bold are distributed under the Apache License,
+Version 2.0, as identified in the fonts’ embedded license metadata.
+The accompanying LICENSE.txt contains the license text.

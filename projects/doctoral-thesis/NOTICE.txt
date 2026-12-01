@@ -1,0 +1,6 @@
+The files in figures/ and results.csv come from experiment.zip in
+Moses B. Alexander’s stgnn-aqf-praxis repository, revision
+f9aa0c80d0a9156ccb2fdc1b2ed1dcccce173243.
+
+These experimental figures and results retain the source repository’s
+all-rights-reserved notice.

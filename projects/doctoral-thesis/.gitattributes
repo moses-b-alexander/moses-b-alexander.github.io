@@ -1,0 +1,2 @@
+# Keep the downloadable data file byte-identical to the experiment archive.
+results.csv -text
