@@ -48,7 +48,8 @@
   window.addEventListener('storage', event => {
     if (event.key === null || settings.some(setting => setting.key === event.key)) restore();
   });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) restore();
+  window.addEventListener('pageshow', () => {
+    // History traversal can restore native select values after pageshow.
+    window.setTimeout(restore, 0);
   });
 })();
