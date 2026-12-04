@@ -31,7 +31,7 @@
     }
     promptField.hidden = true;
     clearTimeout(confirmationTimer);
-    status.textContent = '✓ Prompt copied';
+    status.textContent = 'Prompt copied ✓';
     confirmationTimer = setTimeout(() => {
       status.textContent = '';
     }, 5000);
