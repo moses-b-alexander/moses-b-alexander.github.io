@@ -317,7 +317,14 @@
     syncControls();
     get("play-context").textContent = play.context;
     get("play-description").textContent = play.description;
-    get("play-note").textContent = play.note;
+    const sinceSnap = play.releaseSeconds.toFixed(2);
+    const releaseNote = `Tom Brady released the pass ${sinceSnap} seconds after the snap.`;
+    get("play-note").textContent = [releaseNote, play.trackingNote].filter(Boolean).join(" ");
+    // Frame 1 is one sampling interval after the anchor, which precedes the snap.
+    const releaseFrame = (play.snapOffsetSeconds + play.releaseSeconds) * fps;
+    const releasePosition = (releaseFrame - 1) / (frames - 1);
+    get("release-marker").style.left = `${releasePosition * 100}%`;
+    get("release-time").textContent = `Pass release · ${sinceSnap} s after the snap (nearest frame ${Math.round(releaseFrame)})`;
     status.textContent = "Loading generated paths…";
     try {
       const { draws, roles, sides } = await loadPlay(play.id);
