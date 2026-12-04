@@ -269,6 +269,7 @@
   }
 
   function chooseModel(i) {
+    if (i !== model) seek(1);
     model = i;
     modelButtons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
     get("model-description").textContent = modelDescriptions[i];
@@ -314,13 +315,13 @@
   async function choosePlay() {
     const version = ++playVersion;
     const play = plays.find(p => p.id === playSelect.value);
-    stop();
     data = null;
     roster = [];
     recordingState = "idle";
     recordedStatus.textContent = "";
     clearBoard(recorded);
     clearBoard(generated);
+    seek(1);
     syncControls();
     get("play-context").textContent = play.context;
     get("play-description").textContent = play.description;
@@ -374,6 +375,5 @@
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   chooseModel(0);
-  paint();
   choosePlay();
 })();
