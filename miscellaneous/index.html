@@ -16,7 +16,7 @@
   <header class="global-header">
     <div class="global-bar">
       <nav class="global-links" aria-label="Main navigation">
-        <a href="../">About Me</a>
+        <a href="../">Home</a>
         <div class="project-navigation">
           <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
           <div class="project-links" id="project-links">
@@ -47,27 +47,27 @@
       <p class="lead">An assortment of solutions</p>
     </header>
     <nav class="jump" aria-label="Worked examples">
-      <a href="#haskell">Type-level logic</a>
-      <a href="#rust">SAT solver</a>
-      <a href="#cpp">Random graphs</a>
+      <a href="#haskell">Haskell · Type-level Metaprogramming</a>
+      <a href="#rust">Rust · Satisfiability Solver</a>
+      <a href="#cpp">C++ · Graph Algorithms</a>
     </nav>
 
     <section class="example" id="haskell" aria-labelledby="haskell-question">
       <div class="question">
         <p class="meta">Haskell · Type-level Metaprogramming</p>
         <h2 id="haskell-question">How do you encode Boolean logic in types?</h2>
-        <p>True and false have their own types, as do operations such as AND and NOT. The compiler applies rules to those types to determine the value of a nested expression and check it against the programmer’s declaration.</p>
+        <p>The program uses types for Boolean values and for operators such as AND and NOT. The compiler reduces a nested expression to the type for its value, then checks that type against the programmer’s declaration.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/simple-type-level-bool-exprs/blob/cc798e3d3d72193bdf44182b22eadf3e9edda3a2/Main.hs#L19-L29">See the two examples</a> <a href="https://github.com/moses-b-alexander/simple-type-level-bool-exprs/blob/cc798e3d3d72193bdf44182b22eadf3e9edda3a2/Main.hs#L73-L98">Read the reduction rules</a></p>
       </div>
       <figure class="worked">
         <figcaption>What the compiler does with NOT false</figcaption>
         <p class="formula">NOT false <span aria-hidden="true">→</span> <strong>true</strong></p>
         <p class="type-rule"><code>Rdc (Neg F) → Rdcd T</code></p>
-        <p><code>Rdc</code> is a closed type family, a set of rules the compiler follows. Here <code>F</code> stands for false and <code>Rdcd T</code> marks a result of true.</p>
+        <p>The type family <code>Rdc</code> defines the reduction rules. Here <code>F</code> means false and <code>Rdcd T</code> marks a true result.</p>
         <div class="nested-example">
           <h3>The nested expression behind <code>a</code></h3>
           <p class="expression"><code>Neg (And (Or T (If T F)) T)</code></p>
-          <p>The first input to OR is true, so the expression simplifies to <code>NOT (true AND true)</code>. Its result is false.</p>
+          <p>The first input to OR is true, so the expression simplifies to <code>NOT (true AND true)</code>, which is false.</p>
           <dl class="annotations">
             <div><dt>Compiles</dt><dd><code>a :: F</code></dd></div>
             <div><dt>Type error</dt><dd><code>a :: T</code></dd></div>
@@ -85,7 +85,7 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
       <div class="question">
         <p class="meta">Rust · Satisfiability Solver</p>
         <h2 id="rust-question">How do you solve Boolean constraints with backtracking?</h2>
-        <p>A satisfiability (SAT) solver checks whether a Boolean formula has a valid assignment. This one sets a variable to true and simplifies the formula. If that branch fails, it backtracks and tries false.</p>
+        <p>The solver checks whether a Boolean formula has a valid assignment. It tries true for a variable and simplifies the formula. If that choice leaves no solution, it backtracks and tries false.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/expr.rs#L121-L130">Read the search function</a> <a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/test.rs#L33-L39">See the two inputs</a></p>
       </div>
       <figure class="worked">
@@ -115,8 +115,8 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
       <div class="question">
         <p class="meta">C++ · Graph Algorithms</p>
         <h2 id="cpp-question">How likely is it that a large connected component emerges?</h2>
-        <p>The experiment varies the chance of an edge between each pair of vertices. At each setting, it generates 500 graphs of 40 vertices and counts how many contain a group of at least 30 vertices connected by paths.</p>
-        <p>At a 5% edge probability, run 5 found such a group 258 times out of 500. That count can include repeats because the generator seeds each graph from the clock in whole seconds.</p>
+        <p>The experiment varies the probability that any two vertices share an edge. At each setting, it generates 500 graphs of 40 vertices each and counts the graphs in which at least 30 vertices can reach one another.</p>
+        <p>At a 5% edge probability, 258 of the 500 graphs in run 5 met that threshold. Some graphs may repeat because the generator uses the current time in seconds as its random seed.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/CSCI-303-projs/blob/d95a815cae0d174696b274cd78a4d0c4f372fa71/random_graph.cpp#L84-L118">See the experiment and results</a> <a href="https://github.com/moses-b-alexander/CSCI-303-projs/blob/d95a815cae0d174696b274cd78a4d0c4f372fa71/random_graph.cpp#L31-L57">See how it counts a group</a></p>
       </div>
       <figure class="worked">
@@ -131,7 +131,7 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
           <g><circle cx="218" cy="27" r="17"/><text x="218" y="27">D</text></g>
           <g><circle cx="286" cy="82" r="17"/><text x="286" y="82">E</text></g>
         </svg>
-        <p>Breadth-first search visits neighbors in queue order. After A, the double rings mark B and C waiting in the queue. B leads to D. E has no edges.</p>
+        <p>Breadth-first search adds newly discovered vertices to the back of the queue. After the search visits A, B and C are next, marked with double rings. B leads to D. E stays out of reach.</p>
         <table class="queue">
           <caption>Search from A, with the next vertex first in the queue</caption>
           <thead><tr><th scope="col">Step</th><th scope="col">Queue</th><th scope="col">Discovered</th></tr></thead>
