@@ -44,11 +44,12 @@ h3 { font-size: 1.08rem; line-height: 1.45; }
 .about code { font: inherit; }
 .about .literal { color: var(--accent); }
 .email-actions { margin-top: 1rem; font-size: .95rem; }
-.email-actions button, .email-actions input { border: 1px solid var(--control-border); border-radius: .375rem; padding: .55rem .85rem; background: var(--panel); color: var(--ink); font: inherit; }
+.email-actions p { margin-bottom: .5rem; color: var(--muted); }
+.email-actions button, .email-actions textarea { border: 1px solid var(--control-border); border-radius: .375rem; padding: .55rem .85rem; background: var(--panel); color: var(--ink); font: inherit; }
 .email-actions button { cursor: pointer; }
 .email-actions button:hover { background: var(--tint); }
 .email-actions [role="status"] { color: var(--muted); margin-inline-start: .5rem; }
-.email-actions input:not([hidden]) { display: block; width: min(100%, 32ch); margin-top: .6rem; }
+.email-actions textarea:not([hidden]) { display: block; width: min(100%, 65ch); margin-top: .6rem; resize: vertical; }
 .hero { padding-block: clamp(3rem, 7vw, 6.75rem) clamp(2rem, 5vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(18rem, .85fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .meta { font: .85rem/1.6 var(--mono); color: var(--accent); }
 .hero h1 { margin: 1rem 0 1.3rem; max-width: 12ch; }
