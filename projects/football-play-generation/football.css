@@ -53,6 +53,7 @@
 .timeline input { flex: 1; min-width: 3rem; accent-color: var(--accent); }
 .timeline output, .game-context { font-variant-numeric: tabular-nums; }
 .timeline output { font-size: .875rem; }
+.recorded-timeline { padding-bottom: 1.25rem; }
 .recorded-scrubber {
   --thumb-size: 1rem;
   --track-height: .3rem;
@@ -101,30 +102,49 @@
 .release-scale {
   position: absolute;
   inset-inline: calc(var(--thumb-size) / 2);
-  top: calc(50% + var(--track-height) / 2);
+  top: calc(50% + var(--thumb-size) / 2);
   pointer-events: none;
 }
-#release-marker, .release-key::before {
+#release-marker {
+  position: absolute;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+#release-marker::before, .release-key::before {
+  content: "";
   width: .5rem;
   height: .5rem;
   border-radius: 50%;
   background: var(--accent);
 }
-#release-marker { position: absolute; transform: translateX(-50%); }
+#release-marker:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--accent); }
 .release-key {
   display: flex;
+  width: fit-content;
   align-items: center;
   gap: .4rem;
   color: var(--muted);
   font-size: .875rem;
+  cursor: pointer;
 }
-.release-key::before { content: ""; }
+.release-key::before { flex: none; }
+.release-key:hover { text-decoration: underline; }
 @media (max-width: 38rem) {
-  .recorded-timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: .25rem; }
+  .recorded-timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: .9rem; padding-bottom: .65rem; }
   .recorded-timeline output { grid-column: 1 / -1; }
 }
 @media (forced-colors: active) {
-  #release-marker, .release-key::before { background: CanvasText; }
+  #release-marker::before, .release-key::before { background: CanvasText; }
   #recorded-frame { appearance: auto; }
 }
 .field-key, #role-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }

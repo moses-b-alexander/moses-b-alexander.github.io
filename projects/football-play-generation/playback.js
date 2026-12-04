@@ -15,6 +15,7 @@
   const modelButtons = [get("model-yardage"), get("model-role")];
   const frameInput = get("frame");
   const recordedFrame = get("recorded-frame");
+  const releaseMarker = get("release-marker");
   const playButtons = [get("play-pause"), get("recorded-toggle")];
   const recordedDetails = get("recorded-play");
   const recordedStatus = get("recorded-status");
@@ -244,6 +245,12 @@
     setPlaying(false);
   }
 
+  function seek(frame) {
+    stop();
+    frameInput.value = frame;
+    paint();
+  }
+
   function togglePlay() {
     if (animation !== null) { stop(); return; }
     if (!data && recordingState !== "ready") return;
@@ -323,8 +330,10 @@
     // Frame 1 is one sampling interval after the anchor, which precedes the snap.
     const releaseFrame = (play.snapOffsetSeconds + play.releaseSeconds) * fps;
     const releasePosition = (releaseFrame - 1) / (frames - 1);
-    get("release-marker").style.left = `${releasePosition * 100}%`;
-    get("release-time").textContent = `Pass release · ${sinceSnap} s after the snap (nearest frame ${Math.round(releaseFrame)})`;
+    releaseMarker.style.left = `${releasePosition * 100}%`;
+    releaseMarker.value = Math.round(releaseFrame);
+    releaseMarker.disabled = false;
+    get("release-time").textContent = `Jump to pass release · ${sinceSnap} s after the snap (nearest frame ${releaseMarker.value})`;
     status.textContent = "Loading generated paths…";
     try {
       const { draws, roles, sides } = await loadPlay(play.id);
@@ -356,12 +365,9 @@
   sampleSelect.addEventListener("change", updatePoints);
   followSelect.addEventListener("change", paint);
   for (const input of [frameInput, recordedFrame]) {
-    input.addEventListener("input", () => {
-      stop();
-      frameInput.value = input.value;
-      paint();
-    });
+    input.addEventListener("input", () => seek(input.value));
   }
+  releaseMarker.addEventListener("click", () => seek(releaseMarker.value));
   for (const button of playButtons) button.addEventListener("click", togglePlay);
   recordedDetails.addEventListener("toggle", () => {
     if (recordedDetails.open) { loadRecording(); paint(); }

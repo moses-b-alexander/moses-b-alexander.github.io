@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="football.css?v=5">
+  <link rel="stylesheet" href="football.css?v=6">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
   <script defer src="catalog_3s.js?v=release-marker"></script>
   <script defer src="recording.js?v=single3"></script>
-  <script defer src="playback.js?v=release-marker"></script>
+  <script defer src="playback.js?v=release-jump"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -66,12 +66,12 @@
             <button type="button" id="recorded-toggle">Play</button>
             <span class="recorded-scrubber">
               <input id="recorded-frame" type="range" min="1" max="90" value="1" aria-label="Recorded and generated playback frame" aria-describedby="release-time">
-              <span class="release-scale" aria-hidden="true"><span id="release-marker"></span></span>
+              <span class="release-scale"><button type="button" id="release-marker" title="Jump to pass release" disabled></button></span>
             </span>
             <output id="recorded-time" for="recorded-frame"></output>
           </figcaption>
         </figure>
-        <p class="release-key" id="release-time"></p>
+        <label class="release-key" id="release-time" for="release-marker">Jump to pass release</label>
         <p id="recorded-status" role="status"></p>
       </details>
     </section>
