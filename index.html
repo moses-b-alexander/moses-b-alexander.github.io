@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="About and contact information for Moses B. Alexander.">
-  <title>Moses B. Alexander · About</title>
-  <link rel="stylesheet" href="assets/portfolio/site.css?v=3">
-  <link rel="stylesheet" href="assets/portfolio/appearance.css?v=3">
+  <meta name="description" content="Contact information and projects.">
+  <title>About · Portfolio</title>
+  <link rel="canonical" href="https://moses-b-alexander.github.io/">
+  <link rel="stylesheet" href="assets/portfolio/site.css?v=4">
+  <link rel="stylesheet" href="assets/portfolio/appearance.css?v=4">
   <link id="dark-palette" rel="stylesheet" href="assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <script src="assets/portfolio/appearance.js?v=2"></script>
+  <script src="assets/portfolio/appearance.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -16,8 +17,14 @@
     <div class="global-bar">
       <nav class="global-links" aria-label="Main navigation">
         <a href="./" aria-current="page">About</a>
-        <a href="projects/doctoral-thesis/">Doctoral thesis</a>
-        <a href="https://moses-b-alexander.github.io/cincog-experiments/">Cincog</a>
+        <div class="project-navigation">
+          <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+          <div class="project-links" id="project-links">
+            <a href="projects/doctoral-thesis/">Air Pollution Forecasting</a>
+            <a href="projects/football-play-generation/">Football Play Generation</a>
+            <a href="https://moses-b-alexander.github.io/cincog-experiments/word-graphs.html">Missing Letter Probabilities</a>
+          </div>
+        </div>
         <a href="miscellaneous/">Miscellaneous</a>
       </nav>
       <div class="appearance-controls" role="group" aria-label="Appearance">
@@ -35,8 +42,14 @@
     </div>
   </header>
   <main class="shell about" id="main">
-    <h1>Moses B. Alexander</h1>
+    <h1>About</h1>
     <pre aria-label="Email address written as a Python expression"><code>email = <span class="literal">"@"</span>.join((first_name.lower() + last_name.lower() + str(209), <span class="literal">"gmail.com"</span>))</code></pre>
+    <div class="email-actions" hidden>
+      <button type="button" id="copy-email">Copy email</button>
+      <span id="email-status" role="status"></span>
+      <input id="email-address" type="text" aria-label="Email address to copy" readonly hidden>
+    </div>
   </main>
+  <script src="assets/portfolio/contact.js"></script>
 </body>
 </html>

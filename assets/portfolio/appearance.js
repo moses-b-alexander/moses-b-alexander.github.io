@@ -29,8 +29,31 @@
     }
   }
 
+  function enableProjectMenu() {
+    const toggle = document.getElementById('project-toggle');
+    if (!toggle) return;
+    const group = toggle.parentElement;
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && isOpen()) {
+        close();
+        toggle.focus();
+      }
+    });
+    group.addEventListener('focusout', event => {
+      if (!group.contains(event.relatedTarget)) close();
+    });
+    document.addEventListener('click', event => {
+      if (!group.contains(event.target) || event.target.closest('a')) close();
+    });
+  }
+
   restore(); // Runs in the head before either page renders.
   document.addEventListener('DOMContentLoaded', () => {
+    enableProjectMenu();
     for (const setting of settings) {
       const select = document.getElementById(setting.id);
       if (!select) continue; // A cached Cincog header can have just the theme control.

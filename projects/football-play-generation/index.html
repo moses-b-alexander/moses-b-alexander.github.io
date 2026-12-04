@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generating possible paths for all 22 football players from the formation at the snap.">
+  <title>Football Play Generation · Portfolio</title>
+  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=4">
+  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <script src="../../assets/portfolio/appearance.js?v=3"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="global-header">
+    <div class="global-bar">
+      <nav class="global-links" aria-label="Main navigation">
+        <a href="../../">About</a>
+        <div class="project-navigation">
+          <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+          <div class="project-links" id="project-links">
+            <a href="../../projects/doctoral-thesis/">Air Pollution Forecasting</a>
+            <a href="../../projects/football-play-generation/" aria-current="page">Football Play Generation</a>
+            <a href="https://moses-b-alexander.github.io/cincog-experiments/word-graphs.html">Missing Letter Probabilities</a>
+          </div>
+        </div>
+        <a href="../../miscellaneous/">Miscellaneous</a>
+      </nav>
+      <div class="appearance-controls" role="group" aria-label="Appearance">
+        <label id="theme-control" hidden>Theme
+          <select id="theme">
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <label id="font-control" hidden>Font
+          <select id="font">
+            <option value="system">System sans</option><option value="serif">Serif</option><option value="mono">Monospace</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main class="shell project-intro" id="main">
+    <h1>Football play generation</h1>
+    <p class="lead">Given the formation at the snap, the model generates possible paths for all 22 players over the next two seconds.</p>
+    <p><a href="https://github.com/moses-b-alexander/gen_play">View the project on GitHub</a></p>
+  </main>
+</body>
+</html>
