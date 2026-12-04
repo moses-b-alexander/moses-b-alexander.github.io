@@ -53,6 +53,9 @@
 .method-detail { min-width: 0; }
 .method-detail summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .method-detail[open] > p { margin: .7rem 0 0; max-width: 67ch; }
+.equations h3 { margin: 1.25rem 0 .4rem; }
+.equations .formula { overflow-x: auto; padding: .65rem 0 .15rem; }
+.equations math { width: max-content; margin: 0; font-size: 1.05rem; }
 .checkpoint-identities dl { margin-top: .85rem; }
 .checkpoint-identities code { font: .85rem/1.55 var(--mono); overflow-wrap: anywhere; }
 .coefficient-scroll { max-width: 100%; overflow-x: auto; margin-top: .8rem; }

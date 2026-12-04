@@ -9,7 +9,7 @@
 .football > * { max-width: 57rem; }
 .football h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); }
 .football > .matchup { margin-top: 0; }
-.matchup, .playback, .methods-link, .data-credit {
+.matchup, .playback, .data-credit {
   border-top: 1px solid var(--line);
   margin-top: 1.5rem;
   padding-top: 1.25rem;
@@ -157,7 +157,24 @@
 .role-key svg { width: .9rem; height: .9rem; flex: none; }
 .football [role="status"]:empty { display: none; }
 #model-description, #play-status:not(:empty) { margin-top: .85rem; max-width: 70ch; }
-.methods-link { font-weight: 650; }
+.specifications-nav { margin-top: 1.25rem; }
+.specifications-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: .375rem;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.specifications-nav a:is(:hover, :focus-visible) { text-decoration: underline; }
 .data-credit { font-size: .875rem; color: var(--muted); }
 .data-credit > a, .data-credit a:has(img) { display: inline-flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .data-credit img { width: min(13rem, 75vw); height: auto; }
