@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letter Probabilities</title><link rel="stylesheet" href="../styles.css?v=3"><link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+<link rel="stylesheet" id="dark-palette" href="../dark.css" media="screen and (prefers-color-scheme: dark)"><script src="/assets/portfolio/appearance.js?v=3"></script><script defer src="results.js"></script><script defer src="view.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
+</head>
+<body><a class="skip" href="#study">Skip to results</a><header class="global-header">
+  <div class="global-bar">
+    <nav class="global-links" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <div class="project-navigation">
+        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+        <div class="project-links" id="project-links">
+          <a href="/projects/doctoral-thesis/">Air Pollution Forecasting</a>
+          <a href="/projects/football-play-generation/">Football Play Generation</a>
+          <a href="../missing-letters/index.html" aria-current="location">Missing Letter Probabilities</a>
+        </div>
+      </div>
+      <a href="/miscellaneous/">Miscellaneous</a>
+    </nav>
+    <div class="appearance-controls" role="group" aria-label="Appearance">
+      <label id="theme-control" hidden>Theme
+        <select id="theme">
+          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label id="font-control" hidden>Font
+        <select id="font">
+          <option value="system">System sans</option><option value="serif">Serif</option><option value="mono">Monospace</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+  <div class="case-bar">
+    <span class="case-name">Missing Letters</span>
+    <nav aria-label="Research pages"><a href="../index.html#executive-summary">Cincog overview</a><a href="../missing-letters/word-graphs.html">Word graphs</a><a href="../archive.html#observed">Observed decisions</a><a href="../methods.html">Methods</a><a href="../archive.html" aria-current="location">Archive</a></nav>
+  </div>
+<main id="study" class="pilot-page"><section class="intro"><p class="eyebrow">Archive · Receiver pilot</p><h1>Whole word or half?</h1>
+<p class="lede">Five models, three matched targets, 64 possible answers. The host delivered the letters and withheld the active rule.</p>
+<div id="headline" class="result-strip" aria-label="Exact recoveries by delivery"></div>
+<nav class="section-links" aria-label="Study figures"><a href="#heatmap">Word probabilities</a><a href="#ranks">Rank CDF</a><a href="#bits">Target surprisal</a><a href="records.zip">Download records</a></nav></section>
+<section id="heatmap"><h2>Word probabilities</h2>
+<p>Each row is one receiver’s response. Choose a clue to see its highest-ranked words.</p>
+<div class="plot-controls heat-controls"><label>Clue received <select id="heat-clue"></select></label>
+<label>Model <select id="heat-model"><option value="All">All five</option></select></label>
+<label>Words per row <select id="heat-k"><option>3</option><option selected>5</option><option>10</option></select></label>
+<label class="compare-toggle"><input type="checkbox" id="heat-compare" checked> Compare rules for this target</label></div>
+<p id="heat-status" aria-live="polite"></p><div class="heat-scale" aria-hidden="true"><span>0%</span><i></i><span>100%</span></div>
+<div id="word-heatmaps"></div>
+<p class="small">Percentages use the full menu. “Other” adds the probability outside the displayed ranks. <a id="heat-link" href="#heatmap">Link to this heatmap</a></p>
+<noscript><p>The interactive heatmap needs JavaScript. The full vectors are in <a href="results.json">the results file</a>.</p></noscript>
+<details><summary>Average target probability and exact recoveries</summary>
+<p>Each cell averages the three probabilities assigned to the correct word.</p>
+<figure><img src="target-heatmap.svg" alt="Heatmap of mean true-word probability by model and clue. A numerical table follows the figure."></figure>
+<div class="table-scroll"><table><thead><tr><th>Model</th><th>Clue</th><th>Mean target weight</th><th>Correct / trials</th><th>Mean Brier</th></tr></thead><tbody id="cells"></tbody></table></div></details></section>
+<section id="ranks"><h2 id="curve-title">Target rank CDF</h2>
+<p>At rank k, the curve counts how often the target appeared among the first k words. Switch to cumulative mass to see how much probability those positions held.</p>
+<div class="plot-controls"><label>Model <select id="model"><option>All</option></select></label>
+<label>Measure <select id="measure"><option value="target_cdf">Target rank CDF</option><option value="top_k_mass">Cumulative probability mass</option></select></label></div>
+<figure><img id="rank-chart" src="target_cdf-All.svg" alt="Target rank CDF for all five models. At k=5 the target appears in 15/15 whole-word, 13/15 first-half and 11/15 last-half replies."></figure><p class="small" id="curve-caption" aria-live="polite"></p>
+<details><summary>Read values along these curves</summary><div class="table-scroll"><table><thead><tr><th>k</th><th>Whole word</th><th>First half</th><th>Last half</th></tr></thead><tbody id="curve-points"></tbody></table></div></details></section>
+<section id="bits"><h2>Target surprisal</h2>
+<p>Lower values mean more probability on the target. A uniform guess across 64 words costs six bits.</p>
+<figure><img src="target-bits.svg" alt="Mean target surprisal in bits by clue, with the six-bit uniform reference."></figure><p id="bit-values"></p>
+<p>Each model and target receives equal weight. <a href="../missing-letters/word-graphs.html">Explore the information in the word banks.</a></p></section>
+<details><summary>Protocol and source data</summary><ul><li>One independent request per product, target and delivery. The three targets were selected in advance: baseline, snowdrop and starfish.</li><li>Ranks place the recorded argmax first among tied maxima, then follow the menu order.</li><li id="tags"></li></ul><p><a href="results.json">All 45 decisions and vectors</a> · <a href="records.zip">Raw records and replay</a> · <a href="render.py">Plotting source</a></p></details></main><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body></html>

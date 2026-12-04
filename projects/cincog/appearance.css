@@ -1,0 +1,134 @@
+:root[data-font="serif"] { font-family: Georgia, "Times New Roman", serif; }
+:root[data-font="mono"] { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+h1.project-title {
+  font-size: clamp(2.55rem, 5vw, 4.25rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+p.project-blurb {
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.global-header { border-bottom: 1px solid var(--line); line-height: 1.6; }
+.global-bar, .project-heading, .project-body {
+  box-sizing: border-box;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding-inline: clamp(1.125rem, 4vw, 2.5rem);
+}
+.project-heading {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.project-heading > .project-title { margin: 0; }
+.project-heading > .project-blurb { margin: .65rem 0 0; max-width: 65ch; }
+.global-header :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.global-links a, .global-links .project-toggle { text-underline-offset: .23em; }
+.global-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+}
+.global-links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 clamp(.7rem, 1.35vw, 1.1rem);
+  font-size: .95rem;
+}
+.project-navigation, .project-links { display: contents; }
+.project-navigation:has(.project-toggle:not([hidden])) {
+  display: flex;
+  position: relative;
+}
+.global-links a, .project-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  border-block: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.project-toggle {
+  display: none;
+  background: none;
+  padding: 0;
+  border-inline: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.project-toggle:not([hidden]) { display: inline-flex; }
+.project-toggle:not([hidden]) + .project-links {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: calc(100vw - 2.25rem);
+  padding: .35rem .75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  box-shadow: 0 .5rem 1.1rem rgb(0 0 0 / .12);
+}
+.project-toggle[aria-expanded="true"]:not([hidden]) + .project-links { display: grid; }
+.project-toggle:not([hidden]) + .project-links a { padding-inline: .3rem; min-height: 2.75rem; }
+.project-toggle::after {
+  content: "";
+  width: .4em;
+  height: .4em;
+  margin-inline-start: .55em;
+  border-right: .12em solid;
+  border-bottom: .12em solid;
+  transform: translateY(-.12em) rotate(45deg);
+}
+.project-toggle[aria-expanded="true"]::after { transform: translateY(.12em) rotate(225deg); }
+.global-links a:hover, .project-toggle:hover { color: var(--ink); text-decoration: underline; }
+.global-links a[aria-current], .project-navigation:has([aria-current]) .project-toggle {
+  color: var(--ink);
+  border-bottom-color: var(--teal, var(--p));
+  font-weight: 700;
+}
+.global-bar .appearance-controls { margin-block: .4rem; }
+.global-bar .appearance-controls:not(:has(label:not([hidden]))) { display: none; }
+
+.appearance-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.appearance-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.appearance-controls [hidden] { display: none; }
+.appearance-controls select {
+  min-height: 2.5rem;
+  padding: .3rem .45rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--control-border, #738690);
+  border-radius: .375rem;
+  font: inherit;
+}
+@media (max-width: 62rem) {
+  .global-links a, .project-toggle { min-height: 2.75rem; }
+}
+@media (max-width: 25rem) {
+  .project-navigation:has(.project-toggle:not([hidden])) { position: static; }
+}
+@media print { .global-header, .appearance-controls { display: none; } }

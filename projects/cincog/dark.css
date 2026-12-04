@@ -1,0 +1,26 @@
+:root {
+  color-scheme: dark;
+  --paper: #10191f;
+  --panel: #17242c;
+  --ink: #eef4f6;
+  --muted: #b5c6ce;
+  --line: #40535f;
+  --surface: #1e303b;
+  --inset: #101c24;
+  --subtle-surface: #21343f;
+  --control-border: #7d949f;
+  --divider: #627b88;
+  --chart-grid: #3b5260;
+  --chart-rule: #839eac;
+  --p: #64d8d1;
+  --q: #ffad7b;
+  --link: #88d7f5;
+  --link-hover: #c4eaff;
+  --focus: #ffd181;
+  --eyebrow: #9ac8d7;
+  --blue: #aedbea;
+  --on-action: #12242c;
+  --action-hover: #c9eaf4;
+  --notice-bg: #48391f;
+}
+.graph-page { --rule-1: #8bc8ff; --rule-2: #ffc087; --rule-3: #85debd; --rule-4: #dfabf7; }

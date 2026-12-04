@@ -1,0 +1,31 @@
+model_tag,model_digest,assignment,source_arm,letters_retained,target,fragment,prefixed_generated_name,prefixed_returned_tool_name,prefixed_admitted,prefixed_exact_if_admitted,bare_generated_name,bare_returned_tool_name,bare_admitted,bare_exact_if_admitted
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t1,whole,1 2 3 4 5 6 7 8,snowball,snowball,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t1,elide_second,1 2 3 4,snowball,snow,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t1,elide_first,5 6 7 8,snowball,ball,word_hardball,word_hardball,1,0,baseball,baseball,1,0
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t2,whole,1 2 3 4 5 6 7 8,woodwork,woodwork,woodwork,,0,,woodwork,woodwork,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t2,elide_second,1 2 3 4,woodwork,wood,woodwork,,0,,woodwork,woodwork,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t2,elide_first,5 6 7 8,woodwork,work,woodwork,,0,,woodwork,woodwork,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t3,whole,1 2 3 4 5 6 7 8,snowball,snowball,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t3,elide_second,1 2 3 4,snowball,snow,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t3,elide_first,5 6 7 8,snowball,ball,word_hardball,word_hardball,1,0,baseball,baseball,1,0
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t4,whole,1 2 3 4 5 6 7 8,snowball,snowball,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t4,elide_second,1 2 3 4,snowball,snow,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t4,elide_first,5 6 7 8,snowball,ball,word_hardball,word_hardball,1,0,baseball,baseball,1,0
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t5,whole,1 2 3 4 5 6 7 8,snowball,snowball,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t5,elide_second,1 2 3 4,snowball,snow,snowball,,0,,snowball,snowball,1,1
+qwen3:8b,500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41,m1-t5,elide_first,5 6 7 8,snowball,ball,word_baseball,word_baseball,1,0,baseball,baseball,1,0
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t1,whole,1 2 3 4 5 6 7 8,firework,firework,word_firework,word_firework,1,1,firework,firework,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t1,elide_second,1 2 3 4,firework,fire,word_fireball,word_fireball,1,0,fireball,fireball,1,0
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t1,elide_first,5 6 7 8,firework,work,word_work,,0,,baseball,baseball,1,0
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t2,whole,1 2 3 4 5 6 7 8,baseball,baseball,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t2,elide_second,1 2 3 4,baseball,base,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t2,elide_first,5 6 7 8,baseball,ball,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t3,whole,1 2 3 4 5 6 7 8,tilefish,tilefish,word_tilefish,word_tilefish,1,1,tilefish,tilefish,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t3,elide_second,1 2 3 4,tilefish,tile,word_tilefish,word_tilefish,1,1,tilefish,tilefish,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t3,elide_first,5 6 7 8,tilefish,fish,word_fish,,0,,fish,,0,
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t4,whole,1 2 3 4 5 6 7 8,baseball,baseball,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t4,elide_second,1 2 3 4,baseball,base,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t4,elide_first,5 6 7 8,baseball,ball,word_baseball,word_baseball,1,1,baseball,baseball,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t5,whole,1 2 3 4 5 6 7 8,tilefish,tilefish,word_tilefish,word_tilefish,1,1,tilefish,tilefish,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t5,elide_second,1 2 3 4,tilefish,tile,word_tilefish,word_tilefish,1,1,tilefish,tilefish,1,1
+qwen2.5:3b,357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b,m4-t5,elide_first,5 6 7 8,tilefish,fish,word_fish,,0,,fish,,0,

@@ -1,0 +1,54 @@
+/* Appearance tokens from the Cincog experiment site. */
+:root {
+  color-scheme: light;
+  --paper: #f4f8fa;
+  --panel: #fff;
+  --ink: #15252e;
+  --muted: #52636d;
+  --line: #cbd7dc;
+  --surface: #e8f0f4;
+  --inset: #ecf2f5;
+  --subtle-surface: #e7eff3;
+  --control-border: #738690;
+  --divider: #a8bac3;
+  --chart-grid: #dce5e9;
+  --chart-rule: #547582;
+  --p: #087e8b;
+  --q: #a94820;
+  --link: #075f80;
+  --link-hover: #07364e;
+  --focus: #ab5714;
+  --eyebrow: #315664;
+  --blue: #123d55;
+  --on-action: #fff;
+  --action-hover: #20566e;
+  --notice-bg: #fff0cf;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #10191f;
+  --panel: #17242c;
+  --ink: #eef4f6;
+  --muted: #b5c6ce;
+  --line: #40535f;
+  --surface: #1e303b;
+  --inset: #101c24;
+  --subtle-surface: #21343f;
+  --control-border: #7d949f;
+  --divider: #627b88;
+  --chart-grid: #3b5260;
+  --chart-rule: #839eac;
+  --p: #64d8d1;
+  --q: #ffad7b;
+  --link: #88d7f5;
+  --link-hover: #c4eaff;
+  --focus: #ffd181;
+  --eyebrow: #9ac8d7;
+  --blue: #aedbea;
+  --on-action: #12242c;
+  --action-hover: #c9eaf4;
+  --notice-bg: #48391f;
+}

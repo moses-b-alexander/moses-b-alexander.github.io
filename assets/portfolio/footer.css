@@ -1,0 +1,17 @@
+.portfolio-footer {
+  box-sizing: border-box;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: 1.1rem clamp(1.125rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--line, #cbd7dc);
+  color: var(--muted, inherit);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+body:has(> .about) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+body > .about { flex: 1; }

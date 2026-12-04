@@ -26,7 +26,7 @@
   };
   const modelDescriptions = [
     "During training, the yardage model gave a higher reward to recorded plays that gained more yards.",
-    "During training, the role model rewarded movement and spacing typical of each position. For example, it considered how far a lineman traveled and how his distance to the nearest opposing lineman changed.",
+    "During training, the model rewarded movement and spacing typical of each player’s role. For example, it considered how far a lineman traveled and how his distance to the nearest opposing lineman changed.",
   ];
   const color = {
     offense: "var(--field-offense, #0000ff)",
@@ -345,7 +345,7 @@
       if (roles.length === 0 || roles.length !== sides.length ||
           roles.some(r => !Object.hasOwn(roleNames, r)) ||
           sides.some(s => !Object.hasOwn(color, s))) {
-        throw new Error("Play roster does not match the available positions");
+        throw new Error("Play roster contains an unknown player role or team side");
       }
       setRoster(roles, sides);
       loadRecording();

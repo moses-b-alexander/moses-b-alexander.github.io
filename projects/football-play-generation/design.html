@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How two football GFlowNets generate three seconds of player movement from a Patriots snap.">
   <title>Football Play Generation</title>
+  <link rel="stylesheet" href="../../assets/portfolio/footer.css">
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <link rel="stylesheet" href="football.css">
-  <link rel="stylesheet" href="methods.css?v=3">
+  <link rel="stylesheet" href="methods.css?v=4">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
           <div class="project-links" id="project-links">
             <a href="../../projects/doctoral-thesis/">Air Pollution Forecasting</a>
             <a href="index.html">Football Play Generation</a>
-            <a href="https://moses-b-alexander.github.io/cincog-experiments/missing-letters/">Missing Letter Probabilities</a>
+            <a href="/projects/cincog/missing-letters/">Missing Letter Probabilities</a>
           </div>
         </div>
         <a href="../../miscellaneous/">Miscellaneous</a>
@@ -43,9 +44,11 @@
     </div>
   </header>
   <main class="shell" id="main">
+    <nav class="field-return" aria-label="Football project">
+      <a href="index.html">Back to the field</a>
+    </nav>
     <header class="project-intro">
-      <p><a href="index.html">Back to the field</a></p>
-      <h1>Design</h1>
+      <h1>Model and Training Specifications</h1>
       <p class="lead">Where could all 22 players move in the first three seconds after the snap?</p>
       <div class="data-credit">
         <a href="https://github.com/hudl/amf-open-data" aria-label="Hudl StatsBomb American Football Open Data">
@@ -53,7 +56,7 @@
           <img class="logo-dark" src="logo-dark.svg" alt="">
           <span>American Football Open Data</span>
         </a>
-        <span>Player tracking supplied by Hudl StatsBomb.</span>
+        <span>Player tracking supplied by Hudl StatsBomb</span>
       </div>
     </header>
 
@@ -61,8 +64,8 @@
       <h2 id="model-card">Model card</h2>
       <div class="body findings">
         <dl class="model-facts">
-          <dt>Models</dt><dd>Moses Alexander designed the football generative flow network (GFlowNet), then revised its movement decoder, training losses and evaluation with AI assistance. The two versions use different rewards.</dd>
-          <dt>Inputs</dt><dd>The measured positions, roles and incoming motion of all 22 players, plus the pre-snap game situation.</dd>
+          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. One rewards recorded yardage. The other rewards movement and spacing typical of each player’s role.</dd>
+          <dt>Inputs</dt><dd>Each player’s measured field position (x, y), role and incoming motion, plus the pre-snap game situation.</dd>
           <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 Hz</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
           <dt>Intended use</dt><dd>Compare possible openings of <strong>New England Patriots</strong> pass plays with <strong>Tom Brady</strong> at quarterback.</dd>
           <dt>Observed limitation</dt><dd>During the final second, <strong>Tom Brady</strong> moved 0.42 yards sideways on average across the eight plays. The yardage model moved him 1.76 yards and the role model 1.74.</dd>
@@ -104,16 +107,16 @@
         </div>
         <div>
           <h3>Role</h3>
-          <p>The reward measures how far each position group moves downfield and sideways, its total travel, and how its spacing to opponents changes in the first second and over the remaining time. For an offensive lineman, spacing is the distance to the nearest defensive lineman.</p>
-          <p>The 40 weights were fitted by comparing each recording with four alternatives that borrowed measured movement from other training games. Whole-play transplants contributed <strong>70%</strong> of the fitting weight. Swaps of a single position group contributed <strong>30%</strong>. The weights were frozen before the 2018 role model trained.</p>
+          <p>The reward measures how far each role group moves downfield and sideways, its total travel, and how its spacing to opponents changes in the first second and over the remaining time. For an offensive lineman, spacing is the distance to the nearest defensive lineman.</p>
+          <p>The 40 weights were fitted by comparing each recording with four alternatives that borrowed measured movement from other training games. Whole-play transplants contributed <strong>70%</strong> of the fitting weight. Swaps of a single role group contributed <strong>30%</strong>. The weights were frozen before the 2018 role model trained.</p>
         </div>
         <!-- start three-second coefficients -->
         <details class="method-detail">
-          <summary>Role reward coefficients by position</summary>
+          <summary>Reward coefficients by player role</summary>
           <p>The three-second fit had 97 fully measured external training plays available as donors. Early gap measures the first second. Late gap covers the rest of the window. Larger weights assign greater penalties for unusual movement or spacing. The weights sum to 100% before rounding.</p>
           <div class="coefficient-scroll" role="region" aria-label="Three-second coefficients" tabindex="0">
             <table class="coefficients"><caption>Three-second share of total penalty weight (%)</caption>
-              <thead><tr><th scope="col">Position</th><th scope="col">Downfield</th><th scope="col">Lateral</th><th scope="col">Travel</th><th scope="col">Early gap</th><th scope="col">Late gap</th></tr></thead><tbody>
+              <thead><tr><th scope="col">Player role</th><th scope="col">Downfield</th><th scope="col">Lateral</th><th scope="col">Travel</th><th scope="col">Early gap</th><th scope="col">Late gap</th></tr></thead><tbody>
                 <tr><th scope="row">Quarterback</th><td>0.13</td><td>0.13</td><td>0.13</td><td>0.13</td><td>2.63</td></tr>
                 <tr><th scope="row">Wide Receiver</th><td>0.13</td><td>0.13</td><td>1.68</td><td>2.58</td><td>11.73</td></tr>
                 <tr><th scope="row">Tight End</th><td>0.13</td><td>7.31</td><td>8.88</td><td>5.45</td><td>7.73</td></tr>
@@ -165,7 +168,7 @@
         <details class="method-detail"><summary>Scores on the 8 evaluated plays</summary>
           <div class="coefficient-scroll" role="region" aria-label="Three-second model scores" tabindex="0">
             <table class="coefficients"><caption>Eight samples per model and play, scored through three seconds</caption>
-              <thead><tr><th scope="col">Model</th><th scope="col">Path score (yd)</th><th scope="col">Endpoint error (yd)</th><th scope="col">Endpoint spread (yd)</th><th scope="col">Position score</th></tr></thead><tbody>
+              <thead><tr><th scope="col">Model</th><th scope="col">Path score (yd)</th><th scope="col">Endpoint error (yd)</th><th scope="col">Endpoint spread (yd)</th><th scope="col">Role-group score</th></tr></thead><tbody>
                 <tr><th scope="row">Yardage</th><td>2.822</td><td>8.394</td><td>7.090</td><td>1.270</td></tr>
                 <tr><th scope="row">Role</th><td>2.550</td><td>7.873</td><td>6.993</td><td>1.119</td></tr>
               </tbody></table></div>
@@ -174,7 +177,7 @@
         <details class="method-detail">
           <summary>How accuracy and variation are scored</summary>
           <p><strong>Endpoint error</strong> compares each player’s sampled and recorded final positions. <strong>Endpoint spread</strong> compares two samples for the same player and snap.</p>
-          <p>The <strong>whole-path score</strong> uses the root mean square distance across measured player positions. It averages that distance from each sample to the recording, then subtracts half the average distance between sample pairs. The <strong>position-group score</strong> applies the same calculation to movement and spacing features. Lower is better for both scores.</p>
+          <p>The <strong>whole-path score</strong> uses the root mean square distance across measured player positions. It averages that distance from each sample to the recording, then subtracts half the average distance between sample pairs. The <strong>role-group score</strong> applies the same calculation to movement and spacing features. Lower is better for both scores.</p>
         </details>
         <details class="method-detail equations" id="equations">
           <summary>Equations</summary>
@@ -183,22 +186,22 @@
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi></mrow><mi>d</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo stretchy="false" form="postfix">⟩</mo><mi>i</mi></msub><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">⟨</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><msub><mi>X</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo stretchy="false" form="postfix">⟩</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathrm{ES}_d = \langle d(X_i,Y)\rangle_i - \tfrac12\langle d(X_i,X_j)\rangle_{i&lt;j}</annotation></semantics></math></div>
           <p>For the whole-path score, <i>M</i> contains the measured player–frame pairs from frames 1 through 90. Both terms use the same mask. Distances are in yards, and each of the eight snaps contributes equally to the reported score.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><mo stretchy="false" form="prefix">∥</mo><msub><mi>A</mi><mrow><mi>t</mi><mi>p</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>t</mi><mi>p</mi></mrow></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">⟩</mo></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">d_{\mathrm{path}}(A,B) = \sqrt{\left\langle \lVert A_{tp}-B_{tp}\rVert_2^2 \right\rangle_{(t,p)\in M}}</annotation></semantics></math></div>
-          <p>For the position-group score, use the distance below. Each feature <i>f</i> is divided by its scale <i>s</i> from the role-reward fit. Average first over features available in the recording and every draw, then equally over the represented roles.</p>
-          <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>s</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">⟩</mo></mrow><mi>k</mi></msub><mo stretchy="true" form="postfix">⟩</mo></mrow><mi>r</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">d_{\mathrm{pos}}(A,B)=\sqrt{\left\langle\left\langle \left(\frac{f_{rk}(A)-f_{rk}(B)}{s_{rk}}\right)^2\right\rangle_k\right\rangle_r}</annotation></semantics></math></div>
+          <p>For the role-group score, use the distance below. Each feature <i>f</i> is divided by its scale <i>s</i> from the role-reward fit. Average first over features available in the recording and every draw, then equally over the represented roles.</p>
+          <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>s</mi><mrow><mi>r</mi><mi>k</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">⟩</mo></mrow><mi>k</mi></msub><mo stretchy="true" form="postfix">⟩</mo></mrow><mi>r</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">d_{\mathrm{role}}(A,B)=\sqrt{\left\langle\left\langle \left(\frac{f_{rk}(A)-f_{rk}(B)}{s_{rk}}\right)^2\right\rangle_k\right\rangle_r}</annotation></semantics></math></div>
           <h3>Endpoint error and spread</h3>
           <p>At frame 90 all 22 players were measured. Endpoint error averages the distance below between each draw and the recording. Spread averages it between distinct draws. Both are in yards.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">⟨</mo><mo stretchy="false" form="prefix">∥</mo><msub><mi>A</mi><mrow><mn>90</mn><mo>,</mo><mi>p</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mn>90</mn><mo>,</mo><mi>p</mi></mrow></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="true" form="postfix">⟩</mo></mrow><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">d_{\mathrm{end}}(A,B) = \left\langle \lVert A_{90,p}-B_{90,p}\rVert_2 \right\rangle_p</annotation></semantics></math></div>
           <h3>GFlowNet training objective</h3>
           <p>For a recorded trajectory <i>τ</i>, the forward and backward policies sum their log densities, ℓ<sub>F</sub> and ℓ<sub>B</sub>, over player steps measured at both ends. Trajectory balance applies a normalized Huber penalty to the residual below. Each model fixes <i>Z</i> to the sum of its terminal rewards over the 74 training plays.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>τ</mi></msub><mo>=</mo><mo>log</mo><mi>Z</mi><mo>+</mo><msub><mo>ℓ</mo><mi>F</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mo>ℓ</mo><mi>B</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\delta_\tau=\log Z+\ell_F(\tau)-\ell_B(\tau)-\log R(\tau)</annotation></semantics></math></div>
-          <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>+</mo><mn>0.50</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">B</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>0.30</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>+</mo><mn>0.25</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\mathcal L_{\mathrm{fit}}={}&amp;\mathcal L_{\mathrm{NLL}}+0.50\,\mathcal L_{\mathrm{TB}}\\&amp;+0.30\,\mathcal L_{\mathrm{window}}+0.25\,\mathcal L_{\mathrm{CRPS}}\end{aligned}</annotation></semantics></math></div>
+          <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>+</mo><mn>0.50</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">B</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>+</mo><mn>0.30</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">w</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>+</mo><mn>0.25</mn><mspace width="0.167em"></mspace><msub><mi>ℒ</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\mathcal L_{\mathrm{fit}}={}&amp;\mathcal L_{\mathrm{NLL}}+0.50\,\mathcal L_{\mathrm{TB}}\\&amp;+0.30\,\mathcal L_{\mathrm{window}}+0.25\,\mathcal L_{\mathrm{CRPS}}\end{aligned}</annotation></semantics></math></div>
           <p>NLL is the one-step Gaussian negative log likelihood. The window term penalizes signed errors accumulated over ten frames. The continuous ranked probability score (CRPS) compares predicted and observed displacement along each axis over six-frame intervals. Both use recorded player histories.</p>
           <h3>Terminal rewards</h3>
           <p>The yardage model uses the recorded gain <i>y</i> over the full play. A gain of zero yards gives a reward of 0.5.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">y</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>y</mi><mi>/</mi><mn>10</mn></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">R_{\mathrm{yard}}(y)=\frac{1}{1+e^{-y/10}}</annotation></semantics></math></div>
-          <p>The role model assigns 40 weights across eight positions and five movement or spacing features. Each cost <i>c</i><sub>j</sub> is a Huber penalty on the feature’s scaled deviation from its training median, with threshold 1 and a cap of 5. An unavailable feature takes its training-average cost. The weights sum to one.</p>
+          <p>The role model assigns 40 weights across eight player roles and five movement or spacing features. Each cost <i>c</i><sub>j</sub> is a Huber penalty on the feature’s scaled deviation from its training median, with threshold 1 and a cap of 5. An unavailable feature takes its training-average cost. The weights sum to one.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>40</mn></munderover><msub><mi>w</mi><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R_{\mathrm{role}}(\tau)=\exp\!\left(-\tfrac12\sum_{j=1}^{40} w_j c_j(\tau)\right)</annotation></semantics></math></div>
-          <p class="source-note"><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/tuning_metrics.py#L64-L76">Path and endpoint scores</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/compare_reward_policies.py#L70-L87">Position-group score</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py#L139-L206">Training loss</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/gflownet/base.py#L84-L115">Trajectory balance</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/data/season_windows.py#L131-L135">Yardage reward</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/all_role_reward.py#L112-L130">Role reward</a></p>
+          <p class="source-note"><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/tuning_metrics.py#L64-L76">Path and endpoint scores</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/compare_reward_policies.py#L70-L87">Role-group score</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py#L139-L206">Training loss</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/gflownet/base.py#L84-L115">Trajectory balance</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/data/season_windows.py#L131-L135">Yardage reward</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/all_role_reward.py#L112-L130">Role reward</a></p>
         </details>
         <details class="method-detail checkpoint-identities">
           <summary>Which trained models produced the samples?</summary>
@@ -214,5 +217,6 @@
       </div>
     </section>
   </main>
+  <footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body>
 </html>
