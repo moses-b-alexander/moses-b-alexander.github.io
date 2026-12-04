@@ -18,7 +18,7 @@
       <nav class="global-links" aria-label="Main navigation">
         <a href="../">About Me</a>
         <div class="project-navigation">
-          <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>What I've Done</button>
+          <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
           <div class="project-links" id="project-links">
             <a href="../projects/doctoral-thesis/">Air Pollution Forecasting</a>
             <a href="../projects/football-play-generation/">Football Play Generation</a>
@@ -44,7 +44,7 @@
   <main class="shell examples" id="main">
     <header class="examples-intro">
       <h1>Miscellaneous</h1>
-      <p class="lead">Check a logic puzzle with a compiler, trace a solver’s guesses, or see how a search counts connected vertices.</p>
+      <p class="lead">An assortment of solutions</p>
     </header>
     <nav class="jump" aria-label="Worked examples">
       <a href="#haskell">Type-level logic</a>
@@ -54,9 +54,9 @@
 
     <section class="example" id="haskell" aria-labelledby="haskell-question">
       <div class="question">
-        <p class="meta">Haskell · Type-level logic</p>
-        <h2 id="haskell-question">Can the compiler catch a wrong answer to a logic puzzle?</h2>
-        <p>This program gives true and false their own types. The Haskell compiler reduces a nested expression to one of those types, then checks whether it matches the answer the programmer declared.</p>
+        <p class="meta">Haskell · Type-level Metaprogramming</p>
+        <h2 id="haskell-question">How do you encode Boolean logic in types?</h2>
+        <p>True and false have their own types, as do operations such as AND and NOT. The compiler applies rules to those types to determine the value of a nested expression and check it against the programmer’s declaration.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/simple-type-level-bool-exprs/blob/cc798e3d3d72193bdf44182b22eadf3e9edda3a2/Main.hs#L19-L29">See the two examples</a> <a href="https://github.com/moses-b-alexander/simple-type-level-bool-exprs/blob/cc798e3d3d72193bdf44182b22eadf3e9edda3a2/Main.hs#L73-L98">Read the reduction rules</a></p>
       </div>
       <figure class="worked">
@@ -83,9 +83,9 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
 
     <section class="example" id="rust" aria-labelledby="rust-question">
       <div class="question">
-        <p class="meta">Rust · Satisfiability</p>
-        <h2 id="rust-question">When does a SAT solver need a second guess?</h2>
-        <p>A satisfiability (SAT) solver looks for any assignment that makes a formula true. This one sets a variable to true and simplifies the formula. If that branch fails, it backtracks and tries false.</p>
+        <p class="meta">Rust · Satisfiability Solver</p>
+        <h2 id="rust-question">How do you solve Boolean constraints with backtracking?</h2>
+        <p>A satisfiability (SAT) solver checks whether a Boolean formula has a valid assignment. This one sets a variable to true and simplifies the formula. If that branch fails, it backtracks and tries false.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/expr.rs#L121-L130">Read the search function</a> <a href="https://github.com/moses-b-alexander/sat-solver-rec-backtracking/blob/187ba053b1eac638bd86e3174b451ac70458b937/src/test.rs#L33-L39">See the two inputs</a></p>
       </div>
       <figure class="worked">
@@ -113,9 +113,9 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
 
     <section class="example" id="cpp" aria-labelledby="cpp-question">
       <div class="question">
-        <p class="meta">C++ · Random graphs</p>
-        <h2 id="cpp-question">How often do random links connect 30 of 40 vertices?</h2>
-        <p>The experiment varies the chance of an edge between each pair of vertices. At each setting, it generates 500 graphs and counts how many contain a group of at least 30 vertices connected by paths.</p>
+        <p class="meta">C++ · Graph Algorithms</p>
+        <h2 id="cpp-question">How likely is it that a large connected component emerges?</h2>
+        <p>The experiment varies the chance of an edge between each pair of vertices. At each setting, it generates 500 graphs of 40 vertices and counts how many contain a group of at least 30 vertices connected by paths.</p>
         <p>At a 5% edge probability, run 5 found such a group 258 times out of 500. That count can include repeats because the generator seeds each graph from the clock in whole seconds.</p>
         <p class="sources"><a href="https://github.com/moses-b-alexander/CSCI-303-projs/blob/d95a815cae0d174696b274cd78a4d0c4f372fa71/random_graph.cpp#L84-L118">See the experiment and results</a> <a href="https://github.com/moses-b-alexander/CSCI-303-projs/blob/d95a815cae0d174696b274cd78a4d0c4f372fa71/random_graph.cpp#L31-L57">See how it counts a group</a></p>
       </div>
