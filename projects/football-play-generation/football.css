@@ -108,8 +108,7 @@
   width: .5rem;
   height: .5rem;
   border-radius: 50%;
-  background: #217243;
-  background: light-dark(#217243, #78d79b);
+  background: var(--accent);
 }
 #release-marker { position: absolute; transform: translateX(-50%); }
 .release-key {
