@@ -10,6 +10,7 @@
 <link id="dark-palette" rel="stylesheet" href="dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=4"></script>
 <link rel="stylesheet" href="/assets/portfolio/footer.css">
+<link rel="stylesheet" href="/assets/portfolio/checksums.css">
 </head>
 <body>
   <a class="skip" href="#methods">Skip to the methods</a>
@@ -61,7 +62,15 @@
       <p><a href="archive.html#observed">Explore observed decisions by checkpoint and condition.</a></p>
       <p>The November 29 collection ran serially on one local machine with Ollama’s model store on D:. The 47 checkpoints produced 1,551 fresh decisions. Each study wrote one offline Weights &amp; Biases summary. <a href="execution/manifest.json">Run settings</a> · <a href="execution/execution-audit.json">Execution audit</a> · <a href="execution/wandb-readable.json">Three W&amp;B summaries</a>. <a href="#decision-protocol">How a request became a scored decision</a> · <a href="#timing">Execution times</a></p>
       <div class="table-scroll"><table><caption>Suite coverage · full-47-native</caption><thead><tr><th scope="col">Study</th><th scope="col">Scheduled rows</th><th scope="col">Admitted rows</th><th scope="col">Requests issued</th><th scope="col">Retry requests</th><th scope="col">Rows reusing receipts</th><th scope="col">Failed rows</th><th scope="col">Unknown rows</th><th scope="col">Blocked rows</th><th scope="col">Pending rows</th></tr></thead><tbody><tr><th scope="row">Six-letter deletion</th><td>752</td><td>752</td><td>705</td><td>0</td><td>47</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Eight-letter halves</th><td>423</td><td>423</td><td>423</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Eight-letter alternating</th><td>564</td><td>564</td><td>423</td><td>0</td><td>141</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody><tfoot><tr><th scope="row">All three studies</th><td>1,739</td><td>1,739</td><td>1,551</td><td>0</td><td>188</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tfoot></table></div>
-      <p><a href="suite/results.json">Full results and matched contrasts</a> · <a href="suite/coverage.json">Attempt and failure ledger</a> · <a href="suite/records.zip" download>Offline replay and receipts</a> · <a href="suite/morning.md">Run report</a> · <a href="suite/redo.json">Unresolved rows</a> · <a href="suite/checksums.json">Checksums</a></p>
+      <p><a href="suite/results.json">Full results and matched contrasts</a> · <a href="suite/coverage.json">Attempt and failure ledger</a> · <a href="suite/records.zip" download>Offline replay and receipts</a> · <a href="suite/morning.md">Run report</a> · <a href="suite/redo.json">Unresolved rows</a></p>
+      <details class="archive-checksums">
+        <summary>SHA-256 checksums</summary>
+        <dl>
+          <dt>records.zip</dt>
+          <dd><code>cbcec57239242f0e8f064cc722a284204ce68ae33f287bceef6665abf1f49049</code></dd>
+        </dl>
+        <a href="suite/checksums.json" download>Download study file checksums (JSON)</a>
+      </details>
       <p>The <a href="archive.html">archive</a> records the conditions and outcomes of earlier experiments. The <a href="missing-letters/word-graphs.html">word graphs</a> enumerate compatible words and rules under independent uniform draws.</p>
     </section>
     <section id="decision-protocol" aria-labelledby="protocol-title">
@@ -83,6 +92,13 @@
       <details><summary>What triggered a retry or an unresolved row</summary>
         <p>A failed HTTP exchange or invalid decision could trigger two retries with the identical request body, after waits of one and two seconds. Each attempt had its own issue marker, reply or transport error, timestamp and verdict. The HTTP client used a 600-second socket timeout. A valid wrong choice counted as incorrect for that condition and triggered no retry. A resource violation blocked admission. On recovery, an issued request missing its durable reply, or a saved reply missing its post-call residency record, was marked unknown. A recorded transport error could be retried even when delivery was uncertain.</p>
         <p>There were zero scored retries, unresolved rows or observed refusals in this panel. The D: run loaded each checkpoint on its first scheduled decision. During an earlier C: startup, the host made 17 empty preload requests on six model bindings through <code>/api/generate</code>. The service returned HTTP 400 with <q>does not support generate</q> before any word question was sent. The D: attempt ledger covers the fresh run. <a href="suite/coverage.json">Attempt ledger</a> · <a href="suite/redo.json">Redo list</a> · <a href="suite/records.zip">Replay code and raw exchanges</a></p>
+        <details class="archive-checksums">
+          <summary>SHA-256 checksums</summary>
+          <dl>
+            <dt>records.zip</dt>
+            <dd><code>cbcec57239242f0e8f064cc722a284204ce68ae33f287bceef6665abf1f49049</code></dd>
+          </dl>
+        </details>
       </details>
       <details><summary>Why tool names mattered in the earlier chat experiment</summary>
         <p>An earlier Missing Letters diagnostic advertised 64 zero-argument chat functions, one for each word. It replayed 15 first-attempt inputs per model, changing only the registered names from <code>word_snowball</code>-style names to bare words such as <code>snowball</code>. Qwen3 8B produced an admissible call on 4/15 prefixed inputs and 15/15 bare-word inputs. Qwen2.5 3B went from 12/15 to 13/15. These counts measure a valid function call; guessing the target was scored separately.</p>
@@ -100,6 +116,13 @@
       <p>Measured request intervals totaled 44 min 12 s of the 47 min 10 s collection. The remainder includes work between requests, block setup, release and tracking. The full breakdown gives each condition’s UTC timestamps, cold or warm start, and the elapsed span of each model–target trial. <a href="timing/timings.md">Read the 47-checkpoint timing tables</a> · <a href="timing/timings-by-setup.csv" download>705 trial timings (CSV)</a> · <a href="timing/timings-by-condition.csv" download>1,739 condition timings (CSV)</a> · <a href="timing/panel_timings.py" download>Rebuild the tables from the replay ZIP</a></p>
       <details><summary>Reproduce the timing tables</summary>
         <p>Save the <a href="suite/records.zip">recorded exchanges</a>, the <a href="timing/panel_timings.py">Python script</a> and the <a href="timing/collection-clock.json">collection start and finish times</a> in one directory. Run <code>python -I -B panel_timings.py records.zip rebuilt --audit collection-clock.json</code>. The script verifies the archive digest and writes both CSVs and the complete Markdown tables.</p>
+        <details class="archive-checksums">
+          <summary>SHA-256 checksums</summary>
+          <dl>
+            <dt>records.zip</dt>
+            <dd><code>cbcec57239242f0e8f064cc722a284204ce68ae33f287bceef6665abf1f49049</code></dd>
+          </dl>
+        </details>
       </details>
     </section>
     <section id="metrics"><h2>How to read a score</h2>

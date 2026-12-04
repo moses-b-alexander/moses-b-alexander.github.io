@@ -11,6 +11,7 @@
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <link rel="stylesheet" href="football.css">
   <link rel="stylesheet" href="methods.css?v=4">
+  <link rel="stylesheet" href="/assets/portfolio/checksums.css">
   <script src="../../assets/portfolio/appearance.js?v=4"></script>
 </head>
 <body>
@@ -74,6 +75,17 @@
           <summary>Which eight plays are shown?</summary>
           <p>Eight of the ten held-out snaps were still live and had a recorded pass release by three seconds. On the other two, against the Jets, Tom Brady threw at 3.42 and 3.24 seconds. The release time selects the recordings for evaluation. The models receive only information available at the start. <a href="https://github.com/hudl/amf-open-data/blob/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/events/tb12_events_dataset_2018_2019.csv">Hudl StatsBomb 2018 play events</a></p>
         </details>
+        <div class="archive-download">
+          <p>Game tracking archives (.json.gz) · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20181230_NYJ_NE.json.gz">Jets at Patriots</a> · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190113_LAC_NE.json.gz">Chargers at Patriots</a> · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190120_NE_KC.json.gz">Patriots at Chiefs</a></p>
+          <details class="archive-checksums">
+            <summary>SHA-256 checksums</summary>
+            <dl>
+              <dt>SB_tracking_20181230_NYJ_NE.json.gz</dt><dd><code>beb64a5a4f7a87146216f1ae1bb6e7b353dc59a8ffdbb1262a1717985629bbb1</code></dd>
+              <dt>SB_tracking_20190113_LAC_NE.json.gz</dt><dd><code>0c86b228bc7d95e92850dc84a690348d66878f3e9ec1c45f37a02c38548c63ef</code></dd>
+              <dt>SB_tracking_20190120_NE_KC.json.gz</dt><dd><code>3a9d8ce1db136742f7c01619e67f2abbddb40ca84fd9d9df3ef5a090f219a91b</code></dd>
+            </dl>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -157,6 +169,18 @@
             </table>
           </div>
         </details>
+        <div class="archive-download">
+          <p>The yardage and role checkpoints generated the displayed samples with sampling seed 4012091 and action-noise seed 5012094.</p>
+          <details class="archive-checksums">
+            <summary>SHA-256 checksums</summary>
+            <dl>
+              <!-- start three-second fingerprints -->
+              <dt>yardage_3s.pt</dt><dd><code>80b4152769cea6d9fc0cccf44600fb01eef428b6ea8ebc186b318f514330a3ce</code></dd>
+              <dt>role_3s.pt</dt><dd><code>554c39921c260f0a3f7bff3251e92fc5b789552b5686cebc86a0b0c9af8df653</code></dd>
+              <!-- end three-second fingerprints -->
+            </dl>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -202,16 +226,6 @@
           <p>The role model assigns 40 weights across eight player roles and five movement or spacing features. Each cost <i>c</i><sub>j</sub> is a Huber penalty on the feature’s scaled deviation from its training median, with threshold 1 and a cap of 5. An unavailable feature takes its training-average cost. The weights sum to one.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>40</mn></munderover><msub><mi>w</mi><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R_{\mathrm{role}}(\tau)=\exp\!\left(-\tfrac12\sum_{j=1}^{40} w_j c_j(\tau)\right)</annotation></semantics></math></div>
           <p class="source-note"><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/tuning_metrics.py#L64-L76">Path and endpoint scores</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/compare_reward_policies.py#L70-L87">Role-group score</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py#L139-L206">Training loss</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/gflownet/base.py#L84-L115">Trajectory balance</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/data/season_windows.py#L131-L135">Yardage reward</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/all_role_reward.py#L112-L130">Role reward</a></p>
-        </details>
-        <details class="method-detail checkpoint-identities">
-          <summary>Which trained models produced the samples?</summary>
-          <p>The saved models have the SHA-256 fingerprints below. Both used 4012091 as the sampling seed and 5012094 for action noise.</p>
-          <dl class="model-facts">
-            <!-- start three-second fingerprints -->
-            <dt>Yardage</dt><dd><code>80b4152769cea6d9fc0cccf44600fb01eef428b6ea8ebc186b318f514330a3ce</code></dd>
-            <dt>Role</dt><dd><code>554c39921c260f0a3f7bff3251e92fc5b789552b5686cebc86a0b0c9af8df653</code></dd>
-        <!-- end three-second fingerprints -->
-          </dl>
         </details>
         <p><a href="https://github.com/moses-b-alexander/gen_play">Explore the project on GitHub</a></p>
       </div>

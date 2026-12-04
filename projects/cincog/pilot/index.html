@@ -2,6 +2,7 @@
 <title>Missing Letter Probabilities</title><link rel="stylesheet" href="../styles.css?v=3"><link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
 <link rel="stylesheet" id="dark-palette" href="../dark.css" media="screen and (prefers-color-scheme: dark)"><script src="/assets/portfolio/appearance.js?v=4"></script><script defer src="results.js"></script><script defer src="view.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
+<link rel="stylesheet" href="/assets/portfolio/checksums.css">
 </head>
 <body><a class="skip" href="#study">Skip to results</a><header class="global-header">
   <div class="global-bar">
@@ -38,7 +39,15 @@
 <main id="study" class="pilot-page"><section class="intro"><p class="eyebrow">Archive · Receiver pilot</p><h1>Whole word or half?</h1>
 <p class="lede">Five models, three matched targets, 64 possible answers. The host delivered the letters and withheld the active rule.</p>
 <div id="headline" class="result-strip" aria-label="Exact recoveries by delivery"></div>
-<nav class="section-links" aria-label="Study figures"><a href="#heatmap">Word probabilities</a><a href="#ranks">Rank CDF</a><a href="#bits">Target surprisal</a><a href="records.zip">Download records</a></nav></section>
+<nav class="section-links" aria-label="Study figures"><a href="#heatmap">Word probabilities</a><a href="#ranks">Rank CDF</a><a href="#bits">Target surprisal</a><a href="records.zip">Download records</a></nav>
+<details class="archive-checksums">
+  <summary>SHA-256 checksums</summary>
+  <dl>
+    <dt>records.zip</dt>
+    <dd><code>f31eec5e04170fe98e96b1d4056f0920119b04c7d3ace17678079fe592636c45</code></dd>
+  </dl>
+</details>
+</section>
 <section id="heatmap"><h2>Word probabilities</h2>
 <p>Each row is one receiver’s response. Choose a clue to see its highest-ranked words.</p>
 <div class="plot-controls heat-controls"><label>Clue received <select id="heat-clue"></select></label>
@@ -63,5 +72,13 @@
 <p>Lower values mean more probability on the target. A uniform guess across 64 words costs six bits.</p>
 <figure><img src="target-bits.svg" alt="Mean target surprisal in bits by clue, with the six-bit uniform reference."></figure><p id="bit-values"></p>
 <p>Each model and target receives equal weight. <a href="../missing-letters/word-graphs.html">Explore the information in the word banks.</a></p></section>
-<details><summary>Protocol and source data</summary><ul><li>One independent request per product, target and delivery. The three targets were selected in advance: baseline, snowdrop and starfish.</li><li>Ranks place the recorded argmax first among tied maxima, then follow the menu order.</li><li id="tags"></li></ul><p><a href="results.json">All 45 decisions and vectors</a> · <a href="records.zip">Raw records and replay</a> · <a href="render.py">Plotting source</a></p></details></main><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+<details><summary>Protocol and source data</summary><ul><li>One independent request per product, target and delivery. The three targets were selected in advance: baseline, snowdrop and starfish.</li><li>Ranks place the recorded argmax first among tied maxima, then follow the menu order.</li><li id="tags"></li></ul><p><a href="results.json">All 45 decisions and vectors</a> · <a href="records.zip">Raw records and replay</a> · <a href="render.py">Plotting source</a></p>
+<details class="archive-checksums">
+  <summary>SHA-256 checksums</summary>
+  <dl>
+    <dt>records.zip</dt>
+    <dd><code>f31eec5e04170fe98e96b1d4056f0920119b04c7d3ace17678079fe592636c45</code></dd>
+  </dl>
+</details>
+</details></main><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>
