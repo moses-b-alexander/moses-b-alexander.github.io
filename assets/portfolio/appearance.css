@@ -1,6 +1,20 @@
 :root[data-font="serif"] { font-family: Georgia, "Times New Roman", serif; }
 :root[data-font="mono"] { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 
+h1.project-title {
+  font-size: clamp(2.55rem, 5vw, 4.25rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+p.project-blurb {
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
 .global-header { border-bottom: 1px solid var(--line); }
 .global-bar {
   max-width: 76rem;

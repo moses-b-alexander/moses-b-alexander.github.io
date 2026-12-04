@@ -7,7 +7,6 @@
   max-width: 62rem;
   padding-block: clamp(2rem, 5vw, 4rem);
 }
-.football h1 { font-size: clamp(2.55rem, 5vw, 4.25rem); }
 .football h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); }
 .football .lead { margin-top: .65rem; max-width: 65ch; }
 .matchup, .playback, .methods-link, .data-credit {
