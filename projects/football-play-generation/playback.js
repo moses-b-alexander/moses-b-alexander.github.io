@@ -15,7 +15,7 @@
   const modelButtons = [get("model-yardage"), get("model-role")];
   const frameInput = get("frame");
   const recordedFrame = get("recorded-frame");
-  const releaseMarker = get("release-marker");
+  const releaseMarkers = document.querySelectorAll(".release-scale button");
   const playButtons = [get("play-pause"), get("recorded-toggle")];
   const recordedDetails = get("recorded-play");
   const recordedStatus = get("recorded-status");
@@ -331,10 +331,13 @@
     // Frame 1 is one sampling interval after the anchor, which precedes the snap.
     const releaseFrame = (play.snapOffsetSeconds + play.releaseSeconds) * fps;
     const releasePosition = (releaseFrame - 1) / (frames - 1);
-    releaseMarker.style.left = `${releasePosition * 100}%`;
-    releaseMarker.value = Math.round(releaseFrame);
-    releaseMarker.disabled = false;
-    get("release-time").textContent = `Jump to pass release · ${sinceSnap} s after the snap (nearest frame ${releaseMarker.value})`;
+    const nearestFrame = Math.round(releaseFrame);
+    for (const marker of releaseMarkers) {
+      marker.style.left = `${releasePosition * 100}%`;
+      marker.value = nearestFrame;
+      marker.labels[0].textContent = `${marker.title} · ${sinceSnap} s after the snap (nearest frame ${nearestFrame})`;
+      marker.disabled = false;
+    }
     status.textContent = "Loading generated paths…";
     try {
       const { draws, roles, sides } = await loadPlay(play.id);
@@ -368,7 +371,9 @@
   for (const input of [frameInput, recordedFrame]) {
     input.addEventListener("input", () => seek(input.value));
   }
-  releaseMarker.addEventListener("click", () => seek(releaseMarker.value));
+  for (const marker of releaseMarkers) {
+    marker.addEventListener("click", () => seek(marker.value));
+  }
   for (const button of playButtons) button.addEventListener("click", togglePlay);
   recordedDetails.addEventListener("toggle", () => {
     if (recordedDetails.open) { loadRecording(); paint(); }

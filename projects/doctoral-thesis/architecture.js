@@ -4,19 +4,19 @@ const scores = new Map(Array.from(document.querySelectorAll("td[data-model]"), c
 ]));
 
 const spatialLayers = {
-  C: ["GraphConv", "At each hour, two graph convolution layers combine each station’s features with features from neighboring stations."],
-  D: ["DiffConv", "At each hour, two diffusion layers trace paths through the station graph to combine readings from connected stations."],
-  A: ["GATConv", "At each hour, two graph-attention layers learn how much weight to give each neighboring station as they combine its features."]
+  C: ["GraphConv", "Average the projected features of a node’s immediate neighbors, then add a separate learned projection of the node itself."],
+  D: ["DiffConv", "Propagate features one to four hops along graph edges in both directions. A learned linear map combines the results from each hop with the node’s own features."],
+  A: ["GATConv", "Four attention heads score each node–neighbor pair. Each head applies softmax across the neighborhood, then sums the projected features with those weights."]
 };
 const temporalLayers = {
-  R: ["RNN", "For each station, a recurrent network reads the 20 hourly representations in order, updating its hidden state each hour."],
-  L: ["LSTM", "For each station, an LSTM steps through the 20 hourly representations. Gates control what its memory keeps or forgets."],
-  G: ["GRU", "For each station, a GRU steps through the 20 hourly representations. Its gates decide how much of the previous hidden state to carry forward."]
+  R: ["RNN", "At each step, apply tanh to a learned linear combination of the current input and the previous hidden state."],
+  L: ["LSTM", "Input and forget gates update a separate cell state. An output gate controls how much of that memory appears in the hidden state."],
+  G: ["GRU", "A reset gate controls how much past information enters the candidate state. An update gate blends that candidate with the previous hidden state."]
 };
 const inputs = {
-  baseline: ["Use the observed features", "Pass each station’s reading and the temperature features to the spatial layers without adding a position code."],
-  add: ["Add position features", "Project each reading into a feature vector. Add corresponding learned values for the hour’s place in the window, station connections and station degree. Append temperature features."],
-  concat: ["Join position features", "Place each reading beside learned features for the hour’s place in the window, station connections and station degree. Append temperature features."]
+  baseline: ["Baseline input", "Use the reading and temperature features directly."],
+  add: ["Add position features", "Sum the projected reading and learned embeddings for time step, adjacency and node degree."],
+  concat: ["Concatenate position features", "Append the time-step, adjacency and degree embeddings as extra input channels."]
 };
 const variants = {
   1: ["Baseline", "baseline", false],
@@ -47,8 +47,8 @@ function showArchitecture() {
   const [, input, hasAttention] = variants[number];
   const [encoding, encodingDetail] = inputs[input];
   const [readout, readoutDetail] = hasAttention
-    ? ["Attend across stations and hours", "Four attention heads weight the station-hour states against one another. Average the resulting 20 states for each station."]
-    : ["Keep the final hourly state", "Take each station’s last recurrent state as its summary for the forecast. This path skips the extra station-hour attention layer."];
+    ? ["Self-attention and pooling", "Four-head self-attention mixes all 720 node–hour states. Average the 20 outputs for each node."]
+    : ["Final hidden state", "Use each node’s hidden state from the last time step."];
   const baseline = pair + "-1";
   const score = scores.get(id);
   let result = `Test MAE ${score} · matched baseline for this layer pair.`;
@@ -63,9 +63,9 @@ function showArchitecture() {
   document.getElementById("architecture-encoding").textContent = encoding;
   document.getElementById("architecture-input-icon").setAttribute("href", "flow.svg#" + input);
   document.getElementById("architecture-encoding-detail").textContent = encodingDetail;
-  document.getElementById("architecture-spatial").textContent = spatial + " · across stations";
+  document.getElementById("architecture-spatial").textContent = pair[0] + " · " + spatial;
   document.getElementById("architecture-spatial-detail").textContent = spatialDetail;
-  document.getElementById("architecture-temporal").textContent = temporal + " · across hours";
+  document.getElementById("architecture-temporal").textContent = pair[1] + " · " + temporal;
   document.getElementById("architecture-temporal-detail").textContent = temporalDetail;
   document.getElementById("architecture-readout").textContent = readout;
   document.getElementById("architecture-readout-icon").setAttribute("href", "flow.svg#" + (hasAttention ? "attention" : "last"));

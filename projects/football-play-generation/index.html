@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="football.css?v=6">
+  <link rel="stylesheet" href="football.css?v=7">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
   <script defer src="catalog_3s.js?v=release-marker"></script>
   <script defer src="recording.js?v=single3"></script>
-  <script defer src="playback.js?v=reset-timeline"></script>
+  <script defer src="playback.js?v=shared-release"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -62,9 +62,9 @@
           <svg id="recorded-field" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Recorded player movement on the same clock as the generated field">
             <image href="field.svg" width="100%" height="100%"></image>
           </svg>
-          <figcaption class="timeline recorded-timeline">
+          <figcaption class="timeline">
             <button type="button" id="recorded-toggle">Play</button>
-            <span class="recorded-scrubber">
+            <span class="timeline-scrubber">
               <input id="recorded-frame" type="range" min="1" max="90" value="1" aria-label="Recorded and generated playback frame" aria-describedby="release-time">
               <span class="release-scale"><button type="button" id="release-marker" title="Jump to pass release" disabled></button></span>
             </span>
@@ -93,10 +93,14 @@
         </svg>
         <figcaption class="timeline">
           <button type="button" id="play-pause">Play</button>
-          <input id="frame" type="range" min="1" max="90" value="1" aria-label="Playback frame">
+          <span class="timeline-scrubber">
+            <input id="frame" type="range" min="1" max="90" value="1" aria-label="Generated playback frame" aria-describedby="generated-release-time">
+            <span class="release-scale"><button type="button" id="generated-release-marker" title="Jump to Brady’s original pass release" disabled></button></span>
+          </span>
           <output id="frame-label" for="frame"></output>
         </figcaption>
       </figure>
+      <label class="release-key" id="generated-release-time" for="generated-release-marker">Jump to Brady’s original pass release</label>
       <div class="field-key" aria-label="Field legend">
         <span class="team-key"><i class="offense"></i>NE offense</span>
         <span class="team-key"><i class="defense"></i>Defense</span>

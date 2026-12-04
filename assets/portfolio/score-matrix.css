@@ -58,11 +58,14 @@
   font-weight: 500;
 }
 
-.score-matrix .score-matrix-band-0 { color: #fff; background: #075669; }
-.score-matrix .score-matrix-band-1 { color: #fff; background: #286d7d; }
-.score-matrix .score-matrix-band-2 { color: #152e38; background: var(--score-band-2, #afd1d8); }
-.score-matrix .score-matrix-band-3 { color: #152e38; background: var(--score-band-3, #d1e5e9); }
-.score-matrix .score-matrix-band-4 { color: #152e38; background: var(--score-band-4, #e8f0f4); }
+.score-matrix .score-matrix-band-0 { color: #fff; background: #19324e; }
+.score-matrix .score-matrix-band-1 { color: #fff; background: #165a80; }
+.score-matrix .score-matrix-band-2 { color: #fff; background: #107b83; }
+.score-matrix .score-matrix-band-3 { color: #10242d; background: var(--score-band-3, #64a5a2); }
+.score-matrix .score-matrix-band-4 { color: #10242d; background: var(--score-band-4, #95bfb1); }
+.score-matrix .score-matrix-band-5 { color: #10242d; background: var(--score-band-5, #b5d2bf); }
+.score-matrix .score-matrix-band-6 { color: #10242d; background: var(--score-band-6, #d2e0cc); }
+.score-matrix .score-matrix-band-7 { color: #10242d; background: var(--score-band-7, #edf0e4); }
 
 .score-matrix .score-matrix-best {
   outline: 1px solid currentColor;
@@ -96,7 +99,7 @@
 .score-matrix-key li::marker { color: var(--accent); font-weight: 700; }
 .score-scale {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2px;
   margin: 0 0 1rem;
   padding: 0;
@@ -105,6 +108,9 @@
   font-size: .8rem;
 }
 .score-scale li { padding: .35rem .1rem; }
+@container (max-width: 35rem) {
+  .score-scale { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 .architecture-control { max-width: 33rem; }
 .architecture-diagram {

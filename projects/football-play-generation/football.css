@@ -48,20 +48,19 @@
 #recorded-play > summary { width: fit-content; cursor: pointer; color: var(--accent); }
 #recorded-play[open] > summary { margin-bottom: .6rem; }
 #recorded-status { color: var(--muted); font-size: .875rem; }
-.timeline { display: flex; align-items: center; gap: .65rem; padding-block: .65rem; }
+.timeline { display: flex; align-items: center; gap: .65rem; padding-block: .65rem 1.25rem; }
 .timeline button { min-width: 4.25rem; }
 .timeline input { flex: 1; min-width: 3rem; accent-color: var(--accent); }
 .timeline output, .game-context { font-variant-numeric: tabular-nums; }
 .timeline output { font-size: .875rem; }
-.recorded-timeline { padding-bottom: 1.25rem; }
-.recorded-scrubber {
+.timeline-scrubber {
   --thumb-size: 1rem;
   --track-height: .3rem;
   position: relative;
   flex: 1;
   min-width: 3rem;
 }
-#recorded-frame {
+.timeline-scrubber input {
   display: block;
   appearance: none;
   width: 100%;
@@ -70,17 +69,17 @@
   padding: 0;
   background: transparent;
 }
-#recorded-frame::-webkit-slider-runnable-track {
+.timeline-scrubber input::-webkit-slider-runnable-track {
   height: var(--track-height);
   background: var(--control-border);
   border-radius: 1rem;
 }
-#recorded-frame::-moz-range-track {
+.timeline-scrubber input::-moz-range-track {
   height: var(--track-height);
   background: var(--control-border);
   border-radius: 1rem;
 }
-#recorded-frame::-webkit-slider-thumb {
+.timeline-scrubber input::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
   width: var(--thumb-size);
@@ -90,7 +89,7 @@
   border-radius: 50%;
   background: var(--accent);
 }
-#recorded-frame::-moz-range-thumb {
+.timeline-scrubber input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--thumb-size);
   height: var(--thumb-size);
@@ -98,14 +97,14 @@
   border-radius: 50%;
   background: var(--accent);
 }
-#recorded-frame:disabled { opacity: .55; }
+.timeline-scrubber input:disabled { opacity: .55; }
 .release-scale {
   position: absolute;
   inset-inline: calc(var(--thumb-size) / 2);
   top: calc(50% + var(--thumb-size) / 2);
   pointer-events: none;
 }
-#release-marker {
+.release-scale button {
   position: absolute;
   transform: translateX(-50%);
   display: grid;
@@ -120,14 +119,14 @@
   background: transparent;
   pointer-events: auto;
 }
-#release-marker::before, .release-key::before {
+.release-scale button::before, .release-key::before {
   content: "";
   width: .5rem;
   height: .5rem;
   border-radius: 50%;
   background: var(--accent);
 }
-#release-marker:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--accent); }
+.release-scale button:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--accent); }
 .release-key {
   display: flex;
   width: fit-content;
@@ -139,13 +138,14 @@
 }
 .release-key::before { flex: none; }
 .release-key:hover { text-decoration: underline; }
+.release-key + .field-key { margin-top: .5rem; }
 @media (max-width: 38rem) {
-  .recorded-timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: .9rem; padding-bottom: .65rem; }
-  .recorded-timeline output { grid-column: 1 / -1; }
+  .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: .9rem; padding-bottom: .65rem; }
+  .timeline output { grid-column: 1 / -1; }
 }
 @media (forced-colors: active) {
-  #release-marker::before, .release-key::before { background: CanvasText; }
-  #recorded-frame { appearance: auto; }
+  .release-scale button::before, .release-key::before { background: CanvasText; }
+  .timeline-scrubber input { appearance: auto; }
 }
 .field-key, #role-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }
 .field-key { color: var(--muted); font-size: .825rem; }

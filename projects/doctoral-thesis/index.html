@@ -6,11 +6,11 @@
   <meta name="description" content="How well can 36 sensor stations forecast fine particle pollution four hours ahead? Compare test scores for 45 models and explore how each uses nearby stations and past readings.">
   <title>Air Pollution Forecasting</title>
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=11">
-  <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css?v=2">
+  <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css?v=3">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
-  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css?v=2" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
-  <script src="architecture.js" defer></script>
+  <script src="architecture.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +45,7 @@
 <main id="main">
   <header class="project-heading">
     <h1 class="project-title">Air pollution forecasting</h1>
-    <p class="project-blurb">Compare 45 models that forecast fine particle pollution four hours ahead using readings from 36 stations. The best model cut average forecast error by 18.1% against its matched baseline.</p>
+    <p class="project-blurb">Compare 45 models that forecast fine particle pollution at 36 stations up to four hours ahead. With concatenated position features and attention, DL-5 had the lowest mean absolute error, 18.1% below its diffusion–LSTM baseline.</p>
     <p class="study">Moses B. Alexander · The George Washington University</p>
   </header>
   <div class="project-body">
@@ -85,7 +85,7 @@
     <section class="section" id="architecture">
       <h2>Inside a forecast</h2>
       <div class="body">
-        <p class="intro">Follow one station from its last 20 hourly readings to its next four predictions. Choose a model to see where it draws on neighbors, past hours and position in the network.</p>
+        <p class="intro">Each model applies two graph layers per hour, then two recurrent layers per node. The first letter selects neighbor averaging (C), multi-hop diffusion (D) or graph attention (A). The second selects a tanh recurrence (R), an LSTM cell (L) or a gated recurrent unit (G).</p>
         <div class="figure-control architecture-control" hidden>
           <label for="architecture-select">Model architecture</label>
           <select id="architecture-select" aria-controls="architecture-diagram"></select>
@@ -98,27 +98,27 @@
           <ol class="architecture-path" aria-label="Forecast from input to output">
             <li>
               <svg aria-hidden="true"><use href="flow.svg#observations"/></svg>
-              <strong>20 hours in</strong><span>Collect hourly particle readings across all 36 stations.</span>
+              <strong>20 hours in</strong><span>Each hourly graph has 36 nodes, one PM<sub>2.5</sub> reading per node and five shared temperature features.</span>
             </li>
             <li>
               <svg aria-hidden="true"><use id="architecture-input-icon" href="flow.svg#concat"/></svg>
-              <strong id="architecture-encoding">Join position features</strong><span id="architecture-encoding-detail">Place each reading beside learned features for the hour’s place in the window, station connections and station degree. Append temperature features.</span>
+              <strong id="architecture-encoding">Concatenate position features</strong><span id="architecture-encoding-detail">Append the time-step, adjacency and degree embeddings as extra input channels.</span>
             </li>
             <li>
               <svg aria-hidden="true"><use href="flow.svg#stations"/></svg>
-              <strong id="architecture-spatial">DiffConv · across stations</strong><span id="architecture-spatial-detail">At each hour, two diffusion layers trace paths through the station graph to combine readings from connected stations.</span>
+              <strong id="architecture-spatial">D · DiffConv</strong><span id="architecture-spatial-detail">Propagate features one to four hops along graph edges in both directions. A learned linear map combines the results from each hop with the node’s own features.</span>
             </li>
             <li>
               <svg aria-hidden="true"><use href="flow.svg#history"/></svg>
-              <strong id="architecture-temporal">LSTM · across hours</strong><span id="architecture-temporal-detail">For each station, an LSTM steps through the 20 hourly representations. Gates control what its memory keeps or forgets.</span>
+              <strong id="architecture-temporal">L · LSTM</strong><span id="architecture-temporal-detail">Input and forget gates update a separate cell state. An output gate controls how much of that memory appears in the hidden state.</span>
             </li>
             <li>
               <svg aria-hidden="true"><use id="architecture-readout-icon" href="flow.svg#attention"/></svg>
-              <strong id="architecture-readout">Attend across stations and hours</strong><span id="architecture-readout-detail">Four attention heads weight the station-hour states against one another. Average the resulting 20 states for each station.</span>
+              <strong id="architecture-readout">Self-attention and pooling</strong><span id="architecture-readout-detail">Four-head self-attention mixes all 720 node–hour states. Average the 20 outputs for each node.</span>
             </li>
             <li>
               <svg aria-hidden="true"><use href="flow.svg#forecast"/></svg>
-              <strong>4 hours out</strong><span>A linear layer maps each station’s summary to four PM<sub>2.5</sub> predictions, one for each coming hour.</span>
+              <strong>4 hours out</strong><span>A shared linear layer predicts the next four hourly PM<sub>2.5</sub> values together for each node.</span>
             </li>
           </ol>
         </figure>
@@ -132,18 +132,21 @@
           <figcaption id="score-matrix-caption">Test MAE by architecture and encoding strategy</figcaption>
           <p class="score-matrix-note" id="score-matrix-note">Read across a row to hold the spatial and temporal layers fixed. Darker cells indicate lower error. The outlined 19.000 is the lowest score overall.</p>
           <ol class="score-matrix-key" id="score-matrix-key" aria-label="Heatmap column definitions">
-            <li><strong>Baseline</strong> uses the sensor and temperature features alone, with no positional encoding or extra attention layer.</li>
-            <li><strong>Add</strong> is additive positional encoding. Corresponding values in the reading and position features are added.</li>
-            <li><strong>Concat</strong> is concatenative positional encoding. Reading and position features are joined side by side.</li>
-            <li><strong>Add + attention</strong> uses Add at the input and applies attention across stations and hours after the recurrent layer.</li>
-            <li><strong>Concat + attention</strong> joins the input features and applies the same attention after the recurrent layer.</li>
+            <li><strong>Baseline</strong> uses readings and temperature features.</li>
+            <li><strong>Add</strong> sums learned position vectors with each projected reading.</li>
+            <li><strong>Concat</strong> appends those vectors as extra input channels.</li>
+            <li><strong>Add + attention</strong> uses Add, then applies self-attention to the recurrent outputs.</li>
+            <li><strong>Concat + attention</strong> uses Concat with the same attention readout.</li>
           </ol>
           <ul class="score-scale" aria-label="Test MAE color scale, from lowest to highest">
             <li class="score-matrix-band-0">Under 20</li>
-            <li class="score-matrix-band-1">20–&lt;22</li>
-            <li class="score-matrix-band-2">22–&lt;24</li>
-            <li class="score-matrix-band-3">24–&lt;26</li>
-            <li class="score-matrix-band-4">26 or more</li>
+            <li class="score-matrix-band-1">20–&lt;21</li>
+            <li class="score-matrix-band-2">21–&lt;22</li>
+            <li class="score-matrix-band-3">22–&lt;23</li>
+            <li class="score-matrix-band-4">23–&lt;24</li>
+            <li class="score-matrix-band-5">24–&lt;25</li>
+            <li class="score-matrix-band-6">25–&lt;26</li>
+            <li class="score-matrix-band-7">26+</li>
           </ul>
           <table aria-labelledby="score-matrix-caption" aria-describedby="score-matrix-note score-matrix-key">
             <thead>
@@ -165,22 +168,22 @@
                 <td data-model="CR-1" headers="score-C score-CR score-v1" class="score-matrix-band-1">20.818</td>
                 <td data-model="CR-2" headers="score-C score-CR score-v2" class="score-matrix-band-1">20.970</td>
                 <td data-model="CR-3" headers="score-C score-CR score-v3" class="score-matrix-band-1">20.579</td>
-                <td data-model="CR-4" headers="score-C score-CR score-v4" class="score-matrix-band-2">22.029</td>
-                <td data-model="CR-5" headers="score-C score-CR score-v5" class="score-matrix-band-4">32.198</td>
+                <td data-model="CR-4" headers="score-C score-CR score-v4" class="score-matrix-band-3">22.029</td>
+                <td data-model="CR-5" headers="score-C score-CR score-v5" class="score-matrix-band-7">32.198</td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-CL">LSTM</th>
-                <td data-model="CL-1" headers="score-C score-CL score-v1" class="score-matrix-band-2">23.603</td>
-                <td data-model="CL-2" headers="score-C score-CL score-v2" class="score-matrix-band-3">24.423</td>
-                <td data-model="CL-3" headers="score-C score-CL score-v3" class="score-matrix-band-2">23.716</td>
-                <td data-model="CL-4" headers="score-C score-CL score-v4" class="score-matrix-band-1">21.306</td>
+                <td data-model="CL-1" headers="score-C score-CL score-v1" class="score-matrix-band-4">23.603</td>
+                <td data-model="CL-2" headers="score-C score-CL score-v2" class="score-matrix-band-5">24.423</td>
+                <td data-model="CL-3" headers="score-C score-CL score-v3" class="score-matrix-band-4">23.716</td>
+                <td data-model="CL-4" headers="score-C score-CL score-v4" class="score-matrix-band-2">21.306</td>
                 <td data-model="CL-5" headers="score-C score-CL score-v5" class="score-matrix-band-1">20.788</td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-CG">GRU</th>
-                <td data-model="CG-1" headers="score-C score-CG score-v1" class="score-matrix-band-2">23.430</td>
-                <td data-model="CG-2" headers="score-C score-CG score-v2" class="score-matrix-band-2">22.666</td>
-                <td data-model="CG-3" headers="score-C score-CG score-v3" class="score-matrix-band-2">22.960</td>
+                <td data-model="CG-1" headers="score-C score-CG score-v1" class="score-matrix-band-4">23.430</td>
+                <td data-model="CG-2" headers="score-C score-CG score-v2" class="score-matrix-band-3">22.666</td>
+                <td data-model="CG-3" headers="score-C score-CG score-v3" class="score-matrix-band-3">22.960</td>
                 <td data-model="CG-4" headers="score-C score-CG score-v4" class="score-matrix-band-1">20.382</td>
                 <td data-model="CG-5" headers="score-C score-CG score-v5" class="score-matrix-band-1">20.172</td>
               </tr>
@@ -194,24 +197,24 @@
                 <td data-model="DR-1" headers="score-D score-DR score-v1" class="score-matrix-band-1">20.086</td>
                 <td data-model="DR-2" headers="score-D score-DR score-v2" class="score-matrix-band-1">20.316</td>
                 <td data-model="DR-3" headers="score-D score-DR score-v3" class="score-matrix-band-1">20.888</td>
-                <td data-model="DR-4" headers="score-D score-DR score-v4" class="score-matrix-band-2">23.590</td>
-                <td data-model="DR-5" headers="score-D score-DR score-v5" class="score-matrix-band-4">31.524</td>
+                <td data-model="DR-4" headers="score-D score-DR score-v4" class="score-matrix-band-4">23.590</td>
+                <td data-model="DR-5" headers="score-D score-DR score-v5" class="score-matrix-band-7">31.524</td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-DL">LSTM</th>
-                <td data-model="DL-1" headers="score-D score-DL score-v1" class="score-matrix-band-2">23.189</td>
-                <td data-model="DL-2" headers="score-D score-DL score-v2" class="score-matrix-band-2">22.952</td>
-                <td data-model="DL-3" headers="score-D score-DL score-v3" class="score-matrix-band-1">21.474</td>
+                <td data-model="DL-1" headers="score-D score-DL score-v1" class="score-matrix-band-4">23.189</td>
+                <td data-model="DL-2" headers="score-D score-DL score-v2" class="score-matrix-band-3">22.952</td>
+                <td data-model="DL-3" headers="score-D score-DL score-v3" class="score-matrix-band-2">21.474</td>
                 <td data-model="DL-4" headers="score-D score-DL score-v4" class="score-matrix-band-1">20.312</td>
                 <td data-model="DL-5" headers="score-D score-DL score-v5" class="score-matrix-band-0 score-matrix-best"><strong>19.000</strong><span class="score-matrix-sr"> (lowest overall)</span></td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-DG">GRU</th>
-                <td data-model="DG-1" headers="score-D score-DG score-v1" class="score-matrix-band-2">23.703</td>
-                <td data-model="DG-2" headers="score-D score-DG score-v2" class="score-matrix-band-2">22.448</td>
-                <td data-model="DG-3" headers="score-D score-DG score-v3" class="score-matrix-band-2">22.393</td>
+                <td data-model="DG-1" headers="score-D score-DG score-v1" class="score-matrix-band-4">23.703</td>
+                <td data-model="DG-2" headers="score-D score-DG score-v2" class="score-matrix-band-3">22.448</td>
+                <td data-model="DG-3" headers="score-D score-DG score-v3" class="score-matrix-band-3">22.393</td>
                 <td data-model="DG-4" headers="score-D score-DG score-v4" class="score-matrix-band-0">19.482</td>
-                <td data-model="DG-5" headers="score-D score-DG score-v5" class="score-matrix-band-1">21.081</td>
+                <td data-model="DG-5" headers="score-D score-DG score-v5" class="score-matrix-band-2">21.081</td>
               </tr>
             </tbody>
             <tbody>
@@ -220,27 +223,27 @@
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-AR">RNN</th>
-                <td data-model="AR-1" headers="score-A score-AR score-v1" class="score-matrix-band-2">22.232</td>
-                <td data-model="AR-2" headers="score-A score-AR score-v2" class="score-matrix-band-2">22.954</td>
-                <td data-model="AR-3" headers="score-A score-AR score-v3" class="score-matrix-band-1">21.850</td>
-                <td data-model="AR-4" headers="score-A score-AR score-v4" class="score-matrix-band-3">24.186</td>
-                <td data-model="AR-5" headers="score-A score-AR score-v5" class="score-matrix-band-1">21.531</td>
+                <td data-model="AR-1" headers="score-A score-AR score-v1" class="score-matrix-band-3">22.232</td>
+                <td data-model="AR-2" headers="score-A score-AR score-v2" class="score-matrix-band-3">22.954</td>
+                <td data-model="AR-3" headers="score-A score-AR score-v3" class="score-matrix-band-2">21.850</td>
+                <td data-model="AR-4" headers="score-A score-AR score-v4" class="score-matrix-band-5">24.186</td>
+                <td data-model="AR-5" headers="score-A score-AR score-v5" class="score-matrix-band-2">21.531</td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-AL">LSTM</th>
-                <td data-model="AL-1" headers="score-A score-AL score-v1" class="score-matrix-band-3">25.922</td>
-                <td data-model="AL-2" headers="score-A score-AL score-v2" class="score-matrix-band-3">25.499</td>
-                <td data-model="AL-3" headers="score-A score-AL score-v3" class="score-matrix-band-2">23.608</td>
-                <td data-model="AL-4" headers="score-A score-AL score-v4" class="score-matrix-band-2">22.718</td>
-                <td data-model="AL-5" headers="score-A score-AL score-v5" class="score-matrix-band-1">21.552</td>
+                <td data-model="AL-1" headers="score-A score-AL score-v1" class="score-matrix-band-6">25.922</td>
+                <td data-model="AL-2" headers="score-A score-AL score-v2" class="score-matrix-band-6">25.499</td>
+                <td data-model="AL-3" headers="score-A score-AL score-v3" class="score-matrix-band-4">23.608</td>
+                <td data-model="AL-4" headers="score-A score-AL score-v4" class="score-matrix-band-3">22.718</td>
+                <td data-model="AL-5" headers="score-A score-AL score-v5" class="score-matrix-band-2">21.552</td>
               </tr>
               <tr>
                 <th scope="row" class="score-matrix-row-label" id="score-AG">GRU</th>
-                <td data-model="AG-1" headers="score-A score-AG score-v1" class="score-matrix-band-3">24.613</td>
-                <td data-model="AG-2" headers="score-A score-AG score-v2" class="score-matrix-band-3">24.411</td>
-                <td data-model="AG-3" headers="score-A score-AG score-v3" class="score-matrix-band-2">23.536</td>
-                <td data-model="AG-4" headers="score-A score-AG score-v4" class="score-matrix-band-2">22.358</td>
-                <td data-model="AG-5" headers="score-A score-AG score-v5" class="score-matrix-band-1">21.781</td>
+                <td data-model="AG-1" headers="score-A score-AG score-v1" class="score-matrix-band-5">24.613</td>
+                <td data-model="AG-2" headers="score-A score-AG score-v2" class="score-matrix-band-5">24.411</td>
+                <td data-model="AG-3" headers="score-A score-AG score-v3" class="score-matrix-band-4">23.536</td>
+                <td data-model="AG-4" headers="score-A score-AG score-v4" class="score-matrix-band-3">22.358</td>
+                <td data-model="AG-5" headers="score-A score-AG score-v5" class="score-matrix-band-2">21.781</td>
               </tr>
             </tbody>
           </table>
