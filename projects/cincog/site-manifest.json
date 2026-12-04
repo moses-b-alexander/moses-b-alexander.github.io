@@ -168,8 +168,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "92516e6f4c83756d2e77079e9e2ccf2a08ca63a4ad16e8c75bf0cfd8dd4c1fb5",
-      "bytes": 7660
+      "sha256": "714dcc1aa68250c49a2a23100e6c52a8dcc109c2929dfa8b5b6d609171bb03ce",
+      "bytes": 7678
     },
     {
       "path": "MODELS.md",
@@ -308,8 +308,8 @@
     },
     {
       "path": "missing-letters/cases.html",
-      "sha256": "a276c9c86895b45ab4b2c1baafd0fb1e0885e22e651659cf29c927309909a48c",
-      "bytes": 11991
+      "sha256": "60590825bc5f9d0b2c4c2b16cd7008f39d66bd8faf10a5c926146bd0c4e534d0",
+      "bytes": 12009
     },
     {
       "path": "missing-letters/evidence/checksums.txt",
@@ -333,8 +333,8 @@
     },
     {
       "path": "missing-letters/index.html",
-      "sha256": "2275c4f1ccd13646e582ae7e6a85203cb8750e668dd294dc6c54b34fadc1041c",
-      "bytes": 6480
+      "sha256": "7a58f585920e68a302b97add9306dc8428416e525c26270585b82aa444e5a931",
+      "bytes": 6498
     },
     {
       "path": "missing-letters/lab-records.js",
@@ -343,8 +343,8 @@
     },
     {
       "path": "missing-letters/methods.html",
-      "sha256": "4b9c114cccc92d23c77687cde947cbf4808a452f8bd1fef1e3cd9423285d0843",
-      "bytes": 8030
+      "sha256": "abfb21e072c9d8fe4acbae94a783fd9852b4f1fbb534dc24dc3083c234250ad1",
+      "bytes": 8048
     },
     {
       "path": "missing-letters/palette.css",
@@ -383,8 +383,8 @@
     },
     {
       "path": "missing-letters/word-graphs.html",
-      "sha256": "c257c724c76c80134b87e4b93529e436f3d73052552dd4c210341ede9e70d1d0",
-      "bytes": 6882
+      "sha256": "c0a298e7107e1c16250d135c3728a59f861df710081cabedc955d9617f4e204a",
+      "bytes": 6900
     }
   ]
 }
