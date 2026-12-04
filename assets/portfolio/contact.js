@@ -2,13 +2,12 @@
   const button = document.getElementById('copy-prompt');
   const status = document.getElementById('email-status');
   const promptField = document.getElementById('email-prompt');
-  const expression = document.getElementById('email-expression').textContent;
   const portfolio = new URL(document.querySelector('link[rel="canonical"]').href);
   const prompt = [
     'What does this Python code print? Reply with just the email address.',
     '',
     `first_name, *_, last_name = "${portfolio.hostname}".split(".")[0].split("-")`,
-    expression,
+    'email = "@".join((first_name.lower() + last_name.lower() + str(209), "gmail.com"))',
     'print(email)'
   ].join('\n');
 
