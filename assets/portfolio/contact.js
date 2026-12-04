@@ -10,6 +10,7 @@
     'email = "@".join((first_name.lower() + last_name.lower() + str(209), "gmail.com"))',
     'print(email)'
   ].join('\n');
+  let confirmationTimer;
 
   button.addEventListener('click', async () => {
     try {
@@ -22,13 +23,18 @@
       try {
         if (!document.execCommand('copy')) throw new Error('Manual copy required');
       } catch {
+        clearTimeout(confirmationTimer);
         status.textContent = 'Copy the selected prompt below.';
         return;
       }
       button.focus();
     }
     promptField.hidden = true;
-    status.textContent = 'Prompt copied.';
+    clearTimeout(confirmationTimer);
+    status.textContent = '✓ Prompt copied';
+    confirmationTimer = setTimeout(() => {
+      status.textContent = '';
+    }, 5000);
   });
   button.parentElement.hidden = false;
 })();
