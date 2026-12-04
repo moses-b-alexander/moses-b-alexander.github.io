@@ -72,6 +72,26 @@
   outline-offset: -3px;
 }
 
+.score-matrix td:has(button) { padding: 0; }
+.score-matrix td button {
+  display: block;
+  width: 100%;
+  padding: .55rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.score-matrix td button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.score-matrix td button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
 .score-matrix .score-matrix-sr {
   position: absolute;
   width: 1px;
@@ -112,7 +132,7 @@
   .score-scale { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-.architecture-control { max-width: 33rem; }
+.architecture-control { max-width: 33rem; scroll-margin-top: 1rem; }
 .architecture-diagram {
   border: 1px solid var(--line);
   background: var(--panel, white);

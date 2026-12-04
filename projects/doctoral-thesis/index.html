@@ -6,11 +6,11 @@
   <meta name="description" content="How well can 36 sensor stations forecast fine particle pollution four hours ahead? Compare test scores for 45 models and explore how each uses nearby stations and past readings.">
   <title>Air Pollution Forecasting</title>
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=11">
-  <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css?v=3">
+  <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css?v=2" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
-  <script src="architecture.js?v=2" defer></script>
+  <script src="architecture.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -130,7 +130,7 @@
       <div class="body">
         <figure class="score-matrix" aria-labelledby="score-matrix-caption">
           <figcaption id="score-matrix-caption">Test MAE by architecture and encoding strategy</figcaption>
-          <p class="score-matrix-note" id="score-matrix-note">Read across a row to hold the spatial and temporal layers fixed. Darker cells indicate lower error. The outlined 19.000 is the lowest score overall.</p>
+          <p class="score-matrix-note" id="score-matrix-note">Each row uses the same spatial and temporal layers. Darker cells indicate lower error. The outline marks the lowest score. <span id="score-selection-hint" hidden>Select a score to see the model’s setup in “Inside a forecast.”</span></p>
           <ol class="score-matrix-key" id="score-matrix-key" aria-label="Heatmap column definitions">
             <li><strong>Baseline</strong> uses readings and temperature features.</li>
             <li><strong>Add</strong> sums learned position vectors with each projected reading.</li>
@@ -265,10 +265,9 @@
       <div class="body">
         <p>Moses B. Alexander (2025). <cite>Evaluating Spatiotemporal Graph Neural Network Architectural Design for Urban Air Pollution Forecasting.</cite> Doctor of Engineering praxis, The George Washington University.</p>
         <ul class="source-list">
+          <li><a href="https://www.proquest.com/dissertations-theses/evaluating-spatiotemporal-graph-neural-network/docview/3237654380/se-2">Dissertation · ProQuest</a></li>
           <li><a href="https://www.microsoft.com/en-us/research/project/urban-air/">Urban Air sensor observations · Microsoft Research</a></li>
-          <li><a href="https://www.proquest.com/dissertations-theses/evaluating-spatiotemporal-graph-neural-network/docview/3237654380/se-2">Dissertation on ProQuest</a></li>
-          <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis">Experiment code and documentation on GitHub</a></li>
-          <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis/blob/f9aa0c80d0a9156ccb2fdc1b2ed1dcccce173243/experiment.zip">Original experiment archive</a></li>
+          <li><a href="https://github.com/moses-b-alexander/stgnn-aqf-praxis">Experiment code and documentation · GitHub</a></li>
         </ul>
         <p class="source-note">Figures and experimental results © 2025 Moses B. Alexander. All rights reserved.</p>
       </div>

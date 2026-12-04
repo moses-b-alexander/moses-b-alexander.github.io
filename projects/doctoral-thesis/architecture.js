@@ -1,5 +1,6 @@
 // Use the displayed study table as the source for model IDs and scores.
-const scores = new Map(Array.from(document.querySelectorAll("td[data-model]"), cell => [
+const scoreCells = document.querySelectorAll("td[data-model]");
+const scores = new Map(Array.from(scoreCells, cell => [
   cell.dataset.model, Number.parseFloat(cell.textContent).toFixed(3)
 ]));
 
@@ -77,3 +78,20 @@ selectArchitecture.value = "DL-5";
 selectArchitecture.addEventListener("change", showArchitecture);
 showArchitecture();
 selectArchitecture.closest(".architecture-control").hidden = false;
+
+for (const cell of scoreCells) {
+  const id = cell.dataset.model;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", `${cell.textContent.trim()} · View model ${id} setup`);
+  button.setAttribute("aria-controls", "architecture-diagram");
+  button.append(...cell.childNodes);
+  cell.append(button);
+  button.addEventListener("click", () => {
+    selectArchitecture.value = id;
+    showArchitecture();
+    selectArchitecture.focus({ preventScroll: true });
+    selectArchitecture.closest(".architecture-control").scrollIntoView({ block: "start" });
+  });
+}
+document.getElementById("score-selection-hint").hidden = false;

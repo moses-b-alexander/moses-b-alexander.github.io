@@ -1,3 +1,10 @@
+.project-intro .data-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+
 .model-facts {
   display: grid;
   grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
