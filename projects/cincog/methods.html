@@ -11,6 +11,7 @@
   <script src="/assets/portfolio/appearance.js?v=4"></script>
 <link rel="stylesheet" href="/assets/portfolio/footer.css">
 <link rel="stylesheet" href="/assets/portfolio/checksums.css">
+<link rel="stylesheet" href="case-navigation.css">
 </head>
 <body>
   <a class="skip" href="#methods">Skip to the methods</a>
@@ -42,14 +43,24 @@
     </div>
   </div>
 </header>
-  <div class="case-bar">
-    <span class="case-name">Missing Letters</span>
-    <nav aria-label="Research pages"><a href="index.html#executive-summary">CINCOG overview</a><a href="missing-letters/word-graphs.html">Word graphs</a><a href="archive.html#observed">Observed decisions</a><a href="methods.html" aria-current="page">Methods</a><a href="archive.html">Archive</a></nav>
-  </div>
+<div class="shell-bar">
+  <a class="shell-brand" href="index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <nav aria-label="Missing Letters">
+    <a href="missing-letters/index.html">Recover word</a>
+    <a href="missing-letters/word-graphs.html">Word graphs</a>
+    <a href="missing-letters/cases.html#bench">Probability bench</a>
+    <a href="missing-letters/cases.html#atlas">Checkpoint atlas</a>
+    <a href="missing-letters/methods.html">Experiment methods</a>
+  </nav>
+</div>
   <main id="methods" class="methods-page">
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow">Missing Letters</p><h1 id="title">Methods</h1>
       <p class="lede">The host selects a target, retains the scheduled letters, and shows receiver C the clue and an ordered menu. C returns a probability for every word. The three studies vary what C can learn from the clue.</p>
+      <nav class="section-links" aria-label="Archive resources">
+        <a href="archive.html">Study archive</a>
+        <a href="archive.html#observed">Observed decisions</a>
+      </nav>
     </section>
     <section id="studies" aria-labelledby="studies-title"><h2 id="studies-title">What was measured</h2>
       <p>The schedule covers 47 approved checkpoints. B is absent throughout. The host keeps the target private and applies the rule.</p>
@@ -216,5 +227,6 @@
     <li>The earlier study allocated 73,728 tokens for Kev 0.8B, 4,096 for D3 2B/4B, and 2,048 for Kev 4B/9B. These are run-specific allocations. <a href="https://docs.ollama.com/context-length">Context settings</a></li>
     <li>The tested chat endpoint returned at most 20 vocabulary alternatives. Conventional LM comparisons require a distinct single-token code per action and native scores for every legal code.</li></ul>
     <details><summary>Why use native probabilities?</summary><p>Asking a model to write percentages changes the response task. We read native choice weights or token probabilities at the scored action. <a href="https://aclanthology.org/2025.naacl-long.2/">Distributional alignment</a> · <a href="https://aclanthology.org/2024.findings-acl.441/">First-token rankings and final answers</a></p></details>
-    </section></main><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+    </section></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="missing-letters/index.html">Recover word</a></nav>
+<footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

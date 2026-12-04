@@ -15,6 +15,7 @@
   <script src="observed.js?v=4" defer></script>
 <link rel="stylesheet" href="/assets/portfolio/footer.css">
 <link rel="stylesheet" href="/assets/portfolio/checksums.css">
+<link rel="stylesheet" href="case-navigation.css">
 </head>
 <body>
   <a class="skip" href="#top">Skip to the archive</a>
@@ -46,14 +47,25 @@
     </div>
   </div>
 </header>
-  <div class="case-bar">
-    <span class="case-name">Missing Letters</span>
-    <nav aria-label="Research pages"><a href="index.html#executive-summary">CINCOG overview</a><a href="missing-letters/word-graphs.html">Word graphs</a><a href="archive.html#observed">Observed decisions</a><a href="methods.html">Methods</a><a href="archive.html" aria-current="page">Archive</a></nav>
-  </div>
+<div class="shell-bar">
+  <a class="shell-brand" href="index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <nav aria-label="Missing Letters">
+    <a href="missing-letters/index.html">Recover word</a>
+    <a href="missing-letters/word-graphs.html">Word graphs</a>
+    <a href="missing-letters/cases.html#bench">Probability bench</a>
+    <a href="missing-letters/cases.html#atlas">Checkpoint atlas</a>
+    <a href="missing-letters/methods.html">Experiment methods</a>
+  </nav>
+</div>
   <main id="top">
     <section class="intro">
       <p class="eyebrow">Missing Letters</p><h1>Archive</h1>
       <p class="lede">Earlier studies used different menus and instructions. Each entry preserves what the receiver saw and the evidence behind its results.</p>
+      <nav class="section-links" aria-label="Archive resources">
+        <a href="#observed">Observed decisions</a>
+        <a href="methods.html">Study methods</a>
+        <a href="evidence/provenance.json">Release provenance</a>
+      </nav>
       <h2 id="kev-known-halves">Kev 0.8B · one BASEBALL trial</h2>
       <p>On November 28 the host showed Kev the active rule and the same 64-word menu three times. Kev chose BASEBALL from the whole word and from BALL. Given BASE, it chose BASELINE.</p>
       <div class="table-scroll"><table><caption>Target BASEBALL · one decision per condition</caption><thead><tr><th scope="col">Letters retained</th><th scope="col">Clue</th><th scope="col">Kev’s choice</th><th scope="col">Probability on BASEBALL</th></tr></thead><tbody>
@@ -145,7 +157,6 @@
           <dt>cincog-c4-reproduce.zip</dt>
           <dd><code>1204d2a21825ad7122a3db5678829fbaaf01e9c73ec0e1c851fe0168682f7357</code></dd>
         </dl>
-        <a href="downloads/SHA256SUMS.txt" download>Download checksum file (TXT)</a>
       </details>
     </section>
     <section id="observed" aria-labelledby="observed-title">
@@ -184,8 +195,8 @@
   </details>
 </section>
   </main>
-  <nav class="archive-end" aria-label="Release information"><span>CINCOG · Missing Letters</span><a href="evidence/provenance.json">Release provenance</a></nav>
   <noscript><p class="noscript">Enable JavaScript to inspect agent views and probabilities. The <a href="evidence/c4-kev.json">original trace</a> and <a href="#reproduce">reproduction kit</a> remain available without it.</p></noscript>
+<nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="missing-letters/index.html">Recover word</a></nav>
 <footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body>
 </html>

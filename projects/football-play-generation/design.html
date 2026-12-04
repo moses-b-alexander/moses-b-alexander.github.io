@@ -152,7 +152,7 @@
         <p>Both policies trained from scratch on one <strong>NVIDIA GeForce RTX 4060</strong> with batches of four. On CPU, each produced <strong>eight samples per snap</strong>, giving 128 three-second continuations.</p>
         <details class="method-detail">
           <summary>Training settings</summary>
-          <p>Both models used seed 31. The total includes the forward and backward policies. Only the forward policy generates plays.</p>
+          <p>Both models used seed 31. The parameter totals include the forward and backward policies. Only the forward policy generates plays.</p>
           <div class="coefficient-scroll">
             <table class="coefficients">
               <thead><tr><th scope="col">Setting</th><th scope="col">Yardage</th><th scope="col">Role</th></tr></thead>
@@ -164,10 +164,11 @@
                 <tr><th scope="row">Teammate lookback (frames)</th><td>3, 6</td><td>3, 6, 9</td></tr>
                 <tr><th scope="row">Opponent lookback (frames)</th><td>3, 6</td><td>3, 6, 12</td></tr>
                 <tr><th scope="row">Epochs</th><td>3</td><td>6</td></tr>
-                <tr><th scope="row">Training updates</th><td>57</td><td>114</td></tr>
+                <tr><th scope="row">Policy updates</th><td>57</td><td>114</td></tr>
               </tbody>
             </table>
           </div>
+          <p>Each pass through the 74 plays took 19 batches, one policy update per batch. Earlier tuning set the yardage schedule at three epochs. The role model’s whole-path score on development plays improved enough to extend its schedule to six. The counts exclude the separate fit of the role reward. <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/research/paired-reward/search.json#L481-L746">Epoch selection results</a></p>
         </details>
         <div class="archive-download">
           <p>The yardage and role checkpoints generated the displayed samples with sampling seed 4012091 and action-noise seed 5012094.</p>
