@@ -92,6 +92,16 @@
   outline-offset: -3px;
 }
 
+.training-hardware strong { font-weight: 600; }
+
+@media (max-width: 38rem) {
+  .training-intro { display: none; }
+  .training-hardware { font-size: .8125rem; }
+}
+@media (max-width: 26.5rem) {
+  .training-detail { display: none; }
+}
+
 .score-matrix .score-matrix-sr {
   position: absolute;
   width: 1px;
