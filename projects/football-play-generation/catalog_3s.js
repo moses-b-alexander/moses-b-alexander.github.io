@@ -40,7 +40,7 @@ window.footballPlayback = {
       "description": "Tom Brady threw short left to Phillip Dorsett, who gained four yards.",
       "releaseSeconds": 2.077729,
       "snapOffsetSeconds": 0.023,
-      "trackingNote": "The camera missed one running back at frame 74 (2.47 s)."
+      "trackingNote": "The camera missed one running back at frame 74."
     },
     {
       "id": "580376ec-a679-4144-888d-447f7664eb7e",
@@ -81,7 +81,7 @@ window.footballPlayback = {
       "description": "Tom Brady’s short pass over the middle for Rob Gronkowski fell incomplete.",
       "releaseSeconds": 2.252989,
       "snapOffsetSeconds": 0.002,
-      "trackingNote": "The camera missed one linebacker at frame 27 (0.90 s)."
+      "trackingNote": "The camera missed one linebacker at frame 27."
     }
   ],
   "frames": 90,

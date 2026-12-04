@@ -20,9 +20,9 @@
   const recordedDetails = get("recorded-play");
   const recordedStatus = get("recorded-status");
   const roleNames = {
-    QB: "Quarterback", RB: "Running back", WR: "Wide receiver",
-    TE: "Tight end", OL: "Offensive line", DL: "Defensive line",
-    LB: "Linebacker", DB: "Defensive back",
+    QB: "Quarterback", RB: "Running Back", WR: "Wide Receiver",
+    TE: "Tight End", OL: "Offensive Lineman", DL: "Defensive Lineman",
+    LB: "Linebacker", DB: "Defensive Back",
   };
   const modelDescriptions = [
     "During training, the yardage model gave a higher reward to recorded plays that gained more yards.",
