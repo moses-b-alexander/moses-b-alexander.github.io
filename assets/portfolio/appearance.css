@@ -15,11 +15,21 @@ p.project-blurb {
   line-height: 1.6;
 }
 
-.global-header { border-bottom: 1px solid var(--line); }
-.global-bar {
-  max-width: 76rem;
+.global-header { border-bottom: 1px solid var(--line); line-height: 1.6; }
+.global-bar, .project-heading, .project-body {
+  box-sizing: border-box;
+  width: min(100%, 76rem);
   margin-inline: auto;
   padding-inline: clamp(1.125rem, 4vw, 2.5rem);
+}
+.project-heading {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.project-heading > .project-title { margin: 0; }
+.project-heading > .project-blurb { margin: .65rem 0 0; max-width: 65ch; }
+.global-header :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.global-links a, .global-links .project-toggle { text-underline-offset: .23em; }
+.global-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

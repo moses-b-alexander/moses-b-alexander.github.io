@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How well can 36 sensor stations forecast fine particle pollution four hours ahead? Explore 45 architectures, their test scores and the original figures from Moses B. Alexander’s doctoral thesis.">
-  <title>Forecasting urban air pollution · Moses B. Alexander</title>
-  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=9">
+  <title>Air Pollution Forecasting</title>
+  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=10">
   <link rel="stylesheet" href="../../assets/portfolio/score-matrix.css?v=2">
-  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=6">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
   <script src="../../assets/portfolio/site.js?v=3" defer></script>
@@ -43,39 +43,38 @@
       </div>
     </div>
   </header>
-<main class="shell" id="main">
-    <div class="hero">
-      <div>
-        <h1 class="project-title">Forecasting urban air pollution</h1>
-        <p class="lead project-blurb">How well can a network of 36 sensors forecast fine particle pollution four hours ahead? I compared 45 models on readings from Microsoft Research’s Urban Air project. The best cut average forecast error by 18.1% against its matched baseline.</p>
-        <p class="study">Moses B. Alexander · The George Washington University</p>
-      </div>
-      <figure class="comparison">
-        <figcaption>One layer pair, three test scores</figcaption>
-        <div class="unit">DiffConv + LSTM · test MAE · lower is better</div>
-        <div class="bars">
-          <div class="bar-row">
-            <span>DL-1 · Baseline</span><b>23.189</b>
-            <div class="track" aria-hidden="true"><i style="--width:92.756%"></i></div>
-          </div>
-          <div class="bar-row">
-            <span>DL-3 · Concat</span><b>21.474</b>
-            <div class="track" aria-hidden="true"><i style="--width:85.896%"></i></div>
-          </div>
-          <div class="bar-row best">
-            <span>DL-5 · Concat + attention</span><b>19.000</b>
-            <div class="track" aria-hidden="true"><i style="--width:76.000%"></i></div>
-          </div>
-        </div>
-        <p>Mean absolute error (MAE) is the average size of a forecast’s miss, regardless of direction. DL-5 scored <strong>18.1% lower</strong> than DL-1 on the held-out test readings.</p>
-      </figure>
-    </div>
+<main id="main">
+  <header class="project-heading">
+    <h1 class="project-title">Air pollution forecasting</h1>
+    <p class="project-blurb">Compare 45 models that forecast fine particle pollution four hours ahead using readings from 36 stations. The best model cut average forecast error by 18.1% against its matched baseline.</p>
+    <p class="study">Moses B. Alexander · The George Washington University</p>
+  </header>
+  <div class="project-body">
     <nav class="jump" aria-label="On this page">
       <a href="#findings">Findings</a><a href="#architecture">Architecture</a><a href="#scores">Model scores</a><a href="#figures">Original figures</a><a href="#sources">Sources</a>
     </nav>
     <section class="section" id="findings">
       <h2>Findings</h2>
       <div class="body findings">
+        <figure class="comparison">
+          <figcaption>One layer pair, three test scores</figcaption>
+          <div class="unit">DiffConv + LSTM · test MAE · lower is better</div>
+          <div class="bars">
+            <div class="bar-row">
+              <span>DL-1 · Baseline</span><b>23.189</b>
+              <div class="track" aria-hidden="true"><i style="--width:92.756%"></i></div>
+            </div>
+            <div class="bar-row">
+              <span>DL-3 · Concat</span><b>21.474</b>
+              <div class="track" aria-hidden="true"><i style="--width:85.896%"></i></div>
+            </div>
+            <div class="bar-row best">
+              <span>DL-5 · Concat + attention</span><b>19.000</b>
+              <div class="track" aria-hidden="true"><i style="--width:76.000%"></i></div>
+            </div>
+          </div>
+          <p>Mean absolute error (MAE) is the average size of a forecast’s miss, regardless of direction. DL-5 scored <strong>18.1% lower</strong> than DL-1 on the held-out test readings.</p>
+        </figure>
         <div><h3>Two diffusion models led the field</h3>
           <p>Both leaders drew on nearby stations with diffusion convolution. The winner, DL-5, used long short-term memory (LSTM) to follow each station over time. Runner-up DG-4 used a gated recurrent unit (GRU) with additive encoding and attention. It scored <strong>19.482</strong>, 17.8% below its DG-1 baseline of 23.703, using 18.2 million parameters to the winner’s 23.1 million.</p></div>
         <div><h3>The same design choice could also raise error</h3>
@@ -410,6 +409,7 @@
         <p class="source-note">Figures and experimental results © 2025 Moses B. Alexander. All rights reserved.</p>
       </div>
     </section>
-  </main>
+  </div>
+</main>
 </body>
 </html>

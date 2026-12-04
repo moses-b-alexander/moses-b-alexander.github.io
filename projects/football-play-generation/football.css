@@ -4,11 +4,11 @@
   --field-offense: light-dark(#17689f, #76c1ff);
   --field-defense: light-dark(#b24a08, #ffab69);
   --field-marker-outline: var(--paper);
-  max-width: 62rem;
-  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
 }
+.football > * { max-width: 57rem; }
 .football h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); }
-.football .lead { margin-top: .65rem; max-width: 65ch; }
+.football > .matchup { margin-top: 0; }
 .matchup, .playback, .methods-link, .data-credit {
   border-top: 1px solid var(--line);
   margin-top: 1.5rem;

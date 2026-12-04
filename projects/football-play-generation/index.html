@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Generating possible paths for all 22 football players from the formation at the snap.">
-  <title>Football Play Generation · Portfolio</title>
+  <title>Football Play Generation</title>
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
-  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=6">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="football.css?v=2">
+  <link rel="stylesheet" href="football.css?v=3">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
   <script defer src="catalog_3s.js?v=release-times"></script>
   <script defer src="recording.js?v=single3"></script>
@@ -44,9 +44,12 @@
       </div>
     </div>
   </header>
-  <main class="shell football" id="main">
-    <h1 class="project-title">Football play generation</h1>
-    <p class="lead project-blurb">Explore eight continuations per model from each Patriots snap. At three seconds, the eight recorded plays were still live and Tom Brady had thrown the pass.</p>
+  <main id="main">
+    <header class="project-heading">
+      <h1 class="project-title">Football play generation</h1>
+      <p class="project-blurb">Pick a Patriots snap and compare the recorded play with eight possible continuations from each model. Follow all 22 players through the first three seconds.</p>
+    </header>
+    <div class="project-body football">
     <section aria-labelledby="original-heading" class="matchup">
       <h2 id="original-heading">Original play</h2>
       <label class="selector">Game and play<select id="play-select"></select></label>
@@ -108,6 +111,7 @@
       </a>
       <p>Play descriptions and game situations from <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">nflverse play-by-play</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     </footer>
+    </div>
   </main>
 </body>
 </html>
