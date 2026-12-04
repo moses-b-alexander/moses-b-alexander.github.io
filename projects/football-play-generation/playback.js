@@ -90,7 +90,7 @@
   }
   const generated = createBoard(get("field-svg"));
   const recorded = createBoard(get("recorded-field"));
-  playSelect.replaceChildren(...plays.map(p => new Option(p.label + (p.note ? " *" : ""), p.id)));
+  playSelect.replaceChildren(...plays.map(p => new Option(p.label, p.id)));
   sampleSelect.replaceChildren(...Array.from({ length: samplesPerModel }, (_, i) =>
     new Option(`Sample ${i + 1}`, i)));
   for (const input of [frameInput, recordedFrame]) {
@@ -317,9 +317,7 @@
     syncControls();
     get("play-context").textContent = play.context;
     get("play-description").textContent = play.description;
-    const note = play.note;
-    get("play-note").hidden = !note;
-    get("play-note").textContent = note ? `* ${note}` : "";
+    get("play-note").textContent = play.note;
     status.textContent = "Loading generated paths…";
     try {
       const { draws, roles, sides } = await loadPlay(play.id);

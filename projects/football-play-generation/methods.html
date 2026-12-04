@@ -103,7 +103,7 @@
           <p>The recorded result of the <strong>entire play</strong> supplies its reward. Zero yards is worth 0.5 and gains earn more. Yards gained after three seconds also count. The model sees this result only during training.</p>
         </div>
         <div>
-          <h3>Tracking-only role</h3>
+          <h3>Role</h3>
           <p>The reward measures how far each position group moves downfield and sideways, its total travel, and how its spacing to opponents changes in the first second and over the remaining time. For an offensive lineman, spacing is the distance to the nearest defensive lineman.</p>
           <p>The 40 weights were fitted by comparing each recording with four alternatives that borrowed measured movement from other training games. Whole-play transplants contributed <strong>70%</strong> of the fitting weight. Swaps of a single position group contributed <strong>30%</strong>. The weights were frozen before the 2018 role model trained.</p>
         </div>
@@ -152,7 +152,7 @@
             <table class="coefficients"><caption>Eight samples per model and play, scored through three seconds</caption>
               <thead><tr><th scope="col">Model</th><th scope="col">Path score (yd)</th><th scope="col">Endpoint error (yd)</th><th scope="col">Endpoint spread (yd)</th><th scope="col">Position score</th></tr></thead><tbody>
                 <tr><th scope="row">Yardage</th><td>2.822</td><td>8.394</td><td>7.090</td><td>1.270</td></tr>
-                <tr><th scope="row">Tracking-only role</th><td>2.550</td><td>7.873</td><td>6.993</td><td>1.119</td></tr>
+                <tr><th scope="row">Role</th><td>2.550</td><td>7.873</td><td>6.993</td><td>1.119</td></tr>
               </tbody></table></div>
         </details>
         <!-- end matched results -->
@@ -166,8 +166,8 @@
           <p>The saved models have the SHA-256 fingerprints below. Both used 4012091 as the sampling seed and 5012094 for action noise.</p>
           <dl class="model-facts">
             <!-- start three-second fingerprints -->
-            <dt>Three-second yardage</dt><dd><code>80b4152769cea6d9fc0cccf44600fb01eef428b6ea8ebc186b318f514330a3ce</code></dd>
-            <dt>Three-second tracking-only role</dt><dd><code>554c39921c260f0a3f7bff3251e92fc5b789552b5686cebc86a0b0c9af8df653</code></dd>
+            <dt>Yardage</dt><dd><code>80b4152769cea6d9fc0cccf44600fb01eef428b6ea8ebc186b318f514330a3ce</code></dd>
+            <dt>Role</dt><dd><code>554c39921c260f0a3f7bff3251e92fc5b789552b5686cebc86a0b0c9af8df653</code></dd>
         <!-- end three-second fingerprints -->
           </dl>
         </details>
