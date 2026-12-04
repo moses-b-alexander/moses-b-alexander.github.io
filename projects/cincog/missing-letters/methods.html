@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Missing Letter Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
-  <script src="/assets/portfolio/appearance.js?v=3"></script>
-  <script src="shell.js?v=5"></script><script src="lab-records.js"></script><script src="audit-receipts.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
+  <script src="/assets/portfolio/appearance.js?v=4"></script>
+  <script src="lab-records.js"></script><script src="audit-receipts.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
 </head><body><a class="ml-skip" href="#content">Skip to content</a><header class="global-header">
   <div class="global-bar">
     <nav class="global-links" aria-label="Main navigation">
@@ -32,17 +32,17 @@
   </div>
 </header>
 <div class="shell-bar">
-  <a class="shell-brand" href="../index.html" aria-label="Cincog overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
   <nav aria-label="Missing Letters">
     <a href="index.html">Recover word</a>
+    <a href="word-graphs.html">Word graphs</a>
     <a href="cases.html#bench" data-view="bench">Probability bench</a>
     <a href="cases.html#atlas" data-view="atlas">Checkpoint atlas</a>
-    <a href="word-graphs.html">Word graphs</a>
-    <a href="methods.html" aria-current="page">Methods</a>
+    <a href="methods.html" aria-current="page">Experiment methods</a>
   </nav>
 </div>
 <main class="route-main" id="content"><article class="methods">
-<h1>Methods &amp; hardware</h1>
+<h1>Experiment methods</h1>
 <section class="methods-summary" aria-labelledby="question"><h2 id="question">How do decision models use the letters that remain?</h2>
 <p>We removed letters from a word and asked a model to assign a probability to every word on a fixed menu. Two things varied: whether the model knew which letters were removed, and whether the surviving letters formed a continuous sequence.</p>
 <p>Across 47 checkpoints, naming the deletion rule raised exact recovery from 76 to 103 of 376 paired cases. For DISTRESS, two clues allowed the same two words. Those words received 38.08% of the probability with the first four letters and 4.69% with the odd-position letters.</p></section>
@@ -71,5 +71,5 @@
 <details><summary>Native reply</summary><pre id="raw-reply" tabindex="0"></pre></details></section>
 <section><h2>Data and replay</h2><p>The panel uses the December 1 publication run <code>missing-letters-p01-2026-12-01</code>. The independent Kev example uses run <code>icvxnwvl</code>, three requests and 192 probabilities. The panel’s offline replay reproduced six exported files byte for byte.</p>
 <div class="download-list"><a href="evidence/kev.zip" download>Kev’s three replies</a><a href="evidence/scored-panel.zip" download>Scored rows and schedule</a><a href="evidence/records.zip" download>Raw panel and replay</a><a href="evidence/checksums.txt">File checksums</a></div></section></article>
-<script src="receipts.js"></script></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="index.html">Play the Kev pilot</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+<script src="receipts.js"></script></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="index.html">Recover word</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

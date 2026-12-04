@@ -124,10 +124,6 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
     }
     const view = archive.studies[study][target][arm], record = view.rows[checkpoint];
     const destination = new URL("cases.html",location.href);
-    for(const pref of ["theme","font"]){
-      const setting=new URLSearchParams(location.search).get(pref);
-      if(setting)destination.searchParams.set(pref,setting);
-    }
     destination.searchParams.set("row",record[0]);destination.hash="bench";
     el("pick-distribution").href=destination.href;
     el("pick-clue").textContent=view.clue;

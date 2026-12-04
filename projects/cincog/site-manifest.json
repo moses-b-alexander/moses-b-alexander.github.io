@@ -93,7 +93,7 @@
     },
     {
       "path": "archive.html",
-      "sha256": "4e019d0016005a6e943a74f4b58f59c265aac075333d2e8055e18c0c6b0e9fe4",
+      "sha256": "1670f9c9929a8fe791558be1f02bd806717836246656887780792180d1ea4bc9",
       "bytes": 15413
     },
     {
@@ -188,12 +188,12 @@
     },
     {
       "path": "index.html",
-      "sha256": "dd44908a52e84260fd6f7286883769eb73a6af1fc2d40b9f79632652cb788ed0",
-      "bytes": 7823
+      "sha256": "a3ac191f61fc624cc49a3515f1a0b29c612e6e37202910657eb4aaba228667fb",
+      "bytes": 7919
     },
     {
       "path": "methods.html",
-      "sha256": "53d5ed03cbf99da50e465033ac309dde9daf4b308ebd094d08399202d7bd08ea",
+      "sha256": "7ae619acfffa578b886565f2f6d799d943035323b78c4802b39f029b86d48b84",
       "bytes": 26494
     },
     {
@@ -218,7 +218,7 @@
     },
     {
       "path": "pilot/index.html",
-      "sha256": "a14f605bd4406853122e6171e06d60f28ced329654916835e31235792f78a2d2",
+      "sha256": "5fa9700115d0fdff06a3de91602d7155a30c6f594827b1f24c6867576eede122",
       "bytes": 6607
     },
     {
@@ -433,8 +433,8 @@
     },
     {
       "path": "missing-letters/atlas.js",
-      "sha256": "cb5b28b3c078a2139f471d7a57f0dc338c8d17b23e7f48a274a5326e69354b73",
-      "bytes": 14264
+      "sha256": "2fe32ee44a2901a097624b050135d1ae5e96baff23102dfc089012d11a598df5",
+      "bytes": 14088
     },
     {
       "path": "missing-letters/audit-receipts.js",
@@ -453,8 +453,8 @@
     },
     {
       "path": "missing-letters/cases.html",
-      "sha256": "4d69adf3d8ecd2acb1577097be25d3a5eba9b3d708e3121888ac8696aa3cb45c",
-      "bytes": 11988
+      "sha256": "a276c9c86895b45ab4b2c1baafd0fb1e0885e22e651659cf29c927309909a48c",
+      "bytes": 11991
     },
     {
       "path": "missing-letters/evidence/checksums.txt",
@@ -478,8 +478,8 @@
     },
     {
       "path": "missing-letters/index.html",
-      "sha256": "e9fa0371155f8f087b087e043249a82e3f39365c30d01d36c213e5e10edab6fe",
-      "bytes": 6506
+      "sha256": "2275c4f1ccd13646e582ae7e6a85203cb8750e668dd294dc6c54b34fadc1041c",
+      "bytes": 6480
     },
     {
       "path": "missing-letters/lab-records.js",
@@ -488,8 +488,8 @@
     },
     {
       "path": "missing-letters/methods.html",
-      "sha256": "f47d22277fefd138aa5f565cad22ceb48e92a50950bfe3e6f683963ac25c1bcb",
-      "bytes": 7595
+      "sha256": "071edd3fd8c3b67856474b0822462f3340175c5fdabebffca8f5068999e3b674",
+      "bytes": 7560
     },
     {
       "path": "missing-letters/palette.css",
@@ -518,8 +518,8 @@
     },
     {
       "path": "missing-letters/shell.js",
-      "sha256": "c4389ec8485fc8b36422020630c78a3c06f3e411482af55a0ade4a6b344e119b",
-      "bytes": 4223
+      "sha256": "ba3554e34adee0c107c5ddf4e394d956d1916169236577b2572cb3c9fc9ab931",
+      "bytes": 1891
     },
     {
       "path": "missing-letters/word-graphs.css",
@@ -528,8 +528,8 @@
     },
     {
       "path": "missing-letters/word-graphs.html",
-      "sha256": "fbf898410775b5dacf37b72e1e57eeda21420c17ff682d7b23911ded269fffbf",
-      "bytes": 6644
+      "sha256": "d2bcb15da085ccdc93b9b435d4f95e4761b783d7f331266a8c436baeafb60707",
+      "bytes": 6617
     }
   ]
 }
