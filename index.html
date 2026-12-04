@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Contact information and projects.">
+  <meta name="description" content="Work and education, plus three projects on air pollution forecasts, football plays, and word predictions.">
   <title>About · Portfolio</title>
   <link rel="canonical" href="https://moses-b-alexander.github.io/">
-  <link rel="stylesheet" href="assets/portfolio/site.css?v=4">
-  <link rel="stylesheet" href="assets/portfolio/appearance.css?v=4">
+  <link rel="stylesheet" href="assets/portfolio/site.css?v=5">
+  <link rel="stylesheet" href="assets/portfolio/appearance.css?v=5">
   <link id="dark-palette" rel="stylesheet" href="assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="assets/portfolio/appearance.js?v=3"></script>
 </head>
@@ -43,12 +43,27 @@
   </header>
   <main class="shell about" id="main">
     <h1>About</h1>
-    <pre aria-label="Email address written as a Python expression"><code>email = <span class="literal">"@"</span>.join((first_name.lower() + last_name.lower() + str(209), <span class="literal">"gmail.com"</span>))</code></pre>
-    <div class="email-actions" hidden>
-      <button type="button" id="copy-email">Copy email</button>
-      <span id="email-status" role="status"></span>
-      <input id="email-address" type="text" aria-label="Email address to copy" readonly hidden>
+    <div class="background">
+      <p>I built Python tools to simulate cyberattacks at SimSpace and modeled Medicaid eligibility for Virginia <abbr title="Department of Medical Assistance Services">DMAS</abbr>.</p>
+      <p>I studied computer science (BS) and business analytics (MS) at William &amp; Mary, then AI and machine learning (EngD) at George Washington University.</p>
     </div>
+    <section aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      <ul>
+        <li><a href="projects/doctoral-thesis/">Compare 45 models that forecast air pollution four hours ahead.</a></li>
+        <li><a href="projects/football-play-generation/">Explore how a model generates a football play from the snap.</a></li>
+        <li><a href="https://moses-b-alexander.github.io/cincog-experiments/word-graphs.html#observed">See which words language models predict from a partial clue.</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact</h2>
+      <pre aria-label="Email address written as a Python expression"><code>email = <span class="literal">"@"</span>.join((first_name.lower() + last_name.lower() + str(209), <span class="literal">"gmail.com"</span>))</code></pre>
+      <div class="email-actions" hidden>
+        <button type="button" id="copy-email">Copy email</button>
+        <span id="email-status" role="status"></span>
+        <input id="email-address" type="text" aria-label="Email address to copy" readonly hidden>
+      </div>
+    </section>
   </main>
   <script src="assets/portfolio/contact.js"></script>
 </body>

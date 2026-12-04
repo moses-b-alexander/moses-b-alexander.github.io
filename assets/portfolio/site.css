@@ -29,10 +29,18 @@ h1, h2 { font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
 h1 { font-size: clamp(2.9rem, 6.1vw, 5.9rem); line-height: 1.02; }
 h2 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.12; }
 h3 { font-size: 1.08rem; line-height: 1.45; }
-.about, .project-intro { padding-top: clamp(4.5rem, 12vh, 9rem); }
+.project-intro { padding-top: clamp(4.5rem, 12vh, 9rem); }
+.about { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
 .about h1, .project-intro h1 { font-size: clamp(2.55rem, 5vw, 4.25rem); }
 .project-intro p { margin-top: 1.25rem; }
+.about .background { margin-top: 1.25rem; font-size: 1.0625rem; color: var(--muted); }
+.about section { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.about h2 { font-size: 1.2rem; letter-spacing: -.015em; }
+.about ul { margin: .65rem 0 0; padding-inline-start: 1.3rem; }
+.about li { padding-block: .16rem; }
+.about li::marker { color: var(--muted); }
 .about pre { margin: 1.7rem 0 0; font: clamp(.8125rem, 2.6vw, .98rem)/1.85 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+.about section pre { margin-top: .65rem; }
 .about code { font: inherit; }
 .about .literal { color: var(--accent); }
 .email-actions { margin-top: 1rem; font-size: .95rem; }
