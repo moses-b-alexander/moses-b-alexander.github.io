@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How two football GFlowNets generate three seconds of player movement from a Patriots snap.">
+  <title>Football play generation methods · Portfolio</title>
+  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=5">
+  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="football.css">
+  <link rel="stylesheet" href="methods.css">
+  <script src="../../assets/portfolio/appearance.js?v=3"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="global-header">
+    <div class="global-bar">
+      <nav class="global-links" aria-label="Main navigation">
+        <a href="../../">About</a>
+        <div class="project-navigation">
+          <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+          <div class="project-links" id="project-links">
+            <a href="../../projects/doctoral-thesis/">Air Pollution Forecasting</a>
+            <a href="index.html">Football Play Generation</a>
+            <a href="https://moses-b-alexander.github.io/cincog-experiments/missing-letters/">Missing Letter Probabilities</a>
+          </div>
+        </div>
+        <a href="../../miscellaneous/">Miscellaneous</a>
+      </nav>
+      <div class="appearance-controls" role="group" aria-label="Appearance">
+        <label id="theme-control" hidden>Theme
+          <select id="theme">
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <label id="font-control" hidden>Font
+          <select id="font">
+            <option value="system">System sans</option><option value="serif">Serif</option><option value="mono">Monospace</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <header class="project-intro">
+      <p><a href="index.html">Back to the field</a></p>
+      <h1>How the plays are generated</h1>
+      <p class="lead">Where could all 22 players move in the first three seconds after the snap?</p>
+      <div class="data-credit">
+        <a href="https://github.com/hudl/amf-open-data" aria-label="Hudl StatsBomb American Football Open Data">
+          <img class="logo-light" src="logo-light.svg" alt="">
+          <img class="logo-dark" src="logo-dark.svg" alt="">
+          <span>American Football Open Data</span>
+        </a>
+        <span>Player tracking supplied by Hudl StatsBomb.</span>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="model-card">
+      <h2 id="model-card">Model card</h2>
+      <div class="body findings">
+        <dl class="model-facts">
+          <dt>Models</dt><dd>Moses Alexander designed the football generative flow network (GFlowNet), then revised its movement decoder, training losses and evaluation with AI assistance. The two versions use different rewards.</dd>
+          <dt>Inputs</dt><dd>The measured positions, roles and incoming motion of all 22 players, plus the pre-snap game situation.</dd>
+          <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 Hz</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
+          <dt>Intended use</dt><dd>Compare possible openings of <strong>New England Patriots</strong> pass plays with <strong>Tom Brady</strong> at quarterback.</dd>
+          <dt>Observed limitation</dt><dd>During the final second, <strong>Tom Brady</strong> moved 0.42 yards sideways on average across the eight plays. The yardage model moved him 1.76 yards and the role model 1.74.</dd>
+        </dl>
+        <details class="method-detail">
+          <summary>Which eight plays are shown?</summary>
+          <p>Eight of the ten held-out snaps were still live and had a recorded pass release by three seconds. On the other two, against the Jets, Tom Brady threw at 3.42 and 3.24 seconds. The release time selects the recordings for evaluation. The models receive only information available at the start. <a href="https://github.com/hudl/amf-open-data/blob/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/events/tb12_events_dataset_2018_2019.csv">Hudl StatsBomb 2018 play events</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="movement">
+      <h2 id="movement">Inside one step</h2>
+      <div class="body findings">
+        <figure class="policy-diagram" aria-labelledby="diagram-title">
+          <figcaption id="diagram-title">The forward policy moves all 22 players together.</figcaption>
+          <ol class="policy-flow">
+            <li><strong>Read the field</strong><span>Bounded attention weighs teammates and opponents. Gated recurrent units (GRUs) combine several earlier frames for each player.</span></li>
+            <li><strong>Add the game situation</strong><span>A learned gate combines each player’s representation with the shared play context.</span></li>
+            <li><strong>Evolve the internal state</strong><span>A stochastic differential equation (SDE) applies learned drift and random variation to that representation.</span></li>
+            <li><strong>Sample the next step</strong><span>The decoder adjusts incoming movement and predicts its spread. Draw a displacement for each player and update the field.</span></li>
+          </ol>
+          <p class="rollout-loop"><span aria-hidden="true">↺ </span>Feed the new positions and motion back into the first step. Repeat until all 90 steps are complete.</p>
+        </figure>
+        <p><strong>During training only.</strong> A backward policy scores each recorded step in reverse. Trajectory balance links both directions’ scores to the reward for the complete path. Other losses teach the next movement and correct errors that build up over several frames.</p>
+        <div class="method-sources">
+          <p><a href="https://github.com/moses-b-alexander/gen_play/blob/f8049a0a94b8c0d124ffdcf7e650b2e7d8b79023/research/final/how-the-models-work.md">Read the full model walkthrough</a> for the equations and a receiver’s step worked out in yards.</p>
+          <p><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_sampling.py">Forward sampling code</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py">Training objectives</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rewards">
+      <h2 id="rewards">What each reward values</h2>
+      <div class="body findings">
+        <div>
+          <h3>Yardage</h3>
+          <p>The recorded result of the <strong>entire play</strong> supplies its reward. Zero yards is worth 0.5 and gains earn more. Yards gained after three seconds also count. The model sees this result only during training.</p>
+        </div>
+        <div>
+          <h3>Tracking-only role</h3>
+          <p>The reward measures how far each position group moves downfield and sideways, its total travel, and how its spacing to opponents changes in the first second and over the remaining time. For an offensive lineman, spacing is the distance to the nearest defensive lineman.</p>
+          <p>The 40 weights were fitted by comparing each recording with four alternatives that borrowed measured movement from other training games. Whole-play transplants contributed <strong>70%</strong> of the fitting weight. Swaps of a single position group contributed <strong>30%</strong>. The weights were frozen before the 2018 role model trained.</p>
+        </div>
+        <!-- start three-second coefficients -->
+        <details class="method-detail">
+          <summary>Role reward coefficients by position</summary>
+          <p>The three-second fit had 97 fully measured external training plays available as donors. Early gap measures the first second. Late gap covers the rest of the window. Larger weights assign greater penalties for unusual movement or spacing. The weights sum to 100% before rounding.</p>
+          <div class="coefficient-scroll" role="region" aria-label="Three-second coefficients" tabindex="0">
+            <table class="coefficients"><caption>Three-second share of total penalty weight (%)</caption>
+              <thead><tr><th scope="col">Position</th><th scope="col">Downfield</th><th scope="col">Lateral</th><th scope="col">Travel</th><th scope="col">Early gap</th><th scope="col">Late gap</th></tr></thead><tbody>
+                <tr><th scope="row">Quarterback</th><td>0.13</td><td>0.13</td><td>0.13</td><td>0.13</td><td>2.63</td></tr>
+                <tr><th scope="row">Wide receiver</th><td>0.13</td><td>0.13</td><td>1.68</td><td>2.58</td><td>11.73</td></tr>
+                <tr><th scope="row">Tight end</th><td>0.13</td><td>7.31</td><td>8.88</td><td>5.45</td><td>7.73</td></tr>
+                <tr><th scope="row">Running back</th><td>0.13</td><td>4.35</td><td>3.04</td><td>2.86</td><td>0.13</td></tr>
+                <tr><th scope="row">Offensive line</th><td>0.13</td><td>0.13</td><td>0.13</td><td>9.16</td><td>0.13</td></tr>
+                <tr><th scope="row">Defensive back</th><td>1.63</td><td>0.13</td><td>0.13</td><td>1.93</td><td>3.21</td></tr>
+                <tr><th scope="row">Linebacker</th><td>0.13</td><td>1.50</td><td>4.86</td><td>0.13</td><td>2.95</td></tr>
+                <tr><th scope="row">Defensive line</th><td>0.13</td><td>0.13</td><td>0.13</td><td>12.04</td><td>1.99</td></tr>
+              </tbody></table>
+          </div>
+        </details>
+        <!-- end three-second coefficients -->
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="training">
+      <h2 id="training">Training and sampling</h2>
+      <div class="body findings">
+        <p>The 2018 <strong>Patriots</strong> split used <strong>74 training, 12 development and 10 held-out plays</strong>. Whole games stayed together, with ten, two and three games in those groups. Sacks were eligible for training. The evaluation uses the eight held-out plays with a charted pass release by three seconds.</p>
+        <p>The separate role-reward fit used <strong>148 training, 39 development and 26 audit plays</strong> from New England’s 2017 and 2019 seasons. This makes the 2018 study retrospective. The camera measured all 176 player endpoints on the eight evaluation plays. Two missing observations inside those trajectories were masked for scoring.</p>
+        <p>Both policies trained from scratch on one <strong>NVIDIA GeForce RTX 4060</strong> with batches of four. On CPU, each produced <strong>eight samples per snap</strong>, giving 128 three-second continuations.</p>
+        <details class="method-detail">
+          <summary>Network sizes and training settings</summary>
+          <p>Both fits used seed 31. Yardage used 32 features per player, looked back 3 and 6 frames, and trained for three epochs (57 updates). Role used 24 features, looked back 3, 6 and 9 frames for teammates and 3, 6 and 12 for opponents, and trained for six epochs (114 updates).</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="comparison">
+      <h2 id="comparison">How to read the comparison</h2>
+      <div class="body findings">
+        <p>The eight snaps come from <strong>three test games</strong>, with one recorded future for each. These scores describe plays still live at three seconds on which Brady had already thrown. The held-out snaps had appeared in a much earlier project model’s training set. The two reward models use different widths, lags and training durations.</p>
+        <!-- start matched results -->
+        <details class="method-detail"><summary>Scores on the 8 evaluated plays</summary>
+          <div class="coefficient-scroll" role="region" aria-label="Three-second model scores" tabindex="0">
+            <table class="coefficients"><caption>Eight samples per model and play, scored through three seconds</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Path score (yd)</th><th scope="col">Endpoint error (yd)</th><th scope="col">Endpoint spread (yd)</th><th scope="col">Position score</th></tr></thead><tbody>
+                <tr><th scope="row">Yardage</th><td>2.822</td><td>8.394</td><td>7.090</td><td>1.270</td></tr>
+                <tr><th scope="row">Tracking-only role</th><td>2.550</td><td>7.873</td><td>6.993</td><td>1.119</td></tr>
+              </tbody></table></div>
+        </details>
+        <!-- end matched results -->
+        <details class="method-detail">
+          <summary>How accuracy and variation are scored</summary>
+          <p><strong>Endpoint error</strong> compares each player’s sampled and recorded final positions. <strong>Endpoint spread</strong> compares two samples for the same player and snap.</p>
+          <p>The <strong>whole-path score</strong> averages distance from the recording across measured player positions, then subtracts half the average distance between sample pairs. Lower is better. The <strong>position-group score</strong> compares movement and spacing, giving equal weight to the five features also used to fit the role reward.</p>
+        </details>
+        <details class="method-detail checkpoint-identities">
+          <summary>Which trained models produced the samples?</summary>
+          <p>The saved models have the SHA-256 fingerprints below. Both used 4012091 as the sampling seed and 5012094 for action noise.</p>
+          <dl class="model-facts">
+            <!-- start three-second fingerprints -->
+            <dt>Three-second yardage</dt><dd><code>80b4152769cea6d9fc0cccf44600fb01eef428b6ea8ebc186b318f514330a3ce</code></dd>
+            <dt>Three-second tracking-only role</dt><dd><code>554c39921c260f0a3f7bff3251e92fc5b789552b5686cebc86a0b0c9af8df653</code></dd>
+        <!-- end three-second fingerprints -->
+          </dl>
+        </details>
+        <p><a href="https://github.com/moses-b-alexander/gen_play">Explore the project on GitHub</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

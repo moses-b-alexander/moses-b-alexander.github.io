@@ -8,7 +8,11 @@
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=5">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="football.css">
   <script src="../../assets/portfolio/appearance.js?v=3"></script>
+  <script defer src="catalog_3s.js?v=single3"></script>
+  <script defer src="recording.js?v=single3"></script>
+  <script defer src="playback.js?v=single3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -40,10 +44,70 @@
       </div>
     </div>
   </header>
-  <main class="shell project-intro" id="main">
+  <main class="shell football" id="main">
     <h1>Football play generation</h1>
-    <p class="lead">Given the formation at the snap, the model generates possible paths for all 22 players over the next two seconds.</p>
-    <p><a href="https://github.com/moses-b-alexander/gen_play">View the project on GitHub</a></p>
+      <p class="lead">Explore eight continuations per model from each Patriots snap. At three seconds, the eight recorded plays were still live and Tom Brady had thrown the pass.</p>
+    <section aria-labelledby="original-heading" class="matchup">
+      <h2 id="original-heading">Original play</h2>
+      <label class="selector">Game and play<select id="play-select"></select></label>
+      <p id="play-context" class="game-context"></p>
+      <p id="play-description"></p>
+      <p id="play-note" class="play-note" hidden></p>
+      <details id="recorded-play">
+        <summary>Watch the original play on the same clock</summary>
+        <figure>
+          <svg id="recorded-field" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Recorded player movement on the same clock as the generated field">
+            <image href="field.svg" width="100%" height="100%"></image>
+          </svg>
+          <figcaption class="timeline">
+            <button type="button" id="recorded-toggle">Play</button>
+            <input id="recorded-frame" type="range" min="1" max="90" value="1" aria-label="Recorded and generated playback frame">
+            <output id="recorded-time" for="recorded-frame"></output>
+          </figcaption>
+        </figure>
+        <p id="recorded-status" role="status"></p>
+      </details>
+    </section>
+    <section aria-labelledby="sample-heading" class="playback">
+      <h2 id="sample-heading">Generated continuation</h2>
+      <div class="field-controls">
+        <div class="selector"><span id="reward-label">Model reward</span>
+          <div class="reward-toggle" role="group" aria-labelledby="reward-label">
+            <button id="model-yardage" type="button" aria-pressed="true">Yardage</button>
+            <button id="model-role" type="button" aria-pressed="false">Role</button>
+          </div>
+        </div>
+        <label class="selector">Sample<select id="sample-select"></select></label>
+        <label class="selector">Follow a player<select id="follow-player"></select></label>
+      </div>
+      <figure>
+        <svg id="field-svg" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Generated paths of all 22 players over the selected window">
+          <image href="field.svg" width="100%" height="100%"></image>
+        </svg>
+        <figcaption class="timeline">
+          <button type="button" id="play-pause">Play</button>
+          <input id="frame" type="range" min="1" max="90" value="1" aria-label="Playback frame">
+          <output id="frame-label" for="frame"></output>
+        </figcaption>
+      </figure>
+      <div class="field-key" aria-label="Field legend">
+        <span class="team-key"><i class="offense"></i>NE offense</span>
+        <span class="team-key"><i class="defense"></i>Defense</span>
+        <div id="role-legend" aria-label="Position shapes"></div>
+      </div>
+      <p class="trail-note">Trails show each player’s path from the first displayed frame to the selected time.</p>
+      <div id="play-status" role="status"></div>
+      <noscript>Enable JavaScript to play the saved trajectories.</noscript>
+      <p id="model-description" aria-live="polite"></p>
+    </section>
+    <p class="methods-link"><a href="methods.html">Model card, architecture and training</a></p>
+    <footer class="data-credit">
+      <a href="https://github.com/hudl/amf-open-data">
+        <img class="logo-light" src="logo-light.svg" alt="Hudl StatsBomb"><img class="logo-dark" src="logo-dark.svg" alt="Hudl StatsBomb">
+        <span>American Football Open Data</span>
+      </a>
+      <p>Play descriptions and game situations from <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">nflverse play-by-play</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+    </footer>
   </main>
 </body>
 </html>
