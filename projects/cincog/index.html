@@ -6,14 +6,11 @@
   <meta name="description" content="CINCOG studies how communication changes decisions. Explore the Missing Letters experiment and planned cases in software engineering and football.">
   <title>Missing Letter Probabilities</title>
   <script>
-    // Bookmarks from the former walkthrough still open their selected experiment.
-    const homeSections = ['#home', '#executive-summary', '#missing-letters', '#planned-cases'];
+    // Older graph bookmarks still open their selected experiment.
     const graphSection = location.hash === '#explore';
     const graphQuery = /[?&](bank|word|rule)=/.test(location.search);
     if (graphSection || (!location.hash && graphQuery)) {
       location.replace('missing-letters/word-graphs.html' + location.search + location.hash);
-    } else if (location.hash && !homeSections.includes(location.hash)) {
-      location.replace('archive.html' + location.search + location.hash);
     }
   </script>
   <link rel="stylesheet" href="styles.css?v=3">

@@ -2,13 +2,6 @@
 .field-return + .project-intro { padding-top: clamp(1.75rem, 4vw, 3.5rem); }
 .project-intro h1 { font-size: clamp(2rem, 5vw, 4.25rem); }
 
-.project-intro .data-credit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem 1rem;
-}
-
 .model-facts {
   display: grid;
   grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
@@ -54,6 +47,14 @@
   font-weight: 600;
 }
 .findings { grid-template-columns: minmax(0, 1fr); }
+.tracking-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  margin: .2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
 .method-detail { min-width: 0; }
 .method-detail summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .method-detail[open] > p { margin: .7rem 0 0; max-width: 67ch; }

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <link rel="stylesheet" href="football.css">
-  <link rel="stylesheet" href="methods.css?v=4">
+  <link rel="stylesheet" href="methods.css?v=5">
   <link rel="stylesheet" href="/assets/portfolio/checksums.css">
   <script src="../../assets/portfolio/appearance.js?v=4"></script>
 </head>
@@ -57,7 +57,7 @@
           <img class="logo-dark" src="logo-dark.svg" alt="">
           <span>American Football Open Data</span>
         </a>
-        <span>Player tracking supplied by Hudl StatsBomb</span>
+        <p>Player tracking supplied by Hudl StatsBomb</p>
       </div>
     </header>
 
@@ -76,7 +76,12 @@
           <p>Eight of the ten held-out snaps were still live and had a recorded pass release by three seconds. On the other two, against the Jets, Tom Brady threw at 3.42 and 3.24 seconds. The release time selects the recordings for evaluation. The models receive only information available at the start. <a href="https://github.com/hudl/amf-open-data/blob/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/events/tb12_events_dataset_2018_2019.csv">Hudl StatsBomb 2018 play events</a></p>
         </details>
         <div class="archive-download">
-          <p>Game tracking archives (.json.gz) · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20181230_NYJ_NE.json.gz">Jets at Patriots</a> · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190113_LAC_NE.json.gz">Chargers at Patriots</a> · <a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190120_NE_KC.json.gz">Patriots at Chiefs</a></p>
+          <p id="tracking-downloads">Game tracking archives (.json.gz)</p>
+          <ul class="tracking-downloads" aria-labelledby="tracking-downloads">
+            <li><a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20181230_NYJ_NE.json.gz">Jets at Patriots</a></li>
+            <li><a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190113_LAC_NE.json.gz">Chargers at Patriots</a></li>
+            <li><a href="https://raw.githubusercontent.com/hudl/amf-open-data/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/tracking/SB_tracking_20190120_NE_KC.json.gz">Patriots at Chiefs</a></li>
+          </ul>
           <details class="archive-checksums">
             <summary>SHA-256 checksums</summary>
             <dl>
@@ -107,6 +112,13 @@
           <p><a href="https://github.com/moses-b-alexander/gen_play/blob/f8049a0a94b8c0d124ffdcf7e650b2e7d8b79023/research/final/how-the-models-work.md">Read the full model walkthrough</a> for the equations and a receiver’s step worked out in yards.</p>
           <p><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_sampling.py">Forward sampling code</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py">Training objectives</a></p>
         </div>
+        <details class="method-detail">
+          <summary>Sources</summary>
+          <ul class="source-list">
+            <li>Bengio, Y., Lahlou, S., Deleu, T., Hu, E. J., Tiwari, M., &amp; Bengio, E. (2021). <cite>GFlowNet foundations</cite> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2111.09266">https://arxiv.org/abs/2111.09266</a></li>
+            <li>Shen, M., &amp; Cheng, C. (2025). <cite>Neural SDEs as a unified approach to continuous-domain sequence modeling</cite> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2501.18871">https://arxiv.org/abs/2501.18871</a></li>
+          </ul>
+        </details>
       </div>
     </section>
 
