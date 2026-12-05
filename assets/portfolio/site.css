@@ -54,7 +54,7 @@ h3 { font-size: 1.08rem; line-height: 1.45; }
 .email-actions button { cursor: pointer; }
 .email-actions button:hover { background: var(--tint); }
 .email-actions [role="status"] { color: var(--muted); margin-inline-start: .5rem; }
-.copy-success { display: inline-flex; align-items: center; gap: .5625rem; }
+.copy-success { display: inline-flex; align-items: center; gap: .6875rem; }
 .copy-success::after {
   content: "";
   width: .8em;
