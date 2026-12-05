@@ -68,8 +68,8 @@
     },
     {
       "path": "missing-letters-probabilities/bench.js",
-      "sha256": "b831fdb2ec799e34ce534e74e64543f8901973514367070a2839d9b385804006",
-      "bytes": 14351
+      "sha256": "34eb7b6f8fea16ca5f905b48dea93c17f9efd3132b40d39122ec0ce742cf8018",
+      "bytes": 14348
     },
     {
       "path": "missing-letters-probabilities/checkpoint-atlas.html",
@@ -128,7 +128,7 @@
     },
     {
       "path": "missing-letters-probabilities/probability-bench.html",
-      "sha256": "6c53b2702eabddfadf408dcf928e6132acd8ce78b20bd77419327686505ea4ba",
+      "sha256": "938adea1c90575bc29eb2d20f1d5e6fa02498da4512a2e1f32a388a956b0107d",
       "bytes": 8195
     },
     {
