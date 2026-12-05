@@ -65,7 +65,7 @@
       <h2 id="model-card">Model card</h2>
       <div class="body findings">
         <dl class="model-facts">
-          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. One rewards recorded yardage. The other rewards movement and spacing typical of each player’s role.</dd>
+          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. The yardage reward uses the recorded gain for the full play, which cannot be computed from player states in the three-second window. The role reward is computed directly from those states using each role’s movement and spacing.</dd>
           <dt>Inputs</dt><dd>Each player’s measured field position (x, y), role and incoming motion, plus the pre-snap game situation.</dd>
           <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 Hz</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
           <dt>Intended use</dt><dd>Compare possible openings of <strong>New England Patriots</strong> pass plays with <strong>Tom Brady</strong> at quarterback.</dd>
@@ -73,7 +73,7 @@
         </dl>
         <details class="method-detail">
           <summary>Which eight plays are shown?</summary>
-          <p>Eight of the ten held-out snaps were still live and had a recorded pass release by three seconds. On the other two, against the Jets, Tom Brady threw at 3.42 and 3.24 seconds. The release time selects the recordings for evaluation. The models receive only information available at the start. <a href="https://github.com/hudl/amf-open-data/blob/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/events/tb12_events_dataset_2018_2019.csv">Hudl StatsBomb 2018 play events</a></p>
+          <p>The viewer shows eight of the ten held-out plays. Each was still live at frame 90, and Brady had already released the pass. On the two omitted Jets plays, his throws came later, near frame 103 in the first quarter and frame 97 in the second. Release timing helps select the evaluation plays. Both models start from information available at the snap. <a href="https://github.com/hudl/amf-open-data/blob/0ef19db20d768f34ad0e260c9c19b85c30ab8984/data/events/tb12_events_dataset_2018_2019.csv">Hudl StatsBomb 2018 play events</a></p>
         </details>
         <div class="archive-download">
           <p id="tracking-downloads">Game tracking archives (.json.gz)</p>

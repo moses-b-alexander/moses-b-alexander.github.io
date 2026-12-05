@@ -7,13 +7,13 @@
 .atlas h1{font-size:clamp(2.65rem,5.5vw,5.2rem);letter-spacing:-.07em;font-weight:640;line-height:1}
 .atlas h2{font-size:clamp(1.25rem,1.7vw,1.6rem);letter-spacing:-.04em;line-height:1.2}
 .atlas .opening{display:flex;gap:32px;justify-content:space-between;align-items:end;margin-bottom:24px}
-.atlas .opening .caps{color:var(--as-blue);margin:0 0 9px}
+.atlas .opening .caps{color:var(--link);margin:0 0 9px}
 .atlas .opening .deck{max-width:40ch;font-size:clamp(.9rem,1.1vw,1.03rem);line-height:1.52;color:var(--muted)}
 .atlas .study-nav{display:flex;border-block:1px solid var(--line);margin-bottom:21px}
 .atlas button{color:inherit;font:inherit;cursor:pointer}
 .atlas .study-nav button{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:10px;border:0;border-bottom:3px solid transparent;background:transparent;text-align:left;font-size:.86rem;font-weight:650;padding:13px 12px 11px}
 .atlas .study-nav button+button{border-left:1px solid var(--line)}
-.atlas .study-nav button[aria-pressed=true]{color:var(--as-blue);border-bottom-color:var(--as-blue);background:var(--as-tint)}
+.atlas .study-nav button[aria-pressed=true]{color:var(--link);border-bottom-color:var(--as-blue);background:var(--as-tint)}
 .atlas .study-nav span{opacity:.78;font:550 .71rem ui-monospace,SFMono-Regular,Consolas,monospace}
 .atlas-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.31fr);gap:clamp(16px,2.2vw,34px);align-items:start}
 .atlas .study-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}
@@ -50,12 +50,12 @@
 .atlas .row-total{text-align:right;font:500 .69rem ui-monospace,SFMono-Regular,Consolas,monospace}
 .atlas .map-hint{margin-top:7px;font-size:.74rem;color:var(--muted)}
 .atlas .evidence-log{border:1px solid var(--line);border-top:3px solid var(--as-blue);padding:17px;background:var(--surface);min-width:0;position:sticky;top:8px}
-.atlas .evidence-log .caps{color:var(--as-blue);margin:0 0 9px}
+.atlas .evidence-log .caps{color:var(--link);margin:0 0 9px}
 .atlas .record-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
 .atlas .record-heading .caps{margin:0}
 .atlas .record-heading button{min-height:2rem;padding:.2rem .55rem;border:1px solid var(--control-border);border-radius:4px;background:var(--paper);font-size:.8rem}
 .atlas .evidence-log .verdict{display:flex;align-items:center;gap:8px;font-size:.91rem;font-weight:700;margin:8px 0 13px}
-.atlas .logpair{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-weight:650;font-size:clamp(1rem,1.55vw,1.48rem);line-height:1.22;color:var(--as-blue);letter-spacing:-.04em}
+.atlas .logpair{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-weight:650;font-size:clamp(1rem,1.55vw,1.48rem);line-height:1.22;color:var(--link);letter-spacing:-.04em}
 .atlas .logpair .arrow{color:var(--muted)}
 .atlas .log-lab{font-size:.72rem;color:var(--muted);margin:3px 0 10px!important}
 .atlas .evidence-log dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0;font-size:.79rem}
@@ -71,7 +71,7 @@
 .atlas-scope{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:30px;padding-top:22px}
 .atlas-scope h2{font-size:1.15rem;margin-bottom:5px}
 .atlas-scope p{line-height:1.5;font-size:.87rem;color:var(--muted)}
-.atlas-scope a{color:var(--as-blue);font-weight:650}
+.atlas-scope a{color:var(--link);font-weight:650}
 .atlas :focus-visible{outline:2px solid var(--as-blue);outline-offset:2px}
 .atlas .totals{width:100%;border-collapse:collapse;margin-top:2px;font-size:.78rem}
 .atlas .totals th,.atlas .totals td{text-align:right;padding:6px 5px;border-bottom:1px solid var(--line)}
@@ -101,7 +101,7 @@
 .atlas-scope{grid-template-columns:1fr;gap:18px}
 .atlas .map-grid{min-width:715px}
 .atlas .map-jump{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 7px;font-size:.76rem;line-height:1.4}
-.atlas .map-jump a{color:var(--as-blue);font-weight:650}
+.atlas .map-jump a{color:var(--link);font-weight:650}
 .atlas .map-jump span{color:var(--muted)}
 .atlas .mark-row .row-lab,.atlas .map-axis>span:first-child,.atlas .wordgroup .wordname{position:sticky;left:0;z-index:1;background:var(--paper)}
 .atlas .wordgroup .wordname{width:max-content}

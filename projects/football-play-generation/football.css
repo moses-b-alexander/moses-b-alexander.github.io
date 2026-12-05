@@ -44,6 +44,12 @@
 .reward-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 650; }
 .reward-toggle button:focus-visible { position: relative; z-index: 1; }
 .playing-field { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); }
+.player-trail.offense { stroke: var(--field-offense); }
+.player-trail.defense { stroke: var(--field-defense); stroke-dasharray: 4 4; }
+.player-marker { stroke-linejoin: round; }
+.player-marker.offense { fill: var(--field-offense); stroke: var(--field-marker-outline); stroke-width: .9; }
+.player-marker.defense { fill: var(--field-marker-outline); stroke: var(--field-defense); stroke-width: 1.8; }
+.player-marker .marker-halo { stroke: var(--field-marker-outline); stroke-width: 3.4; }
 #recorded-play { margin-top: .8rem; }
 #recorded-play > summary { width: fit-content; cursor: pointer; color: var(--accent); }
 #recorded-play[open] > summary { margin-bottom: .6rem; }
@@ -140,6 +146,7 @@
 .release-key:hover { text-decoration: underline; }
 .release-key + .field-key { margin-top: .5rem; }
 @media (max-width: 38rem) {
+  .player-marker > :is(circle, rect, polygon) { transform: scale(1.35); }
   .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: .9rem; padding-bottom: .65rem; }
   .timeline output { grid-column: 1 / -1; }
 }
@@ -150,9 +157,13 @@
 .field-key, #role-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }
 .field-key { color: var(--muted); font-size: .825rem; }
 .team-key, .role-key { display: inline-flex; align-items: center; gap: .3rem; }
-.team-key i { width: .8rem; height: .38rem; border: 1px solid var(--control-border); border-radius: 1px; }
+.team-key i { box-sizing: border-box; width: .72rem; height: .72rem; border-radius: 1px; }
 .team-key .offense { background: var(--field-offense); }
-.team-key .defense { background: var(--field-defense); }
+.team-key .defense { background: var(--field-marker-outline); border: 2px solid var(--field-defense); }
+@media (forced-colors: active) {
+  .football { --field-offense: CanvasText; --field-defense: CanvasText; --field-marker-outline: Canvas; }
+  .player-marker, .player-trail, .team-key i { forced-color-adjust: none; }
+}
 .trail-note { margin-top: .45rem; font-size: .825rem; color: var(--muted); }
 .role-key svg { width: .9rem; height: .9rem; flex: none; }
 .football [role="status"]:empty { display: none; }

@@ -3,7 +3,7 @@
 const root=document.querySelector('.bench');
 const D=window.MLRECORDS, $b=id=>root.querySelector('#b-'+id);
 const labels={whole:'Whole word',first:'First four',last:'Last four',odd:'Odd positions',even:'Even positions',hidden:'Rule hidden',shown:'Rule shown'};
-const notebookRows=new Set([1,3,2,4,756,757,758,1185,1187,'pilot-whole','pilot-first','pilot-last']);
+const notebookRows=new Set([1,3,2,4,753,754,755,756,757,758,1177,1178,1185,1187,'pilot-whole','pilot-first','pilot-last']);
 const anyDeletionFits=(w,clue)=>[w.slice(2),w.slice(0,2)+w.slice(4),w.slice(0,4)].includes(clue);
 const deletionNames={delete_first:'Delete first two',delete_middle:'Delete middle two',delete_last:'Delete last two'};
 const armLists=[['whole','first','last'],['hidden','shown'],['whole','first','last'],['whole','odd','even']];
@@ -43,7 +43,7 @@ function inspect(w,c){selection={w,c};const idx=bank.indexOf(w),val=means[c][idx
  $b('peek').innerHTML='<span>'+upper(w)+' · '+labels[columns[c]]+'<small>'+compatibility+'</small></span><span><strong>'+fmt(val)+'</strong><small>Rank '+rank+'/'+bank.length+' · n='+g.length+'</small></span>';
  const single=g.length===1, id=sample[0], hasReceipt=single&&notebookRows.has(id);
  $b('refs').textContent=single?(sw===0?'Pilot '+sample[5]+' decision':'Scheduled row '+id+(id!==sample[1]?' · native source '+sample[1]:'')):'47 contributing checkpoint rows';
- $b('receipt').href=hasReceipt?'methods.html?row='+encodeURIComponent(id)+'#receipt':'methods.html#receipt';
+ $b('receipt').href=hasReceipt?'methods.html?row='+encodeURIComponent(id)+'#receipt':'methods.html#receipt-choice';
  $b('receipt').textContent=hasReceipt?'Inspect this recorded reply':'Browse notebook examples';
  $b('export').textContent=single?'Save this scored row (JSON)':'Save 47 contributing rows (JSON)';
  for(const b of $b('matrix').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.i===idx&&+b.dataset.c===c));
@@ -150,8 +150,8 @@ function renderRealMatches(){
 $b('real-rule').addEventListener('change',renderRealMatches);
 renderRealMatches();
 
-root.closest('[data-panel]').addEventListener('panelenter', ({detail:{reason}}) => {
-  if (selection) {
+root.closest('[data-panel]').addEventListener('panelenter', ({detail:{reason,hash}}) => {
+  if (selection && reason !== 'explicit') {
     draw(true);
     return;
   }
@@ -167,9 +167,9 @@ root.closest('[data-panel]').addEventListener('panelenter', ({detail:{reason}}) 
 
   // A case study or a saved reply may explicitly link to the clue it discusses.
   // Reload and history restoration always start from the target's reference cell.
-  if (reason !== 'initial') return;
+  if (reason !== 'initial' && reason !== 'explicit') return;
   const recordLink = row && !query.has('word');
-  const exampleLink = location.hash === '#b-records';
+  const exampleLink = hash === '#b-records';
   if (!recordLink && !exampleLink) return;
   const arm = columns.indexOf(recordLink ? row[5] : query.get('view'));
   if (arm < 0) return;

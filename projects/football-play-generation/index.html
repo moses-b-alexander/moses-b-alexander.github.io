@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=7">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="football.css?v=8">
+  <link rel="stylesheet" href="football.css?v=9">
   <script src="../../assets/portfolio/appearance.js?v=5"></script>
   <script defer src="catalog_3s.js?v=frame-notes"></script>
   <script defer src="recording.js?v=single3"></script>
-  <script defer src="playback.js?v=role-legend"></script>
+  <script defer src="playback.js?v=team-markers"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -63,7 +63,7 @@
       <details id="recorded-play">
         <summary>Watch the original play on the same clock</summary>
         <figure>
-          <svg id="recorded-field" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Recorded player movement on the same clock as the generated field">
+          <svg id="recorded-field" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Recorded player movement on the same clock as the generated field" aria-describedby="team-legend trail-note">
             <image href="field.svg" width="100%" height="100%"></image>
           </svg>
           <figcaption class="timeline">
@@ -92,7 +92,7 @@
         <label class="selector">Follow a player<select id="follow-player"></select></label>
       </div>
       <figure>
-        <svg id="field-svg" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Generated paths of all 22 players over the selected window">
+        <svg id="field-svg" class="playing-field" viewBox="0 0 669.6 274.16" role="img" aria-label="Generated paths of all 22 players over the selected window" aria-describedby="team-legend trail-note">
           <image href="field.svg" width="100%" height="100%"></image>
         </svg>
         <figcaption class="timeline">
@@ -105,12 +105,12 @@
         </figcaption>
       </figure>
       <label class="release-key" id="generated-release-time" for="generated-release-marker">Jump to Brady’s original pass release</label>
-      <div class="field-key" aria-label="Field legend">
-        <span class="team-key"><i class="offense"></i>NE offense</span>
-        <span class="team-key"><i class="defense"></i>Defense</span>
+      <div class="field-key" id="team-legend">
+        <span class="team-key"><i class="offense" aria-hidden="true"></i>NE offense (filled)</span>
+        <span class="team-key"><i class="defense" aria-hidden="true"></i>Defense (outlined)</span>
         <div id="role-legend" role="group" aria-label="Marker shapes by player role"></div>
       </div>
-      <p class="trail-note">Trails show each player’s path from the first displayed frame to the selected time.</p>
+      <p class="trail-note" id="trail-note">Trails start at the first frame. The offense follows solid lines and the defense follows dashed lines.</p>
       <div id="play-status" role="status"></div>
       <noscript>Enable JavaScript to play the saved trajectories.</noscript>
       <p id="model-description" aria-live="polite"></p>

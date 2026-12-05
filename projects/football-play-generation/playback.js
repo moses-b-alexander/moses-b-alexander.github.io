@@ -28,10 +28,6 @@
     "During training, the yardage model gave a higher reward to recorded plays that gained more yards.",
     "During training, the model rewarded movement and spacing typical of each player’s role. For example, it considered how far a lineman traveled and how his distance to the nearest opposing lineman changed.",
   ];
-  const color = {
-    offense: "var(--field-offense, #0000ff)",
-    defense: "var(--field-defense, #ffa500)",
-  };
   const loads = new Map();
   let playVersion = 0;
   let data = null;
@@ -157,13 +153,20 @@
 
   function buildPlayers(board) {
     board.players = roster.map(({ key, name, role, side }) => {
-      const trail = svg("path", { class: "player-trail", fill: "none", stroke: color[side],
+      const trail = svg("path", { class: `player-trail ${side}`, fill: "none",
         "stroke-linejoin": "round", "stroke-linecap": "round" });
-      const dot = svg("g", { class: "player-marker", fill: color[side], role: "img",
-        "aria-label": name, stroke: "var(--field-marker-outline, #171717)", "stroke-width": ".7" });
+      const dot = svg("g", { class: `player-marker ${side}`, role: "img", "aria-label": name });
       const title = svg("title");
       title.textContent = name;
-      dot.append(title, marker(role, field.radius));
+      dot.append(title);
+      const shape = marker(role, field.radius);
+      if (side === "defense") {
+        // Separate the ring from adjacent players and yard lines.
+        const halo = shape.cloneNode(false);
+        halo.setAttribute("class", "marker-halo");
+        dot.append(halo);
+      }
+      dot.append(shape);
       return { key, trail, dot, points: [], commands: [] };
     });
     board.trails.replaceChildren(...board.players.map(p => p.trail));
@@ -344,7 +347,7 @@
       if (version !== playVersion) return;
       if (roles.length === 0 || roles.length !== sides.length ||
           roles.some(r => !Object.hasOwn(roleNames, r)) ||
-          sides.some(s => !Object.hasOwn(color, s))) {
+          sides.some(s => s !== "offense" && s !== "defense")) {
         throw new Error("Play roster contains an unknown player role or team side");
       }
       setRoster(roles, sides);

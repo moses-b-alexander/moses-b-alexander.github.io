@@ -46,18 +46,16 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
 
   function updateStudy() {
     const info = studyInfo[study], groups = archive.studies[study], n = visible.length, pairs = n*info.order.length;
+    const total = (arm, outcome = 0) => info.order.reduce((sum, word) => sum + tally(groups[word][arm])[outcome], 0);
     el("study-name").textContent = info.title;
     el("study-count").textContent = info.order.length+" targets · "+n+" of "+archive.checkpoints.length+" checkpoints";
     let intro = "";
     if (n && study === 1) {
-      const totals = key => info.order.reduce((sum,w) => sum+tally(groups[w][key])[0],0);
-      intro = "The clue stayed fixed. Exact recoveries with the rule hidden and shown were "+totals("hidden")+" and "+totals("shown")+" out of "+pairs+" matched checkpoint–target pairs. Both views are scored against the actual deletion.";
+      intro = "The clue stayed fixed. Exact recoveries with the rule hidden and shown were "+total("hidden")+" and "+total("shown")+" out of "+pairs+" matched checkpoint–target pairs. Both views are scored against the actual deletion.";
     } else if (n && study === 2) {
-      intro = "For PROMPTED, "+tally(groups.PROMPTED.first)[0]+" of "+n+" checkpoints recovered the word from PROM and "+tally(groups.PROMPTED.last)[0]+" from PTED.";
+      intro = "Across "+pairs+" checkpoint–target pairs, the first four letters gave "+total("first")+" exact recoveries and the last four gave "+total("last")+".";
     } else if (n) {
-      const exact = info.order.reduce((sum,w) => sum+tally(groups[w].even)[0],0);
-      const conflicts = info.order.reduce((sum,w) => sum+tally(groups[w].even)[2],0);
-      intro = "With even positions shown, "+exact+" of "+pairs+" choices recovered the word and "+conflicts+" conflicted with the stated rule.";
+      intro = "With even positions shown, "+total("even")+" of "+pairs+" choices recovered the word and "+total("even", 2)+" conflicted with the stated rule.";
     }
     el("study-intro").textContent = intro;
     root.querySelectorAll("[data-study]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.study)===study)));
