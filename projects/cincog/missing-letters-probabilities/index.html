@@ -34,7 +34,7 @@
 <main id="content">
 <header class="project-heading">
   <h1 class="project-title">Missing Letters Probabilities</h1>
-  <p class="project-blurb">Guess an eight-letter word from its first four letters, then compare your choice with Kev’s prediction. See how much probability the model assigned to each word that fits.</p>
+  <p class="project-blurb">Guess an eight-letter word from its first four letters, then see what Kev, a decision model, predicted. See how much probability the model assigned to each word that fits.</p>
 </header>
 <div class="project-body game-home">
 <div class="shell-bar">
@@ -55,14 +55,14 @@
 <div class="pl-board-foot"><strong id="pl-rule">First four letters</strong><small>64 words in the menu</small></div>
 </div>
 <form class="pl-input" id="pl-form">
-<span class="pl-meta">Your decision</span><label class="pl-question" for="pl-select">Which word did the host pick?</label>
+<span class="pl-meta">Your decision</span><label class="pl-question" for="pl-select">Which word did the model pick?</label>
 <select id="pl-select"><option value="">Choose a word</option></select>
 <p class="pl-answer-error" hidden="" id="pl-error">Choose a word from the menu first.</p>
 <button class="pl-primary" type="submit">Check my choice</button>
 <button class="pl-link-button" id="pl-skip" type="button">Reveal the answer</button>
 </form>
 <div class="pl-input" hidden="" id="pl-feedback">
-<span class="pl-meta">Host’s word</span><h2 id="pl-target" tabindex="-1"></h2><p id="pl-response"></p>
+<span class="pl-meta">Kev’s pick from BASE</span><h2 id="pl-target" tabindex="-1"></h2><p id="pl-response"></p>
 <button class="pl-link-button" id="pl-again" type="button">Reset the clue</button>
 </div>
 </section>
@@ -105,6 +105,6 @@ a gain of 7.18 percentage points (pp).</p>
 <noscript>Enable JavaScript to choose a word and inspect the recorded results.</noscript>
 </div>
 </div>
-<script src="play.js"></script>
+<script src="play.js?v=2"></script>
 </main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="word-graphs.html">Word graphs</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

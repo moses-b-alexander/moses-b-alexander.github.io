@@ -83,19 +83,17 @@
     for (const button of root.querySelectorAll('[data-pl-view]')) {
       button.setAttribute('aria-pressed', String(button.dataset.plView === view));
     }
+    return winner;
   }
 
   function reveal(guess) {
-    const target = pilots[0][4];
-    el('target').textContent = target.toUpperCase();
-    el('response').textContent = guess === target ? 'You picked BASEBALL. Kev didn’t choose this word. From BASE, it chose BASELINE.'
-      : guess === 'baseline' ? 'You picked BASELINE. Kev chose this word from BASE.'
-      : guess ? 'You chose ' + guess.toUpperCase() + '. Its first four letters spell ' + guess.slice(0,4).toUpperCase() + '. Kev chose BASELINE from BASE.'
-      : 'Two menu words begin with BASE. Kev chose BASELINE.';
     el('form').hidden = true;
     el('feedback').hidden = false;
     el('result').hidden = false;
-    showView('first');
+    const winner = showView('first');
+    el('target').textContent = winner.toUpperCase();
+    const feedback = guess === winner ? 'You matched Kev’s pick. ' : guess ? 'You picked ' + guess.toUpperCase() + '. ' : '';
+    el('response').textContent = feedback + 'The host’s word was ' + pilots[0][4].toUpperCase() + '.';
     el('target').focus({preventScroll:true});
   }
 
