@@ -36,7 +36,8 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
   });
   const families = [...new Set(familyOf)].sort((a,b) => a.localeCompare(b));
   const checked = new Set(families);
-  let visible = [], study = 2, mode = "map", target = "", arm = "first", checkpoint = null, sequence = [];
+  const defaultStudy = root.querySelector('[data-study][aria-pressed="true"]').dataset.study;
+  let visible = [], study, mode = "map", target = "", arm, checkpoint = null, sequence = [];
 
   function tally(view) {
     const counts = [0,0,0];
@@ -247,7 +248,7 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
     mode="map";
     families.forEach(f=>checked.add(f));
     el("filter").open=false;
-    initialize(2);
+    initialize(defaultStudy);
     el("matrix-wrap").scrollLeft=0;
   }
   openAtlas();

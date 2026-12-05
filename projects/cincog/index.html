@@ -36,10 +36,14 @@
     .home-intro h2 { font-size:1.45rem; }
     .home-page p { max-width:58ch; }
     .clue-example { padding:clamp(1rem,2.5vw,2rem); margin:0; border:1px solid var(--line); border-block-start:4px solid var(--p); border-radius:.35rem; background:var(--panel); }
-    .clue-example figcaption { font-weight:650; }
-    .clue-pairs { display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:.5rem 1rem; margin:1.2rem 0; font:600 clamp(1.15rem,3vw,1.85rem)/1.35 ui-monospace,Consolas,monospace; }
-    .clue-pairs del { color:var(--muted); }
-    .clue-pairs b { color:var(--p); }
+    .clue-example figcaption { font-weight:650; font-size:1.2rem; }
+    .clue-example figcaption strong { color:var(--p); }
+    .clue-example label { display:block; margin-top:1rem; }
+    .clue-example label[hidden] { display:none; }
+    .clue-example select { margin-inline-start:.4rem; }
+    .clue-words { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:0; margin:1rem 0; list-style:none; font:600 1.15rem/1.5 ui-monospace,Consolas,monospace; }
+    .clue-words del { color:var(--muted); }
+    .clue-words[data-rule="hidden"] del { color:inherit; text-decoration:none; }
     .clue-example p { margin-bottom:0; }
     .planned-grid h3 { font-size:1.25rem; }
     @media(max-width:43rem) {
@@ -87,15 +91,15 @@
       <section id="executive-summary" aria-labelledby="summary-heading">
         <h2 id="summary-heading">Executive summary</h2>
         <p>How does a message change someone’s next decision? CINCOG uses games where each participant sees only part of the situation. The experiment records what each player saw, what they chose, and how well the group did under the game’s rules.</p>
-        <p>In <a href="missing-letters-probabilities/index.html">Missing Letters</a>, models guessed a word from a partial clue. Across <a href="missing-letters-probabilities/methods.html">376 paired trials</a> on selected six-letter words, they recovered the target 76 times with the deletion rule hidden and 103 times when told which pair of positions was removed.</p>
+        <p>In <a href="missing-letters-probabilities/index.html">Missing Letters</a>, decision models recovered more six-letter words when they knew where two letters had been removed. The <a href="missing-letters-probabilities/methods.html">paired trials</a> kept the four-letter clue and the menu of possible words fixed.</p>
       </section>
     </header>
 
     <section id="missing-letters" class="home-case" aria-labelledby="missing-heading">
       <div>
         <h2 id="missing-heading">Missing Letters</h2>
-        <p>A sender supplies a word. The receiver gets a clue made from its remaining letters. How much does it help to know which letters were removed?</p>
-        <p>In a game with 32 six-letter words and three deletion rules, revealing the rule raises an ideal guesser’s expected score from <strong>51 to 84 correct guesses</strong> over 96 equally likely word-and-rule combinations. The study also records how 47 decision-model checkpoints responded to selected ambiguous clues.</p>
+        <p>We tested 47 decision-model checkpoints on eight six-letter words. Each checkpoint saw four remaining letters and guessed the original word from 32 choices.</p>
+        <p>With the deletion rule hidden, the top guess was correct in <strong>76 of 376</strong> cases (20.2%). Telling the models whether the first, middle or last pair had been removed raised that to <strong>103 of 376</strong> (27.4%).</p>
         <div class="action-links case-actions">
           <a class="primary-link" href="missing-letters-probabilities/index.html">Play Missing Letters</a>
           <a href="missing-letters-probabilities/word-graphs.html">Word graphs</a>
@@ -104,12 +108,23 @@
         </div>
       </div>
       <figure class="clue-example">
-        <figcaption>When the last two letters are removed</figcaption>
-        <div class="clue-pairs" aria-hidden="true">
-          <span>SURE<del>TY</del></span><span>→</span><b>SURE</b>
-          <span>SURE<del>ST</del></span><span>→</span><b>SURE</b>
-        </div>
-        <p>Both <strong>surety</strong> and <strong>surest</strong> leave the clue <strong>SURE</strong>. Even when the rule is known, either word fits.</p>
+        <figcaption>Which words can leave <strong>REAL</strong>?</figcaption>
+        <label hidden>Deleted pair
+          <select id="real-rule" autocomplete="off">
+            <option value="hidden">Rule hidden</option>
+            <option value="first">First two</option>
+            <option value="middle">Middle two</option>
+            <option value="last">Last two</option>
+          </select>
+        </label>
+        <ul class="clue-words" data-rule="hidden" aria-label="Words that fit the clue">
+          <li data-pair="first"><del>UN</del>REAL</li>
+          <li data-pair="middle">RE<del>VE</del>AL</li>
+          <li data-pair="middle">RE<del>PE</del>AL</li>
+          <li data-pair="middle">RE<del>DI</del>AL</li>
+          <li data-pair="last">REAL<del>TY</del></li>
+        </ul>
+        <p id="real-result" aria-live="polite">Five words in the 32-word menu can leave REAL when the deleted pair is unknown.</p>
       </figure>
     </section>
 
@@ -121,12 +136,33 @@
           <p>Two engineers work on overlapping changes to the same product. What does one need to tell the other before a handoff? This case will follow the private messages, public reviews, and code changes to see where a handoff saves rework.</p>
         </div>
         <div>
-          <h3>Football hierarchy</h3>
+          <h3>Football coaching</h3>
           <p>Head coaches advise their coordinators. The offensive coordinator calls a play, and the quarterback sees how the defense lines up. This case will trace which information reaches each role, how the quarterback acts on the call, and how many yards the play gains.</p>
         </div>
       </div>
     </section>
   </main>
+  <script>
+    const rule = document.getElementById('real-rule');
+    const words = document.querySelector('.clue-words');
+    const result = document.getElementById('real-result');
+    const explanations = {
+      hidden: result.textContent,
+      first: 'Only UNREAL leaves REAL when the first pair is removed.',
+      middle: 'Three words still fit. When REPEAL was the target, none of the 47 checkpoints picked it as their top guess.',
+      last: 'Only REALTY fits. Naming the last pair raised correct guesses for REALTY from 16 to 22 of 47 checkpoints.'
+    };
+    function showRealWords() {
+      words.dataset.rule = rule.value;
+      for (const word of words.children) {
+        word.hidden = rule.value !== 'hidden' && word.dataset.pair !== rule.value;
+      }
+      result.textContent = explanations[rule.value];
+    }
+    rule.addEventListener('change', showRealWords);
+    rule.closest('label').hidden = false;
+    showRealWords();
+  </script>
 <footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body>
 </html>

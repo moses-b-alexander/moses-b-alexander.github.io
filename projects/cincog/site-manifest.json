@@ -43,8 +43,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "148ccf5ea87c96f89a164a3ca5638d3fd1f647665b8ffb7ec850d658df153536",
-      "bytes": 7850
+      "sha256": "dcdd013e29a6888f6803a641938afee03e1a7f1f688665106f5c47555c4bd08a",
+      "bytes": 9435
     },
     {
       "path": "missing-letters-probabilities/atlas.css",
@@ -53,8 +53,8 @@
     },
     {
       "path": "missing-letters-probabilities/atlas.js",
-      "sha256": "58f5d5bed167f9e8df14dcfa6995fd3cb1ef6bc48fbd88a51708b4c905082a7f",
-      "bytes": 14477
+      "sha256": "69a081a91b0dd0712c6e78295875221b76a440bdd1ea49d387aa29680afee6ca",
+      "bytes": 14568
     },
     {
       "path": "missing-letters-probabilities/audit-receipts.js",
@@ -73,8 +73,8 @@
     },
     {
       "path": "missing-letters-probabilities/checkpoint-atlas.html",
-      "sha256": "87cd08fb299f1c213482168304a60019fe4c60c4db15184b7496f4954942cb17",
-      "bytes": 6846
+      "sha256": "fbe9e59f7ee2d574d6b51fe2eac0e930d9d44591a6509310c72eb4ec935ffa7c",
+      "bytes": 6908
     },
     {
       "path": "missing-letters-probabilities/evidence/checksums.txt",

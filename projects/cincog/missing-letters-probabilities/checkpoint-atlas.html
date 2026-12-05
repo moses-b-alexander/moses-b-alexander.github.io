@@ -3,7 +3,7 @@
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=6"></script>
   <script src="lab-records.js" defer></script>
-  <script src="atlas.js?v=8" defer></script>
+  <script src="atlas.js?v=9" defer></script>
   <link rel="stylesheet" href="/assets/portfolio/footer.css">
 </head><body><a class="ml-skip" href="#atlas-heading">Skip to content</a><header class="global-header">
   <div class="global-bar">
@@ -46,7 +46,7 @@
 <main class="route-main" id="content">
 <section id="atlas" aria-labelledby="atlas-heading" class="atlas">
 <div class="opening"><div><h1 id="atlas-heading" tabindex="-1">Checkpoint atlas</h1></div><p class="deck">Follow one checkpoint down a column to see how its choice changed with the clue. Each mark opens the saved result behind it.</p></div>
-<nav aria-label="Choose a study" class="study-nav"><button data-study="1" type="button">Pair deletion</button><button data-study="2" type="button">Word halves</button><button data-study="3" type="button">Alternating letters</button></nav>
+<nav aria-label="Choose a study" class="study-nav"><button data-study="1" type="button" aria-pressed="true">Pair deletion</button><button data-study="2" type="button" aria-pressed="false">Word halves</button><button data-study="3" type="button" aria-pressed="false">Alternating letters</button></nav>
 <div class="atlas-layout no-record" id="a2-layout"><section><div class="study-title"><h3 id="a2-study-name"></h3><span class="num" id="a2-study-count"></span></div><p id="a2-study-intro"></p>
 <div class="atlas-toolbar"><div aria-label="Chart representation" class="modes" role="group"><button data-mode="map" type="button">Checkpoint map</button><button data-mode="table" type="button">Totals table</button></div><details class="families" id="a2-filter"><summary>Model families <strong id="a2-family-count"></strong></summary><div class="family-panel"><fieldset><legend>Model families</legend><p>Groups follow product names. Artemis builds stay with their named product. Each checked family contributes all its checkpoints.</p><div class="family-actions"><button id="a2-family-all" type="button">Select all</button><button id="a2-family-none" type="button">Clear all</button></div><div class="family-list" id="a2-families"></div></fieldset></div></details><label for="a2-jump-target" id="a2-target-control">Inspect target <select id="a2-jump-target" autocomplete="off"></select></label></div>
 <div class="legend"><span><i class="mark m0"></i> Exact</span><span><i class="mark m1"></i> Other word fitting actual rule</span><span><i class="mark m2"></i> Conflicts with actual rule</span></div>
