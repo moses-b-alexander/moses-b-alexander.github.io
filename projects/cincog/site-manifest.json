@@ -98,8 +98,8 @@
     },
     {
       "path": "missing-letters-probabilities/index.html",
-      "sha256": "7a39a8825c11fee4b9bee3641c4362327a5abad6c05eada33628b146ae86f99f",
-      "bytes": 10834
+      "sha256": "cf1219f2b2d9c74bccdac7f93c7087d45863a147cfec77f1093fb8b9a402261e",
+      "bytes": 10855
     },
     {
       "path": "missing-letters-probabilities/lab-records.js",
