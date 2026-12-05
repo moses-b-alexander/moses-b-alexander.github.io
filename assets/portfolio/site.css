@@ -34,7 +34,6 @@ h3 { font-size: 1.08rem; line-height: 1.45; }
 .about h1, .project-intro h1 { font-size: clamp(2.55rem, 5vw, 4.25rem); }
 .project-intro p { margin-top: 1.25rem; }
 .about .background { margin-top: 1.25rem; color: var(--muted); }
-.about .background em { color: var(--ink); font-size: 1.07em; }
 .about .subject-short { display: none; }
 @media (min-width: 62rem) {
   :root[data-font="mono"] .about .background { font-size: .875rem; font-size-adjust: ch-width .55; }
