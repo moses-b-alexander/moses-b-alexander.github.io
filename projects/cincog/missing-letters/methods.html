@@ -2,7 +2,7 @@
 <title>Missing Letter Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=5"></script>
-  <script src="lab-records.js"></script><script src="audit-receipts.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
+  <script src="lab-records.js"></script><script src="audit-receipts.js?v=2"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
 <link rel="stylesheet" href="/assets/portfolio/checksums.css">
 </head><body><a class="ml-skip" href="#content">Skip to content</a><header class="global-header">
   <div class="global-bar">
@@ -65,7 +65,7 @@
 <p>We selected candidates from Ollama’s <a href="https://ollama.com/search?c=decision">decision tag</a> and previously reviewed community decision models. To qualify, each checkpoint had to return a complete native 64-choice distribution on this machine.</p>
 <p>The equipment check used Windows Ollama 0.40.19. Checkpoints ran in sequence. The local limit on model spill into host RAM was strictly below 16 GB. Regular Clef 27B reached 16.27 GB and was excluded. Clef Artemis 27B qualified.</p></section>
 <section id="receipt"><h2>Inspect a recorded decision</h2>
-<p>Choose a worked example to see the ordered request and native reply. The same hidden REAL reply scores both REPEAL and REALTY.</p>
+<p>Choose a worked example to see one checkpoint’s request and reply for that target and clue. The same hidden REAL reply scores both REPEAL and REALTY.</p>
 <label for="receipt-choice">Scored decision <select id="receipt-choice" autocomplete="off"></select></label><p id="receipt-summary"></p>
 <a id="receipt-link" href="#">Inspect this probability distribution</a>
 <details><summary>Original request</summary><pre id="raw-request" tabindex="0"></pre></details>
@@ -84,5 +84,5 @@
   </dl>
 </details>
 </section></article>
-<script src="receipts.js"></script></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="index.html">Recover word</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+<script src="receipts.js?v=2"></script></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="index.html">Recover word</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

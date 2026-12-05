@@ -1,8 +1,19 @@
 (() => {
   const d=window.MLRECORDS, raw=window.MLRECEIPTS, select=document.querySelector("#receipt-choice");
-  const examples=[1,3,2,4,753,754,755,756,757,758,1177,1178,1185,1187,"pilot-whole","pilot-first","pilot-last"];
-  const records=examples.map(id=>d.rows.find(row=>row[0]===id));
-  for(const r of records) select.add(new Option((r[2]?"#"+r[0]:"Kev")+" · "+r[4].toUpperCase()+" · "+r[5],r[0]));
+  const records=d.rows.filter(row=>Object.hasOwn(raw,row[1]));
+  const studies=["BASEBALL pilot","Six-letter deletion","Eight-letter halves","Eight-letter alternating"];
+  const arms={hidden:"Rule hidden",shown:"Rule shown",whole:"Whole word",first:"First four",last:"Last four",odd:"Odd positions",even:"Even positions"};
+  const groups=new Map();
+  for(const row of records) {
+    const [id,,study,,target,arm]=row;
+    if (!groups.has(study)) {
+      const group=document.createElement("optgroup");
+      group.label=studies[study];
+      groups.set(study,group);
+      select.append(group);
+    }
+    groups.get(study).append(new Option((study?"#"+id:"Kev")+" · "+target.toUpperCase()+" · "+arms[arm],id));
+  }
   const requested=new URLSearchParams(location.search).get("row");
   if (records.some(r=>String(r[0])===requested)) select.value=requested;
   function draw(){

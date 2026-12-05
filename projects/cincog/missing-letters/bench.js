@@ -3,7 +3,8 @@
 const root=document.querySelector('.bench');
 const D=window.MLRECORDS, $b=id=>root.querySelector('#b-'+id);
 const labels={whole:'Whole word',first:'First four',last:'Last four',odd:'Odd positions',even:'Even positions',hidden:'Rule hidden',shown:'Rule shown'};
-const notebookRows=new Set([1,3,2,4,753,754,755,756,757,758,1177,1178,1185,1187,'pilot-whole','pilot-first','pilot-last']);
+// The notebook includes each panel condition for the first checkpoint and each pilot reply.
+const notebookExamples=D.rows.filter(row=>row[3]===0 || row[2]===0);
 const anyDeletionFits=(w,clue)=>[w.slice(2),w.slice(0,2)+w.slice(4),w.slice(0,4)].includes(clue);
 const deletionNames={delete_first:'Delete first two',delete_middle:'Delete middle two',delete_last:'Delete last two'};
 const armLists=[['whole','first','last'],['hidden','shown'],['whole','first','last'],['whole','odd','even']];
@@ -41,10 +42,12 @@ function inspect(w,c){selection={w,c};const idx=bank.indexOf(w),val=means[c][idx
  const hidden=sample[5]==='hidden';
  const compatibility=(fit?'Fits':'Fails')+' actual rule'+(hidden?' · '+(anyDeletionFits(w,sample[6])?'fits a possible rule':'fits no possible rule'):'');
  $b('peek').innerHTML='<span>'+upper(w)+' · '+labels[columns[c]]+'<small>'+compatibility+'</small></span><span><strong>'+fmt(val)+'</strong><small>Rank '+rank+'/'+bank.length+' · n='+g.length+'</small></span>';
- const single=g.length===1, id=sample[0], hasReceipt=single&&notebookRows.has(id);
+ const single=g.length===1, id=sample[0];
+ const example=notebookExamples.find(row=>row[2]===sw && row[4]===sample[4] && row[5]===sample[5]);
+ const exactReply=single && example[0]===id;
  $b('refs').textContent=single?(sw===0?'Pilot '+sample[5]+' decision':'Scheduled row '+id+(id!==sample[1]?' · native source '+sample[1]:'')):'47 contributing checkpoint rows';
- $b('receipt').href=hasReceipt?'methods.html?row='+encodeURIComponent(id)+'#receipt':'methods.html#receipt-choice';
- $b('receipt').textContent=hasReceipt?'Inspect this recorded reply':'Browse notebook examples';
+ $b('receipt').href='methods.html?row='+encodeURIComponent(example[0])+(exactReply?'#receipt':'#receipt-choice');
+ $b('receipt').textContent=exactReply?'Inspect this recorded reply':'Browse notebook examples';
  $b('export').textContent=single?'Save this scored row (JSON)':'Save 47 contributing rows (JSON)';
  for(const b of $b('matrix').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.i===idx&&+b.dataset.c===c));
 }
