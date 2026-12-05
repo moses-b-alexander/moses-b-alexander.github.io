@@ -65,7 +65,7 @@
       <h2 id="model-card">Model card</h2>
       <div class="body findings">
         <dl class="model-facts">
-          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. The yardage reward uses the recorded gain for the full play, which cannot be computed from player states in the three-second window. The role reward is computed directly from those player states using each role’s movement and spacing.</dd>
+          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. The yardage reward uses the recorded gain for the full play, which cannot be computed from player states in the three-second window. The role reward is computed directly from those in-window player states using each role’s movement and spacing.</dd>
           <dt>Inputs</dt><dd>Each player’s measured field position (x, y), role and incoming motion, plus the pre-snap game situation.</dd>
           <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 Hz</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
           <dt>Intended use</dt><dd>Compare possible openings of <strong>New England Patriots</strong> pass plays with <strong>Tom Brady</strong> at quarterback.</dd>
