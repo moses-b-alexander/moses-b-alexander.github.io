@@ -153,12 +153,8 @@ function renderRealMatches(){
 $b('real-rule').addEventListener('change',renderRealMatches);
 renderRealMatches();
 
-root.closest('[data-panel]').addEventListener('panelenter', ({detail:{reason,hash}}) => {
-  if (selection && reason !== 'explicit') {
-    draw(true);
-    return;
-  }
-  const query = new URLSearchParams(reason === 'navigation' ? '' : location.search);
+function openBench(url, followLinkedClue) {
+  const query = url.searchParams;
   const rowId = query.get('row');
   const row = rowId && D.rows.find(record => String(record[0]) === rowId);
   const study = $b('study');
@@ -170,15 +166,30 @@ root.closest('[data-panel]').addEventListener('panelenter', ({detail:{reason,has
 
   // A case study or a saved reply may explicitly link to the clue it discusses.
   // Reload and history restoration always start from the target's reference cell.
-  if (reason !== 'initial' && reason !== 'explicit') return;
+  if (!followLinkedClue) return;
   const recordLink = row && !query.has('word');
-  const exampleLink = hash === '#b-records';
+  const exampleLink = url.hash === '#b-records';
   if (!recordLink && !exampleLink) return;
   const arm = columns.indexOf(recordLink ? row[5] : query.get('view'));
   if (arm < 0) return;
   const word = exampleLink ? query.get('word') : null;
   selection = {w:bank.includes(word) ? word : $b('target').value, c:arm};
   draw(false);
+}
+
+const navigation = performance.getEntriesByType('navigation')[0];
+openBench(new URL(location.href), navigation?.type !== 'reload' && navigation?.type !== 'back_forward');
+window.addEventListener('pageshow', event => {
+  if (event.persisted) setTimeout(() => draw(true), 0);
+});
+
+root.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('.b-case-links a[href]');
+  if (link && link.pathname === location.pathname && link.search === location.search) {
+    // Following the same example again only navigates to a fragment. Reapply its controls.
+    openBench(new URL(link.href), true);
+  }
 });
 
 })();

@@ -1,11 +1,18 @@
 // Portfolio and Cincog share an origin. Keep Cincog's existing theme key for returning readers.
 (() => {
   'use strict';
-  // Old shared links carried the sender's appearance. Keep the reader's saved settings.
   const url = new URL(location.href);
+  // Project directory links and explicit index links share one bookmarkable address.
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical && url.pathname.endsWith('/') && new URL(canonical.href).pathname === url.pathname + 'index.html') {
+    url.pathname += 'index.html';
+  }
+  // Old shared links carried the sender's appearance. Keep the reader's saved settings.
   if (url.searchParams.has('font') || url.searchParams.has('theme')) {
     url.searchParams.delete('font');
     url.searchParams.delete('theme');
+  }
+  if (url.href !== location.href) {
     try { history.replaceState(history.state, '', url); }
     catch { /* Appearance controls still work if history updates are unavailable. */ }
   }

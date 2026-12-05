@@ -21,7 +21,6 @@ pre,code,kbd{font-family:var(--mono)} [hidden]{display:none!important}
 .route-main{width:min(100% - clamp(2rem,7vw,6rem),76rem);margin-inline:auto}
 .route-main{padding-block:clamp(1.3rem,3.4vw,3rem) 3.6rem}
 .route-main :is(h1,h2,h3,h4){line-height:1.14;text-wrap:pretty}
-[data-panel]{scroll-margin-top:22rem}
 .methods{max-width:57rem}.methods h1{font-size:clamp(2.6rem,6vw,4.7rem);letter-spacing:-.055em;margin:0 0 .65rem}.methods h2{font-size:clamp(1.6rem,3.3vw,2.3rem);letter-spacing:-.035em;margin:0 0 .8rem}
 .methods section{padding:1.6rem 0;border-top:1px solid var(--line)}.methods .methods-summary{border-top:0;padding:1rem 0 1.7rem}.methods-summary h2{font-size:clamp(1.4rem,2.8vw,1.9rem);color:var(--link)}
 .methods p{max-width:74ch}.methods ul{padding-left:1.25rem}.methods li+li{margin-top:.35rem}

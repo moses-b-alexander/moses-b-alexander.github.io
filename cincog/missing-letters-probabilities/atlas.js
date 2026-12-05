@@ -131,8 +131,8 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
       return;
     }
     const view = archive.studies[study][target][arm], record = view.rows[checkpoint];
-    const destination = new URL("cases.html",location.href);
-    destination.searchParams.set("row",record[0]);destination.hash="bench";
+    const destination = new URL("probability-bench.html",location.href);
+    destination.searchParams.set("row",record[0]);
     el("pick-distribution").href=destination.href;
     el("pick-clue").textContent=view.clue;
     el("pick-guess").textContent=record[3];
@@ -243,11 +243,15 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
   });
   el("prev-model").onclick=()=>{checkpoint=visible[visible.indexOf(checkpoint)-1];renderRecord()};
   el("next-model").onclick=()=>{checkpoint=visible[visible.indexOf(checkpoint)+1];renderRecord()};
-  root.closest("[data-panel]").addEventListener("panelenter",()=>{
+  function openAtlas() {
     mode="map";
     families.forEach(f=>checked.add(f));
     el("filter").open=false;
     initialize(2);
     el("matrix-wrap").scrollLeft=0;
+  }
+  openAtlas();
+  window.addEventListener("pageshow",event=>{
+    if (event.persisted) setTimeout(openAtlas,0);
   });
 })();

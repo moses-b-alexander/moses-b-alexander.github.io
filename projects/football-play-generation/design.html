@@ -12,23 +12,23 @@
   <link rel="stylesheet" href="football.css">
   <link rel="stylesheet" href="methods.css?v=5">
   <link rel="stylesheet" href="/assets/portfolio/checksums.css">
-  <script src="../../assets/portfolio/appearance.js?v=5"></script>
+  <script src="../../assets/portfolio/appearance.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="global-header">
     <div class="global-bar">
       <nav class="global-links" aria-label="Main navigation">
-        <a href="../../">Home</a>
+        <a href="/">Home</a>
         <div class="project-navigation">
           <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
           <div class="project-links" id="project-links">
-            <a href="../../projects/doctoral-thesis/">Air Pollution Forecasting</a>
-            <a href="index.html">Football Play Generation</a>
-            <a href="/projects/cincog/missing-letters/">Missing Letter Probabilities</a>
+            <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+            <a href="/projects/football-play-generation/index.html" aria-current="location">Football Play Generation</a>
+            <a href="/cincog/missing-letters-probabilities/index.html">Missing Letter Probabilities</a>
           </div>
         </div>
-        <a href="../../miscellaneous/">Miscellaneous</a>
+        <a href="/miscellaneous/">Miscellaneous</a>
       </nav>
       <div class="appearance-controls" role="group" aria-label="Appearance">
         <label id="theme-control" hidden>Theme
@@ -239,7 +239,7 @@
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">y</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>y</mi><mi>/</mi><mn>10</mn></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">R_{\mathrm{yard}}(y)=\frac{1}{1+e^{-y/10}}</annotation></semantics></math></div>
           <p>The role model assigns 40 weights across eight player roles and five movement or spacing features. Each cost <i>c</i><sub>j</sub> is a Huber penalty on the feature’s scaled deviation from its training median, with threshold 1 and a cap of 5. An unavailable feature takes its training-average cost. The weights sum to one.</p>
           <div class="formula"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>40</mn></munderover><msub><mi>w</mi><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R_{\mathrm{role}}(\tau)=\exp\!\left(-\tfrac12\sum_{j=1}^{40} w_j c_j(\tau)\right)</annotation></semantics></math></div>
-          <p class="source-note"><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/tuning_metrics.py#L64-L76">Path and endpoint scores</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/compare_reward_policies.py#L70-L87">Role-group score</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py#L139-L206">Training loss</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/gflownet/base.py#L84-L115">Trajectory balance</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/data/season_windows.py#L131-L135">Yardage reward</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/all_role_reward.py#L112-L130">Role reward</a></p>
+          <p class="source-note"><a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/tuning_metrics.py#L64-L76">Path and endpoint scores</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/compare_reward_policies.py#L70-L87">Role-group score</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/motion_training.py#L139-L206">Training loss</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/gflownet/base.py#L84-L114">Trajectory balance</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/data/season_windows.py#L131-L135">Yardage reward</a> · <a href="https://github.com/moses-b-alexander/gen_play/blob/d6e8c4dc308876e5edc40b0d4ead322529f92036/src/ai/all_role_reward.py#L112-L130">Role reward</a></p>
         </details>
         <p><a href="https://github.com/moses-b-alexander/gen_play">Explore the project on GitHub</a></p>
       </div>

@@ -22,7 +22,7 @@
     document.querySelector("#receipt-summary").textContent="Clue "+r[6].toUpperCase()+" · chosen word "+word.toUpperCase()+" ("+(vector[winner]*100).toFixed(2)+"%) · target "+r[4].toUpperCase()+"."+(r[1]!==r[0]?" This outcome reuses the native response from row "+r[1]+".":"");
     document.querySelector("#raw-request").textContent=JSON.stringify(receipt.request,null,2);
     document.querySelector("#raw-reply").textContent=JSON.stringify(JSON.parse(receipt.receipt.http.response),null,2);
-    document.querySelector("#receipt-link").href="cases.html?row="+select.value+"#bench";
+    document.querySelector("#receipt-link").href="probability-bench.html?row="+encodeURIComponent(select.value);
   }
   select.addEventListener("change",()=>{draw();const page=new URL(location.href);page.hash="receipt";page.searchParams.set("row",select.value);try{history.replaceState(history.state,"",page);}catch{}});
   draw();

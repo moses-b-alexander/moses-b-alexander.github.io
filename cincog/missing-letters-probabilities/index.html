@@ -1,0 +1,110 @@
+<!doctype html><html lang="en" data-font="serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letter Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="play.css?v=4"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+  <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
+  <script src="/assets/portfolio/appearance.js?v=6"></script>
+  <script src="lab-records.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
+</head><body><a class="ml-skip" href="#content">Skip to content</a><header class="global-header">
+  <div class="global-bar">
+    <nav class="global-links" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <div class="project-navigation">
+        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+        <div class="project-links" id="project-links">
+          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+          <a href="/cincog/missing-letters-probabilities/index.html" aria-current="page">Missing Letter Probabilities</a>
+        </div>
+      </div>
+      <a href="/miscellaneous/">Miscellaneous</a>
+    </nav>
+    <div class="appearance-controls" role="group" aria-label="Appearance">
+      <label id="theme-control" hidden>Theme
+        <select id="theme">
+          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label id="font-control" hidden>Font
+        <select id="font">
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+<main id="content">
+<header class="project-heading">
+  <h1 class="project-title">Missing letter probabilities</h1>
+  <p class="project-blurb">Guess an eight-letter word from its first four letters, then compare your choice with Kev’s prediction. See how much probability the model assigned to each word that fits.</p>
+</header>
+<div class="project-body game-home">
+<div class="shell-bar">
+  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <nav aria-label="Missing Letters">
+    <a href="index.html" aria-current="page">Recover word</a>
+    <a href="word-graphs.html">Word graphs</a>
+    <a href="probability-bench.html">Probability bench</a>
+    <a href="checkpoint-atlas.html">Checkpoint atlas</a>
+    <a href="methods.html">Experiment methods</a>
+  </nav>
+</div>
+<div class="pl-intro" id="play-pilot">
+<section aria-label="Try Kev’s clue" class="pl-ticket">
+<div class="pl-board">
+<div class="pl-board-meta"><span>Clue received</span></div>
+<div aria-label="First four letters, BASE" class="pl-tiles" id="pl-tiles" role="img"></div>
+<div class="pl-board-foot"><strong id="pl-rule">First four letters</strong><small>64 words in the menu</small></div>
+</div>
+<form class="pl-input" id="pl-form">
+<span class="pl-meta">Your decision</span><label class="pl-question" for="pl-select">Which word did the host pick?</label>
+<select id="pl-select"><option value="">Choose a word</option></select>
+<p class="pl-answer-error" hidden="" id="pl-error">Choose a word from the menu first.</p>
+<button class="pl-primary" type="submit">Check my choice</button>
+<button class="pl-link-button" id="pl-skip" type="button">Reveal the answer</button>
+</form>
+<div class="pl-input" hidden="" id="pl-feedback">
+<span class="pl-meta">Host’s word</span><h2 id="pl-target" tabindex="-1"></h2><p id="pl-response"></p>
+<button class="pl-link-button" id="pl-again" type="button">Reset the clue</button>
+</div>
+</section>
+<section aria-labelledby="pl-results-title" class="pl-results" hidden="" id="pl-result">
+<div class="pl-heading">
+<div><span class="pl-meta">Recorded choices</span><h2 id="pl-results-title">What Kev chose</h2></div>
+<div aria-label="Inspect a recorded clue" class="pl-tabs" role="group">
+<button aria-pressed="false" data-pl-view="whole" type="button">Whole word</button>
+<button aria-pressed="true" data-pl-view="first" type="button">First four</button>
+<button aria-pressed="false" data-pl-view="last" type="button">Last four</button>
+</div>
+</div>
+<div aria-live="polite" class="pl-results-grid">
+<div><h3 id="pl-headline"></h3><p id="pl-explain"></p><details id="pl-why" hidden><summary>Why BASEBALL?</summary><p><span id="pl-share"></span> The reply records Kev’s preference. Testing whether Kev already favored BASEBALL would require a comparison with the same menu and the clue withheld.</p></details></div>
+<div class="pl-chart"><h4>Probability on each word that fits</h4>
+<ul class="pl-probs" id="pl-probs"></ul>
+<p class="pl-combined"><span>All fitting words combined</span><b id="pl-mass"></b></p>
+</div>
+</div>
+<p class="pl-scope">Each bar shows a share of the full 64-word menu. Kev chose the highest-scoring word.</p>
+</section>
+<section aria-labelledby="pl-studies-title" class="pl-studies">
+<h2 id="pl-studies-title">Two questions for 47 checkpoints</h2>
+<p>Each row counts exact recoveries on matched targets.</p>
+<div class="pl-study-grid">
+<article>
+<span class="pl-card-kicker">Six letters · pair deletion</span><h3>How much does knowing the rule help?</h3>
+<p>Keep the clue fixed. Tell the receiver which pair was removed.</p>
+<dl id="pl-deletion-summary"></dl>
+<p class="pl-rate-note">Rule disclosure raised recovery from 20.21% to 27.39%,<br>
+a gain of 7.18 percentage points (pp).</p>
+</article>
+<article>
+<span class="pl-card-kicker">Eight letters · halves and alternating</span><h3>Does it matter which letters remain?</h3>
+<p>Keep the rule visible. Compare each four-letter clue with its whole-word control.</p>
+<dl id="pl-masks-summary"></dl>
+</article>
+</div>
+</section>
+<noscript>Enable JavaScript to choose a word and inspect the recorded results.</noscript>
+</div>
+</div>
+<script src="play.js"></script>
+</main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="word-graphs.html">Word graphs</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body></html>
