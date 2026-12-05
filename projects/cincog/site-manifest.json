@@ -288,8 +288,8 @@
     },
     {
       "path": "missing-letters/atlas.js",
-      "sha256": "ffe408c789e9865d24fdb4d2e5059bc05983a1033406acc1ac30d7ba48fd5617",
-      "bytes": 14430
+      "sha256": "f8d82d7d9b4558c86fd49ce4a23f92e61930eae74ed74a3e87bd727a40d4e7be",
+      "bytes": 14417
     },
     {
       "path": "missing-letters/audit-receipts.js",
@@ -308,7 +308,7 @@
     },
     {
       "path": "missing-letters/cases.html",
-      "sha256": "513c364a2a8fd05493c7da0dddfe9c5ac52eaccbe4ce4806e13f2183335c8ec5",
+      "sha256": "410ee966226774daaaee7f7d8a038f2e438080f49ca6ddfc488511fbd4ac3433",
       "bytes": 12131
     },
     {
