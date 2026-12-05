@@ -123,7 +123,9 @@
   }
   el('reset-graph').addEventListener('click',reset);
   el('network').addEventListener('click',reset);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape' && !el('reset-graph').disabled) reset()});
+  el('explore').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !el('reset-graph').disabled) reset();
+  });
   el('graph-rule').addEventListener('change', () => {
     el('focus').value = '';
     render();

@@ -26,4 +26,5 @@
   }
   select.addEventListener("change",()=>{draw();const page=new URL(location.href);page.hash="receipt";page.searchParams.set("row",select.value);try{history.replaceState(history.state,"",page);}catch{}});
   draw();
+  document.querySelector("#receipt-link").textContent="Inspect this probability distribution";
 })();
