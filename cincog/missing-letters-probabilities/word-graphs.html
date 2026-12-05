@@ -1,87 +1,13 @@
 <!doctype html>
-<html lang="en" data-font="serif">
+<html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>Missing Letters Probabilities</title>
-  <meta name="description" content="Explore which words produce the same clue and how knowing the rule changes the possible answers.">
-  <link rel="stylesheet" href="routes.css?v=3">
-  <link rel="stylesheet" href="../graphs.css?v=3">
-  <link rel="stylesheet" href="word-graphs.css?v=3">
-  <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
-  <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
-  <script src="/assets/portfolio/appearance.js?v=6"></script>
-  <script src="../graph-data.js?v=2" defer></script><script src="../graphs.js?v=6" defer></script>
-<link rel="stylesheet" href="/assets/portfolio/footer.css">
-<link rel="stylesheet" href="/assets/portfolio/checksums.css">
+  <link rel="canonical" href="/projects/cincog/missing-letters-probabilities/word-graphs.html">
+  <script src="/assets/portfolio/moved-page.js"></script>
+  <noscript><meta http-equiv="refresh" content="0;url=/projects/cincog/missing-letters-probabilities/word-graphs.html"></noscript>
 </head>
-<body><a class="ml-skip" href="#content">Skip to content</a><header class="global-header">
-  <div class="global-bar">
-    <nav class="global-links" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <div class="project-navigation">
-        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
-        <div class="project-links" id="project-links">
-          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
-          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
-          <a href="/cincog/missing-letters-probabilities/index.html" aria-current="location">Missing Letters Probabilities</a>
-        </div>
-      </div>
-      <a href="/miscellaneous/">Miscellaneous</a>
-    </nav>
-    <div class="appearance-controls" role="group" aria-label="Appearance">
-      <label id="theme-control" hidden>Theme
-        <select id="theme">
-          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-        </select>
-      </label>
-      <label id="font-control" hidden>Font
-        <select id="font">
-          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
-        </select>
-      </label>
-    </div>
-  </div>
-</header>
-<div class="shell-bar">
-  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
-  <nav aria-label="Missing Letters">
-    <a href="index.html">Recover word</a>
-    <a href="word-graphs.html" aria-current="page">Word graphs</a>
-    <a href="probability-bench.html">Probability bench</a>
-    <a href="checkpoint-atlas.html">Checkpoint atlas</a>
-    <a href="methods.html">Experiment methods</a>
-  </nav>
-</div>
-<main class="route-main graph-page" id="content">
-<section id="explore" aria-labelledby="graph-title">
-<h1 id="graph-title">Word graphs</h1>
-<p class="graph-lede">Two words are connected when they can produce the same clue. Select a word to see which letters match and which answers each rule allows.</p>
-<div class="graph-controls"><label>Rule family <select id="family" autocomplete="off"></select></label><label>Show connections <select id="graph-rule" autocomplete="off"></select></label><label>Focus word <select id="focus" autocomplete="off"></select></label></div>
-<p id="bank-purpose"></p><div class="graph-examples"><span>Try a word</span><button type="button" data-bank="six32" data-word="surety">SURETY · pair deletion</button><button type="button" data-bank="parity_default" data-word="earnings">EARNINGS · alternating letters</button></div>
-<div class="graph-workspace"><div class="graph-canvas">
-<div class="graph-toolbar"><div class="graph-summary" id="graph-summary" aria-live="polite"></div><button type="button" id="reset-graph">Reset graph</button></div>
-<div id="graph-scroll" class="graph-scroll" tabindex="0" role="region" aria-label="Word graph. A focused word can be explored by scrolling horizontally on small screens."><svg id="network" viewBox="0 0 880 460" role="img" aria-labelledby="network-title" aria-describedby="edge-key network-desc"><title id="network-title">Word-clue network</title><desc id="network-desc">Use the focus-word menu to inspect each node and list its neighbors below.</desc></svg></div>
-<ul id="edge-key" class="graph-edge-key" aria-label="Graph edges">
-  <li>Solid lines connect words that share a clue under the same rule.</li>
-  <li class="cross-rule">Dashed lines connect words that share a clue only under different rules.</li>
-</ul>
-<p id="neighbors" aria-live="polite"></p></div><aside class="source-panel"><div id="rule-key" hidden><h2>Clue sources</h2><p>Each fraction is the chance of a word given the clue, assuming the host draws words and rules independently and uniformly.</p><ul id="rule-legend" aria-label="Rule legend"></ul></div><div id="clue-detail"></div></aside></div><details><summary>Inspect the ordered vocabulary</summary><p id="words"></p></details></section>
-<section class="graph-metrics" aria-labelledby="metrics-title"><h2 id="metrics-title">Information by rule</h2><p>Clue information measures what the letters reveal when the rule is known. Disclosure gain measures what the rule reveals after the letters arrive. Every word and rule is equally likely.</p>
-<div class="table-scroll" role="region" tabindex="0" aria-label="Information by rule"><table><thead><tr><th scope="col">Rule</th><th scope="col">Distinct clues</th><th scope="col">Word pairs</th><th scope="col">Clue information (bits)</th><th scope="col">Disclosure gain (bits)</th></tr></thead><tbody id="bank-metrics"></tbody></table></div><p id="disclosure"></p>
-<div id="deletion-comparison" hidden><h3>Rule disclosure on the 32-word bank</h3>
-<div class="result-strip"><div><small>Ideal recovery · hidden</small><strong>51 / 96</strong></div><div><small>Ideal recovery · shown</small><strong>84 / 96</strong></div><div><small>Narrowed to several words</small><strong>20 / 96</strong></div></div>
-<p>Across nine clues, revealing the deletion helps while leaving several words possible. With <b>SURE</b> and “delete last pair,” both <b>surety</b> and <b>surest</b> fit.</p></div>
-<details><summary>Bank construction and vocabulary</summary><p id="bank-notes"></p><p><a href="https://github.com/hermitdave/FrequencyWords">Subtitle word frequencies</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Frequency data license</a></p></details>
-<p><a href="../banks.json">Graph menus and diagnostics (JSON)</a></p>
-<div role="group" aria-labelledby="design-evidence">
-  <a id="design-evidence" href="../bank-design.zip">Design evidence and verifier (ZIP)</a>
-  <details class="archive-checksums">
-    <summary>SHA-256 checksum</summary>
-    <dl>
-      <dt>bank-design.zip</dt>
-      <dd><code>fb668c99e0e36890724ee07048285f10bd9f8138660acdf20a308cd0de1aaa33</code></dd>
-    </dl>
-  </details>
-</div>
-</section></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="probability-bench.html">Probability bench</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
-</body></html>
+<body><main><a href="/projects/cincog/missing-letters-probabilities/word-graphs.html">Word graphs</a></main></body>
+</html>

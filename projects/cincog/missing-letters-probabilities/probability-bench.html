@@ -1,0 +1,74 @@
+<!doctype html><html lang="en" data-font="serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letters Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="bench.css?v=2"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+  <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
+  <script src="/assets/portfolio/appearance.js?v=6"></script>
+  <script src="lab-records.js" defer></script>
+  <script src="bench.js?v=5" defer></script>
+  <link rel="stylesheet" href="/assets/portfolio/footer.css">
+</head><body><a class="ml-skip" href="#bench-heading">Skip to content</a><header class="global-header">
+  <div class="global-bar">
+    <nav class="global-links" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <div class="project-navigation">
+        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+        <div class="project-links" id="project-links">
+          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+          <a href="/projects/cincog/missing-letters-probabilities/index.html" aria-current="location">Missing Letters Probabilities</a>
+        </div>
+      </div>
+      <a href="/miscellaneous/">Miscellaneous</a>
+    </nav>
+    <div class="appearance-controls" role="group" aria-label="Appearance">
+      <label id="theme-control" hidden>Theme
+        <select id="theme">
+          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label id="font-control" hidden>Font
+        <select id="font">
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+<div class="shell-bar">
+  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <nav aria-label="Missing Letters">
+    <a href="index.html">Recover word</a>
+    <a href="word-graphs.html">Word graphs</a>
+    <a href="probability-bench.html" aria-current="page">Probability bench</a>
+    <a href="checkpoint-atlas.html">Checkpoint atlas</a>
+    <a href="methods.html">Experiment methods</a>
+  </nav>
+</div>
+<main class="route-main" id="content">
+<section id="bench" aria-labelledby="bench-heading" class="bench">
+<div class="b-intro"><div><h1 id="bench-heading" tabindex="-1">Probability bench</h1><p class="deck">Each checkpoint scored every word on the menu. Compare all 47 checkpoints or inspect one recorded decision.</p></div></div><div aria-label="Two findings from the panel" class="b-case-summaries">
+<article><h2>REAL · Which rule was used?</h2>
+<p>Five words can leave REAL. Naming the middle deletion narrows that to <b>REVEAL, REPEAL and REDIAL</b>. Together they drew <b>14.43%</b> of the probability with the rule shown, up from <b>13.46%</b> with it hidden.</p>
+<div class="b-case-links"><a href="probability-bench.html?study=1&amp;target=repeal&amp;view=shown&amp;word=repeal#b-records" aria-label="Explore REAL with the middle deletion rule shown">Explore REAL</a></div>
+<details class="b-real-detail"><summary>Which words fit each rule?</summary>
+<label>Rule <select id="b-real-rule"><option value="hidden">Hidden</option><option value="first">First pair deleted</option><option selected="" value="middle">Middle pair deleted</option><option value="last">Last pair deleted</option></select></label>
+<table aria-label="Mean probability of words that fit REAL"><thead><tr><th scope="col">Word</th><th scope="col">Hidden</th><th id="b-real-shown" scope="col">Shown</th></tr></thead><tbody id="b-real-values"></tbody></table>
+<p id="b-real-note"></p></details></article>
+<article><h2>DISTRESS · Which letters survive?</h2>
+<p>First-four <b>DIST</b> and odd-position <b>DSRS</b> each fit only DISTRESS and DISTRUST. The mean probability on DISTRESS fell from <b>28.69%</b> for DIST to <b>2.85%</b> for DSRS.</p>
+<div class="b-case-links"><a href="probability-bench.html?study=2&amp;target=distress&amp;view=first&amp;word=distress#b-records">Inspect DIST</a><a href="probability-bench.html?study=3&amp;target=distress&amp;view=odd&amp;word=distress#b-records">Inspect DSRS</a></div></article>
+</div>
+<div aria-label="Choose records" class="b-controls" id="b-records" tabindex="-1"><label><span class="b-label">Experiment</span><select autocomplete="off" id="b-study"><option value="0">BASEBALL pilot</option><option value="1">Six-letter deletion</option><option selected="" value="2">Eight-letter halves</option><option value="3">Eight-letter alternating</option></select></label><label><span class="b-label">Target word</span><select autocomplete="off" id="b-target"></select></label><label><span class="b-label">Checkpoint</span><select autocomplete="off" id="b-model"></select></label></div>
+<section aria-label="Target and clues" class="b-band"><div><p class="b-tag">Host’s target</p><div class="b-word" id="b-word"></div></div><div class="b-armread" id="b-read"></div></section>
+<section aria-labelledby="b-changetitle" class="b-change">
+<div class="b-changehead"><div><h3 id="b-changetitle">Probability across clues</h3><p id="b-measure"></p></div>
+<div class="b-chartfilters"><label>Compare word<select autocomplete="off" id="b-candidate"></select></label>
+<label>Chart scale<select autocomplete="off" id="b-scale"><option value="full">0–100%</option><option value="fit">Fit selected word</option></select></label></div></div>
+<div class="b-chart"><div class="b-chartaxis"><span>Clue View</span><span class="b-scale" id="b-ticks"></span><span>Probability</span><span>Change¹</span></div><div id="b-tracks"></div></div>
+<p class="b-changenote" id="b-changenote"></p>
+</section>
+<div class="b-labgrid"><section class="b-plot"><div class="b-plothead"><div><h3>Full candidate distribution</h3><p class="b-plotsub" id="b-sub"></p></div></div><div class="b-tablewrap"><table aria-label="Probability by word and clue" class="b-matrix" id="b-matrix"></table></div><div class="b-plotfoot"><label><input id="b-all" type="checkbox"/> <span id="b-all-label">Show the full menu</span></label><span class="b-density">0% <i></i> 100%</span></div><div aria-label="Selected probability" class="b-peek" id="b-peek"></div></section>
+<aside aria-label="Selected probability" class="b-inspect"><div class="b-small" style="color:var(--muted)">Selected cell</div><div id="b-inside"></div><div class="b-source"><small id="b-refs"></small><a href="methods.html#receipt-choice" id="b-receipt">Browse notebook examples</a><button id="b-export" type="button">Save selected data</button></div><p class="b-note">Tap a value or focus it with the keyboard to inspect that decision.</p></aside></div>
+<details class="b-data"><summary>Read the measures and source records</summary><p>Rows are ranked by each word’s highest displayed probability. The compact table shows the top eight plus the target (◆) and selected word. Exact recovery means the highest-probability word matched the host’s target. A different word can still fit every letter of the clue.</p><p>The three publication experiments scored 1,739 conditions across 47 checkpoints, with 1,551 native replies and 188 links to identical views. Only matched targets within the selected experiment enter this display. The separate BASEBALL pilot contains three fresh Kev responses from run <code>icvxnwvl</code>.</p><p id="b-provenance"></p><p><a href="methods.html">Experiment methods</a></p></details>
+</section>
+</main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="checkpoint-atlas.html">Checkpoint atlas</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body></html>

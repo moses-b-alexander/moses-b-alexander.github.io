@@ -1,13 +1,132 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="CINCOG studies how communication changes decisions. Explore the Missing Letters experiment and planned cases in software engineering and football.">
   <title>Missing Letters Probabilities</title>
-  <link rel="canonical" href="/cincog/index.html">
-  <script src="/assets/portfolio/moved-page.js"></script>
-  <noscript><meta http-equiv="refresh" content="0;url=/cincog/index.html"></noscript>
+  <script>
+    // Older graph bookmarks still open their selected experiment.
+    const graphSection = location.hash === '#explore';
+    const graphQuery = /[?&](bank|word|rule)=/.test(location.search);
+    if (graphSection || (!location.hash && graphQuery)) {
+      location.replace('missing-letters-probabilities/word-graphs.html' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+  <link id="dark-palette" rel="stylesheet" href="dark.css" media="screen and (prefers-color-scheme: dark)">
+  <script src="/assets/portfolio/appearance.js?v=6"></script>
+  <style>
+    .home-intro, .home-case, .planned-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:clamp(2rem,5vw,5rem); }
+    .home-intro { padding-block:clamp(3rem,7vw,6rem); align-items:center; }
+    .home-intro h1 { margin:0; }
+    .home-case .case-actions {
+      display:grid; grid-template-columns:repeat(3,auto); justify-content:start;
+      align-items:start; justify-items:start; column-gap:clamp(.5rem,1.5vw,1.25rem);
+    }
+    .case-actions .primary-link { grid-column:1 / -1; }
+    .home-case > div { container-type:inline-size; }
+    @container (max-width:25rem) {
+      .home-case .case-actions { column-gap:.375rem; }
+      .case-actions > a:not(.primary-link) { font-size:.875rem; letter-spacing:-.02em; min-height:2.5rem; }
+    }
+    .home-intro .expansion { margin:.4rem 0 0; }
+    .home-intro .expansion b { color:var(--ink); font-weight:750; }
+    .home-intro h2 { font-size:1.45rem; }
+    .home-page p { max-width:58ch; }
+    .clue-example { padding:clamp(1rem,2.5vw,2rem); margin:0; border:1px solid var(--line); border-block-start:4px solid var(--p); border-radius:.35rem; background:var(--panel); }
+    .clue-example figcaption { font-weight:650; }
+    .clue-pairs { display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:.5rem 1rem; margin:1.2rem 0; font:600 clamp(1.15rem,3vw,1.85rem)/1.35 ui-monospace,Consolas,monospace; }
+    .clue-pairs del { color:var(--muted); }
+    .clue-pairs b { color:var(--p); }
+    .clue-example p { margin-bottom:0; }
+    .planned-grid h3 { font-size:1.25rem; }
+    @media(max-width:43rem) {
+      .home-intro, .home-case, .planned-grid { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+    }
+  </style>
+<link rel="stylesheet" href="/assets/portfolio/footer.css">
 </head>
-<body><main><a href="/cincog/index.html">CINCOG overview</a></main></body>
+<body>
+  <a class="skip" href="#home">Skip to content</a>
+<header class="global-header">
+  <div class="global-bar">
+    <nav class="global-links" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <div class="project-navigation">
+        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+        <div class="project-links" id="project-links">
+          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+          <a href="/projects/cincog/missing-letters-probabilities/index.html" aria-current="location">Missing Letters Probabilities</a>
+        </div>
+      </div>
+      <a href="/miscellaneous/">Miscellaneous</a>
+    </nav>
+    <div class="appearance-controls" role="group" aria-label="Appearance">
+      <label id="theme-control" hidden>Theme
+        <select id="theme">
+          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label id="font-control" hidden>Font
+        <select id="font">
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+  <main id="home" class="home-page">
+    <header class="home-intro">
+      <div>
+        <h1 class="project-title">CINCOG</h1>
+        <p class="expansion project-blurb"><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</p>
+      </div>
+      <section id="executive-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Executive summary</h2>
+        <p>How does a message change someone’s next decision? CINCOG uses games where each participant sees only part of the situation. The experiment records what each player saw, what they chose, and how well the group did under the game’s rules.</p>
+        <p>In <a href="missing-letters-probabilities/index.html">Missing Letters</a>, models guessed a word from a partial clue. Across <a href="missing-letters-probabilities/methods.html">376 paired trials</a> on selected six-letter words, they recovered the target 76 times with the deletion rule hidden and 103 times when told which pair of positions was removed.</p>
+      </section>
+    </header>
+
+    <section id="missing-letters" class="home-case" aria-labelledby="missing-heading">
+      <div>
+        <h2 id="missing-heading">Missing Letters</h2>
+        <p>A sender supplies a word. The receiver gets a clue made from its remaining letters. How much does it help to know which letters were removed?</p>
+        <p>In a game with 32 six-letter words and three deletion rules, revealing the rule raises an ideal guesser’s expected score from <strong>51 to 84 correct guesses</strong> over 96 equally likely word-and-rule combinations. The study also records how 47 decision-model checkpoints responded to selected ambiguous clues.</p>
+        <div class="action-links case-actions">
+          <a class="primary-link" href="missing-letters-probabilities/index.html">Play Missing Letters</a>
+          <a href="missing-letters-probabilities/word-graphs.html">Word graphs</a>
+          <a href="missing-letters-probabilities/probability-bench.html">Probability bench</a>
+          <a href="missing-letters-probabilities/checkpoint-atlas.html">Checkpoint atlas</a>
+        </div>
+      </div>
+      <figure class="clue-example">
+        <figcaption>When the last two letters are removed</figcaption>
+        <div class="clue-pairs" aria-hidden="true">
+          <span>SURE<del>TY</del></span><span>→</span><b>SURE</b>
+          <span>SURE<del>ST</del></span><span>→</span><b>SURE</b>
+        </div>
+        <p>Both <strong>surety</strong> and <strong>surest</strong> leave the clue <strong>SURE</strong>. Even when the rule is known, either word fits.</p>
+      </figure>
+    </section>
+
+    <section id="planned-cases" aria-labelledby="planned-heading">
+      <h2 id="planned-heading">Planned cases</h2>
+      <div class="planned-grid">
+        <div>
+          <h3>Software engineering</h3>
+          <p>Two engineers work on overlapping changes to the same product. What does one need to tell the other before a handoff? This case will follow the private messages, public reviews, and code changes to see where a handoff saves rework.</p>
+        </div>
+        <div>
+          <h3>Football hierarchy</h3>
+          <p>Head coaches advise their coordinators. The offensive coordinator calls a play, and the quarterback sees how the defense lines up. This case will trace which information reaches each role, how the quarterback acts on the call, and how many yards the play gains.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+<footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body>
 </html>

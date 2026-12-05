@@ -1,0 +1,61 @@
+<!doctype html><html lang="en" data-font="serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Letters Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="atlas.css?v=3"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+  <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
+  <script src="/assets/portfolio/appearance.js?v=6"></script>
+  <script src="lab-records.js" defer></script>
+  <script src="atlas.js?v=8" defer></script>
+  <link rel="stylesheet" href="/assets/portfolio/footer.css">
+</head><body><a class="ml-skip" href="#atlas-heading">Skip to content</a><header class="global-header">
+  <div class="global-bar">
+    <nav class="global-links" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <div class="project-navigation">
+        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+        <div class="project-links" id="project-links">
+          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+          <a href="/projects/cincog/missing-letters-probabilities/index.html" aria-current="location">Missing Letters Probabilities</a>
+        </div>
+      </div>
+      <a href="/miscellaneous/">Miscellaneous</a>
+    </nav>
+    <div class="appearance-controls" role="group" aria-label="Appearance">
+      <label id="theme-control" hidden>Theme
+        <select id="theme">
+          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+      <label id="font-control" hidden>Font
+        <select id="font">
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+<div class="shell-bar">
+  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
+  <nav aria-label="Missing Letters">
+    <a href="index.html">Recover word</a>
+    <a href="word-graphs.html">Word graphs</a>
+    <a href="probability-bench.html">Probability bench</a>
+    <a href="checkpoint-atlas.html" aria-current="page">Checkpoint atlas</a>
+    <a href="methods.html">Experiment methods</a>
+  </nav>
+</div>
+<main class="route-main" id="content">
+<section id="atlas" aria-labelledby="atlas-heading" class="atlas">
+<div class="opening"><div><h1 id="atlas-heading" tabindex="-1">Checkpoint atlas</h1></div><p class="deck">Follow one checkpoint down a column to see how its choice changed with the clue. Each mark opens the saved result behind it.</p></div>
+<nav aria-label="Choose a study" class="study-nav"><button data-study="1" type="button">Pair deletion</button><button data-study="2" type="button">Word halves</button><button data-study="3" type="button">Alternating letters</button></nav>
+<div class="atlas-layout no-record" id="a2-layout"><section><div class="study-title"><h3 id="a2-study-name"></h3><span class="num" id="a2-study-count"></span></div><p id="a2-study-intro"></p>
+<div class="atlas-toolbar"><div aria-label="Chart representation" class="modes" role="group"><button data-mode="map" type="button">Checkpoint map</button><button data-mode="table" type="button">Totals table</button></div><details class="families" id="a2-filter"><summary>Model families <strong id="a2-family-count"></strong></summary><div class="family-panel"><fieldset><legend>Model families</legend><p>Groups follow product names. Artemis builds stay with their named product. Each checked family contributes all its checkpoints.</p><div class="family-actions"><button id="a2-family-all" type="button">Select all</button><button id="a2-family-none" type="button">Clear all</button></div><div class="family-list" id="a2-families"></div></fieldset></div></details><label for="a2-jump-target" id="a2-target-control">Inspect target <select id="a2-jump-target" autocomplete="off"></select></label></div>
+<div class="legend"><span><i class="mark m0"></i> Exact</span><span><i class="mark m1"></i> Other word fitting actual rule</span><span><i class="mark m2"></i> Conflicts with actual rule</span></div>
+<div class="map-jump" id="a2-map-jump" hidden><a href="#a2-record-detail">Read selected record</a><span id="a2-mobile-map-tip">Swipe to see more checkpoints.</span></div><div aria-label="Scrollable checkpoint map" class="map-wrap" id="a2-matrix-wrap" role="region"><div class="map-grid" id="a2-matrix"></div></div><div hidden="" id="a2-table-wrap"></div><p class="empty" hidden="" id="a2-empty">Choose a model family to see its checkpoints.</p><p class="map-hint" id="a2-map-hint">Select a mark, or use the arrow keys to move between checkpoints and clues. The last column counts exact choices.</p>
+</section><aside aria-label="Selected checkpoint record" class="evidence-log" id="a2-record-detail" tabindex="-1" hidden><div class="log-head"><div class="record-heading"><p class="caps">Selected record</p><button type="button" id="a2-deselect" aria-label="Deselect prediction">Deselect</button></div><div class="logpair"><span id="a2-pick-clue"></span><span class="arrow">→</span><span id="a2-pick-guess"></span></div><p class="log-lab">Clue received → word chosen</p><div class="verdict"><i class="mark" id="a2-pick-mark"></i><span id="a2-pick-verdict"></span></div></div>
+<dl><dt>Target</dt><dd id="a2-pick-target"></dd><dt>View</dt><dd id="a2-pick-arm"></dd><dt>Host kept positions</dt><dd id="a2-pick-keep"></dd><dt>Target probability</dt><dd id="a2-pick-prob"></dd><dt>Actual-rule probability¹</dt><dd id="a2-pick-mass"></dd></dl>
+<div class="modelmeta"><strong id="a2-pick-model"></strong><br/><span id="a2-pick-row"></span><br/><a href="probability-bench.html" id="a2-pick-distribution">Inspect word probabilities</a></div><div class="record-nav"><button aria-label="Previous checkpoint" id="a2-prev-model" type="button">←</button><span class="num" id="a2-pick-index"></span><button aria-label="Next checkpoint" id="a2-next-model" type="button">→</button></div>
+<p class="note">¹ Sum of the probabilities on all menu words that produce the clue under the host’s actual rule.</p></aside></div>
+<div class="sr-status" id="a2-atlas-status" role="status"></div>
+</section>
+</main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="methods.html">Experiment methods</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body></html>

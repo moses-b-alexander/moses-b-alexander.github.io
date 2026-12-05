@@ -1,88 +1,13 @@
-<!doctype html><html lang="en" data-font="serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Missing Letters Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
-  <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
-  <script src="/assets/portfolio/appearance.js?v=6"></script>
-  <script src="lab-records.js"></script><script src="audit-receipts.js?v=2"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
-<link rel="stylesheet" href="/assets/portfolio/checksums.css">
-</head><body><a class="ml-skip" href="#content">Skip to content</a><header class="global-header">
-  <div class="global-bar">
-    <nav class="global-links" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <div class="project-navigation">
-        <button type="button" class="project-toggle" id="project-toggle" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
-        <div class="project-links" id="project-links">
-          <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
-          <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
-          <a href="/cincog/missing-letters-probabilities/index.html" aria-current="location">Missing Letters Probabilities</a>
-        </div>
-      </div>
-      <a href="/miscellaneous/">Miscellaneous</a>
-    </nav>
-    <div class="appearance-controls" role="group" aria-label="Appearance">
-      <label id="theme-control" hidden>Theme
-        <select id="theme">
-          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-        </select>
-      </label>
-      <label id="font-control" hidden>Font
-        <select id="font">
-          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
-        </select>
-      </label>
-    </div>
-  </div>
-</header>
-<div class="shell-bar">
-  <a class="shell-brand" href="../index.html" aria-label="CINCOG overview">CINCOG<small><b>C</b>ommunication <b>in</b> <b>Co</b>ordinated <b>G</b>ames</small></a>
-  <nav aria-label="Missing Letters">
-    <a href="index.html">Recover word</a>
-    <a href="word-graphs.html">Word graphs</a>
-    <a href="probability-bench.html">Probability bench</a>
-    <a href="checkpoint-atlas.html">Checkpoint atlas</a>
-    <a href="methods.html" aria-current="page">Experiment methods</a>
-  </nav>
-</div>
-<main class="route-main" id="content"><article class="methods">
-<h1>Experiment methods</h1>
-<section class="methods-summary" aria-labelledby="question"><h2 id="question">How do decision models use the letters that remain?</h2>
-<p>We removed letters from a word and asked a model to assign a probability to every word on a fixed menu. Two things varied: whether the model knew which letters were removed, and whether the surviving letters formed a continuous sequence.</p>
-<p>Across 47 checkpoints, naming the deletion rule raised exact recovery from 76 to 103 of 376 paired cases. For DISTRESS, two clues allowed the same two words. Those words received 38.08% of the probability with the first four letters and 4.69% with the odd-position letters.</p></section>
-<section><h2>What changed between requests?</h2>
-<ul><li><strong>Rule disclosure.</strong> Eight six-letter targets, 32 choices. Each matched pair kept the clue and menu fixed. One request named the deleted pair. The other hid its position.</li>
-<li><strong>Letter positions.</strong> The receiver always knew the rule. Halves used three eight-letter targets. Alternating used the same three plus EARNINGS. Each partial clue had a matched whole-word control on the same 64-word menu.</li></ul>
-<div class="scroll" tabindex="0" role="region" aria-label="Exact recovery comparisons"><table>
-<thead><tr><th>Comparison</th><th>Reference hits</th><th>New hits</th><th>Rate change</th></tr></thead><tbody>
-<tr><th>Hidden to shown</th><td>76 / 376</td><td>103 / 376</td><td>+7.18 pp</td></tr>
-<tr><th>Whole to first four</th><td>132 / 141</td><td>50 / 141</td><td>−58.16 pp</td></tr>
-<tr><th>Whole to last four</th><td>132 / 141</td><td>31 / 141</td><td>−71.63 pp</td></tr>
-<tr><th>Whole to odd positions</th><td>177 / 188</td><td>9 / 188</td><td>−89.36 pp</td></tr>
-<tr><th>Whole to even positions</th><td>177 / 188</td><td>13 / 188</td><td>−87.23 pp</td></tr>
-</tbody></table></div><p><small>One pair is a checkpoint and target compared across two views. A percentage point (pp) measures the difference between the two hit rates.</small></p></section>
-<section><h2>How the probabilities were scored</h2>
-<p>Ollama’s native decision interface returned a probability for every candidate. Exact recovery counts a hit only when the top word equals the host’s target. A different word can still fit every visible letter. Compatible mass adds the probabilities of all words that fit the specified rule.</p>
-<p>The panel had 47 checkpoints from 25 repositories and 12 deliberately selected targets. It yielded 1,739 scored outcomes from 1,551 distinct replies. The other 188 outcomes reused an identical request, including 47 hidden REAL replies scored for two possible targets. The panel gives one response per distinct view. It cannot estimate within-checkpoint repeatability.</p></section>
-<section><h2>Where the models ran</h2><dl class="specs"><div><dt>Operating system</dt><dd>Windows 11</dd></div><div><dt>Graphics card</dt><dd>NVIDIA RTX 4060</dd></div><div><dt>Video memory</dt><dd>8 GiB</dd></div><div><dt>System memory</dt><dd>32 GiB</dd></div></dl>
-<p>We selected candidates from Ollama’s <a href="https://ollama.com/search?c=decision">decision tag</a> and previously reviewed community decision models. To qualify, each checkpoint had to return a complete native 64-choice distribution on this machine.</p>
-<p>The equipment check used Windows Ollama 0.40.19. Checkpoints ran in sequence. The local limit on model spill into host RAM was strictly below 16 GB. Regular Clef 27B reached 16.27 GB and was excluded. Clef Artemis 27B qualified.</p></section>
-<section id="receipt"><h2>Inspect a recorded decision</h2>
-<p>Choose a worked example to see one checkpoint’s request and reply for that target and clue. The same hidden REAL reply scores both REPEAL and REALTY.</p>
-<label for="receipt-choice">Scored decision <select id="receipt-choice" autocomplete="off"></select></label><p id="receipt-summary"></p>
-<a id="receipt-link" href="#">Inspect this probability distribution</a>
-<details><summary>Original request</summary><pre id="raw-request" tabindex="0"></pre></details>
-<details><summary>Native reply</summary><pre id="raw-reply" tabindex="0"></pre></details></section>
-<section><h2>Data and replay</h2><p>The panel uses the December 1 publication run <code>missing-letters-p01-2026-12-01</code>. The independent Kev example uses run <code>icvxnwvl</code>, three requests and 192 probabilities. The panel’s offline replay reproduced six exported files byte for byte.</p>
-<div class="download-list"><a href="evidence/kev.zip" download>Kev’s three replies</a><a href="evidence/scored-panel.zip" download>Scored rows and schedule</a><a href="evidence/records.zip" download>Raw panel and replay</a></div>
-<details class="archive-checksums">
-  <summary>SHA-256 checksums</summary>
-  <dl>
-    <dt>kev.zip</dt>
-    <dd><code>39efea58b06896a0363dc8b139d1922461762eeb0f2e01355383c9a4864f7557</code></dd>
-    <dt>scored-panel.zip</dt>
-    <dd><code>87c41f6f575a131ff3e4f8a98974ebd78a2c139d403ab46af692b096023d8f91</code></dd>
-    <dt>records.zip</dt>
-    <dd><code>a2a3bc9eab49874f1fd673f6f0cb08a01d8192badc816c273f8e81b62ea136a2</code></dd>
-  </dl>
-</details>
-</section></article>
-<script src="receipts.js?v=3"></script></main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="index.html">Recover word</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Missing Letters Probabilities</title>
+  <link rel="canonical" href="/projects/cincog/missing-letters-probabilities/methods.html">
+  <script src="/assets/portfolio/moved-page.js"></script>
+  <noscript><meta http-equiv="refresh" content="0;url=/projects/cincog/missing-letters-probabilities/methods.html"></noscript>
+</head>
+<body><main><a href="/projects/cincog/missing-letters-probabilities/methods.html">Experiment methods</a></main></body>
+</html>
