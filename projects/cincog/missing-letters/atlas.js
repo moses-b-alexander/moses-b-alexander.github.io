@@ -130,7 +130,7 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
     el("pick-mark").className="mark m"+record[2];
     el("pick-target").textContent=target;
     el("pick-arm").textContent=names[arm];
-    el("pick-keep").textContent=view.keep.join(" · ");
+    el("pick-keep").textContent=arm === "whole" ? "all" : view.keep.join(" · ");
     el("pick-prob").textContent=(record[4]*100).toFixed(2)+"%";
     el("pick-mass").textContent=(record[5]*100).toFixed(2)+"%";
     el("pick-model").textContent=archive.checkpoints[checkpoint];

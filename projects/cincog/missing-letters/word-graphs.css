@@ -33,6 +33,10 @@
 .graph-toolbar button { padding-inline: .8rem; }
 #neighbors, #rule-key p { font-size: .92rem; }
 #neighbors { color: var(--muted); }
+.graph-edge-key { display: grid; gap: .2rem; margin: .65rem 0; padding: 0; list-style: none; font-size: .92rem; }
+.graph-edge-key li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .5rem; align-items: baseline; margin: 0; }
+.graph-edge-key li::before { content: ""; align-self: start; margin-top: .7em; border-top: 2px solid var(--chart-rule); }
+.graph-edge-key .cross-rule::before { border-top: 2px dashed var(--q); }
 #network text { font-family: var(--font); }
 .source-panel { min-width: 0; }
 #rule-key p { margin: .45rem 0 .65rem; }

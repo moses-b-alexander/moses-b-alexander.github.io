@@ -71,7 +71,7 @@
       const [cx,cy]=b.positions[w],right=cx>798;const text=svg('text',{x:cx+(right?-8:8),y:cy-8,'text-anchor':right?'end':'start'});
       text.textContent=w;group.append(text);
     }
-    el('neighbors').textContent=f?(f+' · '+neighbors.size+(neighbors.size===1?' neighbor':' neighbors')+' in this view'+(neighbors.size?' · '+[...neighbors].sort().join(', '):'')):'Select a point or focus word to inspect its clues. Dashed edges connect words that collide only across different rules.';
+    el('neighbors').textContent=f?(f+' · '+neighbors.size+(neighbors.size===1?' neighbor':' neighbors')+' in this view'+(neighbors.size?' · '+[...neighbors].sort().join(', '):'')):'Select a point or focus word to inspect its clues.';
     const details=el('clue-detail');details.replaceChildren();
     el('rule-key').hidden = !f;
     el('clue-detail').closest('aside').hidden = !f;

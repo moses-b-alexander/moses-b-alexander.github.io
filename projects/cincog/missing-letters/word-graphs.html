@@ -5,12 +5,12 @@
   <title>Missing Letter Probabilities</title>
   <meta name="description" content="Explore which words produce the same clue and how knowing the rule changes the possible answers.">
   <link rel="stylesheet" href="routes.css?v=3">
-  <link rel="stylesheet" href="../graphs.css?v=2">
-  <link rel="stylesheet" href="word-graphs.css?v=2">
+  <link rel="stylesheet" href="../graphs.css?v=3">
+  <link rel="stylesheet" href="word-graphs.css?v=3">
   <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=5"></script>
-  <script src="../graph-data.js?v=2" defer></script><script src="../graphs.js?v=5" defer></script>
+  <script src="../graph-data.js?v=2" defer></script><script src="../graphs.js?v=6" defer></script>
 <link rel="stylesheet" href="/assets/portfolio/footer.css">
 <link rel="stylesheet" href="/assets/portfolio/checksums.css">
 </head>
@@ -60,7 +60,11 @@
 <p id="bank-purpose"></p><div class="graph-examples"><span>Try a word</span><button type="button" data-bank="six32" data-word="surety">SURETY · pair deletion</button><button type="button" data-bank="parity_default" data-word="earnings">EARNINGS · alternating letters</button></div>
 <div class="graph-workspace"><div class="graph-canvas">
 <div class="graph-toolbar"><div class="graph-summary" id="graph-summary" aria-live="polite"></div><button type="button" id="reset-graph">Reset graph</button></div>
-<div id="graph-scroll" class="graph-scroll" tabindex="0" role="region" aria-label="Word graph. A focused word can be explored by scrolling horizontally on small screens."><svg id="network" viewBox="0 0 880 460" role="img" aria-labelledby="network-title network-desc"><title id="network-title">Word-clue network</title><desc id="network-desc">Use the focus-word menu to inspect each node and list its neighbors below.</desc></svg></div>
+<div id="graph-scroll" class="graph-scroll" tabindex="0" role="region" aria-label="Word graph. A focused word can be explored by scrolling horizontally on small screens."><svg id="network" viewBox="0 0 880 460" role="img" aria-labelledby="network-title" aria-describedby="edge-key network-desc"><title id="network-title">Word-clue network</title><desc id="network-desc">Use the focus-word menu to inspect each node and list its neighbors below.</desc></svg></div>
+<ul id="edge-key" class="graph-edge-key" aria-label="Graph edges">
+  <li>Solid lines connect words that share a clue under the same rule.</li>
+  <li class="cross-rule">Dashed lines connect words that share a clue only under different rules.</li>
+</ul>
 <p id="neighbors" aria-live="polite"></p></div><aside class="source-panel"><div id="rule-key" hidden><h2>Clue sources</h2><p>Each fraction is the chance of a word given the clue, assuming the host draws words and rules independently and uniformly.</p><ul id="rule-legend" aria-label="Rule legend"></ul></div><div id="clue-detail"></div></aside></div><details><summary>Inspect the ordered vocabulary</summary><p id="words"></p></details></section>
 <section class="graph-metrics" aria-labelledby="metrics-title"><h2 id="metrics-title">Information by rule</h2><p>Clue information measures what the letters reveal when the rule is known. Disclosure gain measures what the rule reveals after the letters arrive. Every word and rule is equally likely.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Information by rule"><table><thead><tr><th scope="col">Rule</th><th scope="col">Distinct clues</th><th scope="col">Word pairs</th><th scope="col">Clue information (bits)</th><th scope="col">Disclosure gain (bits)</th></tr></thead><tbody id="bank-metrics"></tbody></table></div><p id="disclosure"></p>

@@ -158,13 +158,13 @@
     },
     {
       "path": "graphs.css",
-      "sha256": "a55869068ef842bfd2bcd16d9104c60f2b0c09ad9c01460424431da8bc5201bf",
-      "bytes": 4165
+      "sha256": "2fc545246fdee0c031195a15150492b5e05e3c15ff596ea7ff34b29c07f10c69",
+      "bytes": 4124
     },
     {
       "path": "graphs.js",
-      "sha256": "2212d018ec6fdcb1374911f0a2ee8889e7c4d19825186b4c1ac6ceb9db557ea7",
-      "bytes": 7607
+      "sha256": "3bc4f2594b9f6f6210c022acc432ffdbdee83456c4c41730202a9ee437657df8",
+      "bytes": 7538
     },
     {
       "path": "index.html",
@@ -288,8 +288,8 @@
     },
     {
       "path": "missing-letters/atlas.js",
-      "sha256": "53e19b5dbe91fe6767372622f1c7137793a98e3d500f9d9e028a54a6e2e59cff",
-      "bytes": 13961
+      "sha256": "8ffd44e5176b14c11205d9e5370805576b1bad806e15efbc57d82722e3f6344f",
+      "bytes": 13987
     },
     {
       "path": "missing-letters/audit-receipts.js",
@@ -308,7 +308,7 @@
     },
     {
       "path": "missing-letters/cases.html",
-      "sha256": "cb2f1d5caace2768de1eb077b94c8b8e928e89cd8ffd7598c36ffeb1c7a408b6",
+      "sha256": "e864dd35bae34ed1cba68132fd7deb92ea48c549aac4eda9e26a8c013f7f30b2",
       "bytes": 12131
     },
     {
@@ -378,13 +378,13 @@
     },
     {
       "path": "missing-letters/word-graphs.css",
-      "sha256": "7a8e5cd52e105673aab186c5ff0e6231d937a7adcd3e6aa97c5bb7e0f53ff017",
-      "bytes": 3488
+      "sha256": "94d67689ce7a17512a7ea36036436e9d0621ffedd02f204d09f91936e6075655",
+      "bytes": 3916
     },
     {
       "path": "missing-letters/word-graphs.html",
-      "sha256": "fa50cb99d5f3082d7703cfb5d555acde336f541c6905d91fd2e17c273fb6fe53",
-      "bytes": 6904
+      "sha256": "f18c8862c98214c950915a0994b4c93acc431af3b25c88897145c6b917354b65",
+      "bytes": 7184
     }
   ]
 }

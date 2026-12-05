@@ -10,7 +10,7 @@
 .graph-toolbar button { padding:.45rem .85rem; white-space:nowrap; }
 .graph-toolbar button:disabled { opacity:.55; cursor:default; }
 #rule-key h2 { font-size:1.25rem; margin:1.5rem 0 .4rem; }
-#rule-legend { list-style:none; display:flex; flex-wrap:wrap; gap:.4rem 1.35rem; padding:0; margin:0 0 1rem; }
+#rule-legend { list-style:none; display:grid; gap:.25rem; padding:0; margin:0 0 1rem; }
 #rule-legend li { display:flex; align-items:center; gap:.4rem; font-weight:650; margin:0; }
 .rule-1 { color:var(--rule-1); }
 .rule-2 { color:var(--rule-2); }
@@ -38,7 +38,7 @@
 .graph-workspace.has-focus { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(15rem,1fr); gap:1.4rem; align-items:start; }
 .source-panel { border-left:1px solid var(--line); padding-left:1.25rem; }
 .source-panel #rule-key h2 { margin:.5rem 0; }
-.source-panel #rule-legend { gap:.25rem .8rem; font-size:.85rem; }
+.source-panel #rule-legend { font-size:.85rem; }
 .source-panel #clue-detail { display:grid; grid-template-columns:1fr; gap:.5rem; }
 .source-panel #clue-detail article { padding:.65rem .85rem; }
 .source-panel #clue-detail h3 { margin-bottom:.4rem; }
