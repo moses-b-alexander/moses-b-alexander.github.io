@@ -18,7 +18,7 @@ for(const [row,source,study,checkpoint,target,arm,clue,bankId,positions] of D.ro
 const studyInfo={
 1:{title:"Does naming the deletion rule help?",order:["REALTY","REPEAL","SUREST","RELIST","DIALED","STALED","SADIST","DISTAL"],arms:["hidden","shown"],initial:"shown"},
 2:{title:"Which half identifies the target?",order:["PROMPTED","DISTRESS","BRUSHING"],arms:["whole","first","last"],initial:"first"},
-3:{title:"What survives alternating positions?",order:["EARNINGS","DISTRESS","BRUSHING","PROMPTED"],arms:["whole","odd","even"],initial:"even"}};
+3:{title:"Can models recover a word from every other letter?",order:["EARNINGS","DISTRESS","BRUSHING","PROMPTED"],arms:["whole","odd","even"],initial:"even"}};
 const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", first:"First four", last:"Last four", odd:"Odd positions", even:"Even positions"};
   const outcomes = ["Exact recovery", "Other word fitting the actual rule", "Conflicts with the actual rule"];
   const el = id => root.querySelector("#a2-"+id);
@@ -51,7 +51,17 @@ const names = {hidden:"Rule hidden", shown:"Rule shown", whole:"Whole word", fir
     el("study-count").textContent = info.order.length+" targets · "+n+" of "+archive.checkpoints.length+" checkpoints";
     let intro = "";
     if (n && study === 1) {
-      intro = "The clue stayed fixed. Exact recoveries with the rule hidden and shown were "+total("hidden")+" and "+total("shown")+" out of "+pairs+" matched checkpoint–target pairs. Both views are scored against the actual deletion.";
+      let shownOnly = 0, hiddenOnly = 0;
+      for (const word of info.order) {
+        const {hidden, shown} = groups[word];
+        for (const checkpoint of visible) {
+          const correctHidden = hidden.rows[checkpoint][2] === 0;
+          const correctShown = shown.rows[checkpoint][2] === 0;
+          if (correctShown && !correctHidden) shownOnly++;
+          if (correctHidden && !correctShown) hiddenOnly++;
+        }
+      }
+      intro = "The clue stayed fixed. Of "+pairs+" paired trials, "+shownOnly+" produced a correct guess only when the rule was shown and "+hiddenOnly+" only when it was hidden. Both views are scored against the actual deletion.";
     } else if (n && study === 2) {
       intro = "Across "+pairs+" checkpoint–target pairs, the first four letters gave "+total("first")+" exact recoveries and the last four gave "+total("last")+".";
     } else if (n) {
