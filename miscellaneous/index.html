@@ -48,13 +48,13 @@
       <p class="lead">An assortment of solutions</p>
     </header>
     <nav class="jump" aria-label="Worked examples">
-      <a href="#haskell">Haskell · Type-level Metaprogramming</a>
-      <a href="#rust">Rust · Satisfiability Solver</a>
-      <a href="#cpp">C++ · Graph Algorithms</a>
+      <a href="#type-level-metaprogramming">Haskell · Type-level Metaprogramming</a>
+      <a href="#satisfiability-solver">Rust · Satisfiability Solver</a>
+      <a href="#graph-algorithms">C++ · Graph Algorithms</a>
     </nav>
 
-    <section class="example" id="haskell" aria-labelledby="haskell-question">
-      <div class="question">
+    <section class="example" id="type-level-metaprogramming" aria-labelledby="haskell-question">
+      <div class="question" id="haskell">
         <p class="meta">Haskell · Type-level Metaprogramming</p>
         <h2 id="haskell-question">How do you encode Boolean logic in types?</h2>
         <p>The program uses types for Boolean values and for operators such as AND and NOT. The compiler reduces a nested expression to the type for its value, then checks that type against the programmer’s declaration.</p>
@@ -82,8 +82,8 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
       </figure>
     </section>
 
-    <section class="example" id="rust" aria-labelledby="rust-question">
-      <div class="question">
+    <section class="example" id="satisfiability-solver" aria-labelledby="rust-question">
+      <div class="question" id="rust">
         <p class="meta">Rust · Satisfiability Solver</p>
         <h2 id="rust-question">How do you solve Boolean constraints with backtracking?</h2>
         <p>The solver checks whether a Boolean formula has a valid assignment. It tries true for a variable and simplifies the formula. If that choice leaves no solution, it backtracks and tries false.</p>
@@ -112,8 +112,8 @@ Couldn't match expected type ‘T’ with actual type ‘F’</code></pre>
       </figure>
     </section>
 
-    <section class="example" id="cpp" aria-labelledby="cpp-question">
-      <div class="question">
+    <section class="example" id="graph-algorithms" aria-labelledby="cpp-question">
+      <div class="question" id="cpp">
         <p class="meta">C++ · Graph Algorithms</p>
         <h2 id="cpp-question">How likely is it that a large connected component emerges?</h2>
         <p>The experiment varies the probability that any two vertices share an edge. At each setting, it generates 500 graphs of 40 vertices each and counts the graphs in which at least 30 vertices can reach one another.</p>
