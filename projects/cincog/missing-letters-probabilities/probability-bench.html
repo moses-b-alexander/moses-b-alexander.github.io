@@ -3,7 +3,7 @@
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=6"></script>
   <script src="lab-records.js" defer></script>
-  <script src="bench.js?v=6" defer></script>
+  <script src="bench.js?v=7" defer></script>
   <link rel="stylesheet" href="/assets/portfolio/footer.css">
 </head><body><a class="ml-skip" href="#bench-heading">Skip to content</a><header class="global-header">
   <div class="global-bar">
@@ -58,7 +58,7 @@
 <div class="b-case-links"><a href="probability-bench.html?study=2&amp;target=distress&amp;view=first&amp;word=distress#b-records">Inspect DIST</a><a href="probability-bench.html?study=3&amp;target=distress&amp;view=odd&amp;word=distress#b-records">Inspect DSRS</a></div></article>
 </div>
 <div aria-label="Choose records" class="b-controls" id="b-records" tabindex="-1"><label><span class="b-label">Experiment</span><select autocomplete="off" id="b-study"><option value="0">BASEBALL pilot</option><option value="1">Six-letter deletion</option><option selected="" value="2">Eight-letter halves</option><option value="3">Eight-letter alternating</option></select></label><label><span class="b-label">Target word</span><select autocomplete="off" id="b-target"></select></label><label><span class="b-label">Checkpoint</span><select autocomplete="off" id="b-model"></select></label></div>
-<section aria-label="Target and clues" class="b-band"><div><p class="b-tag">Host’s target</p><div class="b-word" id="b-word"></div></div><div class="b-armread" id="b-read"></div></section>
+<section aria-label="Target and clues" class="b-band"><div><p class="b-tag">Target word</p><div class="b-word" id="b-word"></div></div><div class="b-armread" id="b-read"></div></section>
 <section aria-labelledby="b-changetitle" class="b-change">
 <div class="b-changehead"><div><h3 id="b-changetitle">Probability across clues</h3><p id="b-measure"></p></div>
 <div class="b-chartfilters"><label>Compare word<select autocomplete="off" id="b-candidate"></select></label>
@@ -68,7 +68,7 @@
 </section>
 <div class="b-labgrid"><section class="b-plot"><div class="b-plothead"><div><h3>Full candidate distribution</h3><p class="b-plotsub" id="b-sub"></p></div></div><div class="b-tablewrap"><table aria-label="Probability by word and clue" class="b-matrix" id="b-matrix"></table></div><div class="b-plotfoot"><label><input id="b-all" type="checkbox"/> <span id="b-all-label">Show the full menu</span></label><span class="b-density">0% <i></i> 100%</span></div><div aria-label="Selected probability" class="b-peek" id="b-peek"></div></section>
 <aside aria-label="Selected probability" class="b-inspect"><div class="b-small" style="color:var(--muted)">Selected cell</div><div id="b-inside"></div><div class="b-source"><small id="b-refs"></small><a href="methods.html#receipt-choice" id="b-receipt">Browse notebook examples</a><button id="b-export" type="button">Save selected data</button></div><p class="b-note">Tap a value or focus it with the keyboard to inspect that decision.</p></aside></div>
-<details class="b-data"><summary>Read the measures and source records</summary><p>Rows are ranked by each word’s highest displayed probability. The compact table shows the top eight plus the target (◆) and selected word. Exact recovery means the highest-probability word matched the host’s target. A different word can still fit every letter of the clue.</p><p>The three publication experiments scored 1,739 conditions across 47 checkpoints, with 1,551 native replies and 188 links to identical views. Only matched targets within the selected experiment enter this display. The separate BASEBALL pilot contains three fresh Kev responses from run <code>icvxnwvl</code>.</p><p id="b-provenance"></p><p><a href="methods.html">Experiment methods</a></p></details>
+<details class="b-data"><summary>Read the measures and source records</summary><p>Rows are ranked by each word’s highest displayed probability. The compact table shows the top eight plus the target (◆) and selected word. Exact recovery means the highest-probability word matched the target. A different word can still fit every letter of the clue.</p><p>The three publication experiments scored 1,739 conditions across 47 checkpoints, with 1,551 native replies and 188 links to identical views. Only matched targets within the selected experiment enter this display. The separate BASEBALL pilot contains three fresh Kev responses from run <code>icvxnwvl</code>.</p><p id="b-provenance"></p><p><a href="methods.html">Experiment methods</a></p></details>
 </section>
 </main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="checkpoint-atlas.html">Checkpoint atlas</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

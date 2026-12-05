@@ -93,7 +93,7 @@
     const winner = showView('first');
     el('target').textContent = winner.toUpperCase();
     const feedback = guess === winner ? 'You matched Kev’s pick. ' : guess ? 'You picked ' + guess.toUpperCase() + '. ' : '';
-    el('response').textContent = feedback + 'The host’s word was ' + pilots[0][4].toUpperCase() + '.';
+    el('response').textContent = feedback + 'The target word was ' + pilots[0][4].toUpperCase() + '.';
     el('target').focus({preventScroll:true});
   }
 

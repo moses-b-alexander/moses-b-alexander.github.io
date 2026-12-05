@@ -68,13 +68,13 @@
     },
     {
       "path": "missing-letters-probabilities/bench.js",
-      "sha256": "34eb7b6f8fea16ca5f905b48dea93c17f9efd3132b40d39122ec0ce742cf8018",
-      "bytes": 14348
+      "sha256": "cd34127acf764848773c872606f18f11a7fb0085d187ef3d8fceb8df76c2e8c0",
+      "bytes": 14343
     },
     {
       "path": "missing-letters-probabilities/checkpoint-atlas.html",
-      "sha256": "98e4d59cfe7b862ebc2d07b231c9fcc451a8a67459e515c8a9f5e18c4bf57c4b",
-      "bytes": 6941
+      "sha256": "18e65ba0b842632292e710b359dbca18750fbaa48cbdc5eac8c716d98187e758",
+      "bytes": 6927
     },
     {
       "path": "missing-letters-probabilities/evidence/checksums.txt",
@@ -98,8 +98,8 @@
     },
     {
       "path": "missing-letters-probabilities/index.html",
-      "sha256": "4cbef77f4bb79c16cdde51fa78a56062de03f7998274a6e8eaf08bec1e7ca785",
-      "bytes": 6585
+      "sha256": "7a39a8825c11fee4b9bee3641c4362327a5abad6c05eada33628b146ae86f99f",
+      "bytes": 10834
     },
     {
       "path": "missing-letters-probabilities/lab-records.js",
@@ -108,8 +108,8 @@
     },
     {
       "path": "missing-letters-probabilities/methods.html",
-      "sha256": "40443e78bdcc1f0447e6efc666dc66d24bcd47d9821b4fac86b076b7755be892",
-      "bytes": 8210
+      "sha256": "effaae715ae42b5b50bc4711ffecb80b391bd45ea2444b8af134145aef73ac10",
+      "bytes": 8375
     },
     {
       "path": "missing-letters-probabilities/palette.css",
@@ -118,18 +118,18 @@
     },
     {
       "path": "missing-letters-probabilities/play.css",
-      "sha256": "e52a2cac7515a2fcc974039e68b1528746b095fc2adda63aaa9773d434c6a36a",
-      "bytes": 7108
+      "sha256": "63621e0040b75646c4a0ae7306c281b9987c4f65ea743c6f8836afa4f50531eb",
+      "bytes": 9784
     },
     {
       "path": "missing-letters-probabilities/play.js",
-      "sha256": "a6bfcfbd076c407002931b7a959c02cab84e86a9fed54cf938b202caa0804c88",
-      "bytes": 6831
+      "sha256": "de996950e9b546fc56f58230a69f89f1229e388d95a6c84005982ae7007b81bb",
+      "bytes": 6544
     },
     {
       "path": "missing-letters-probabilities/probability-bench.html",
-      "sha256": "938adea1c90575bc29eb2d20f1d5e6fa02498da4512a2e1f32a388a956b0107d",
-      "bytes": 8195
+      "sha256": "ef20a9ec24d7ec0662dc20012177519970a29e791b0ebfceb9cb87c0ef7d729f",
+      "bytes": 8182
     },
     {
       "path": "missing-letters-probabilities/receipts.js",
@@ -148,8 +148,8 @@
     },
     {
       "path": "missing-letters-probabilities/word-graphs.html",
-      "sha256": "83d97fb306594981916f2b92029c8ef78f0079b66296a1aea04fb19831030f64",
-      "bytes": 7350
+      "sha256": "0d4855421b3372e3a61c1f1ab3553417e9d265ff1f3beb4c8b1fd5006c8891ab",
+      "bytes": 7345
     },
     {
       "path": "styles.css",
