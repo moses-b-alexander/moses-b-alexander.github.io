@@ -31,7 +31,10 @@
     }
     promptField.hidden = true;
     clearTimeout(confirmationTimer);
-    status.textContent = 'Prompt copied ✓';
+    const confirmation = document.createElement('span');
+    confirmation.className = 'copy-success';
+    confirmation.textContent = 'Prompt copied';
+    status.replaceChildren(confirmation);
     confirmationTimer = setTimeout(() => {
       status.textContent = '';
     }, 5000);
