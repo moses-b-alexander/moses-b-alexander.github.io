@@ -1,6 +1,8 @@
-.examples-intro { padding-block: clamp(2.5rem, 6vw, 5rem) 1.8rem; }
+.examples-intro {
+  padding-block: clamp(2.5rem, 6vw, 5rem) .75rem;
+  border-bottom: 1px solid var(--line);
+}
 .examples-intro h1 { margin-bottom: .9rem; font-size: clamp(2.5rem, 5vw, 4.25rem); }
-.examples .jump { border-top: 0; }
 .example {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
