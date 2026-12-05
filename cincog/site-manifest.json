@@ -173,8 +173,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "5df0a9500931c23496044df3d15549bb44567631cdc9ab59b39f4c2cfbf7b893",
-      "bytes": 7839
+      "sha256": "8c3c67786fc8bee5ed90fca67e37ca7cc39a36057c8f04a1658c19b72c1f59be",
+      "bytes": 7841
     },
     {
       "path": "missing-letters-probabilities/atlas.css",
@@ -203,8 +203,8 @@
     },
     {
       "path": "missing-letters-probabilities/checkpoint-atlas.html",
-      "sha256": "0147cfc98302544ffe5d9e9f26447e89ed7a30e2fd54824afb0eef1a69352567",
-      "bytes": 6835
+      "sha256": "a7f7408aadc7d0669240dfb2ca3a3f118187f24b441b4f3ddb83cc490fb1d609",
+      "bytes": 6837
     },
     {
       "path": "missing-letters-probabilities/evidence/checksums.txt",
@@ -228,8 +228,8 @@
     },
     {
       "path": "missing-letters-probabilities/index.html",
-      "sha256": "5d5c7aa7ba05f25c29fc826d2dfaed824a912cbf37509b652faa996b388e84d0",
-      "bytes": 6541
+      "sha256": "773a4f6c31293dcb61dc823f33739b25be68001d1447dd160d984bd4a41edd12",
+      "bytes": 6544
     },
     {
       "path": "missing-letters-probabilities/lab-records.js",
@@ -238,8 +238,8 @@
     },
     {
       "path": "missing-letters-probabilities/methods.html",
-      "sha256": "724a3eeac6074bd03c9b15da4ffc126ecfcecb33de76729a8d1a4d1581123276",
-      "bytes": 8164
+      "sha256": "35f07b6049e7f495bce2a1a1d2c4a71e85293d2e00f134a3a26865adc667b377",
+      "bytes": 8166
     },
     {
       "path": "missing-letters-probabilities/palette.css",
@@ -258,8 +258,8 @@
     },
     {
       "path": "missing-letters-probabilities/probability-bench.html",
-      "sha256": "5c9755b12ff108ca1eaf0500be84d701a90bca9d34484ceb749a120574a2f11e",
-      "bytes": 8141
+      "sha256": "f3eac4ef3cb6f6b2528f5f24348394d85322be8ba0536f861d8c47235a971470",
+      "bytes": 8143
     },
     {
       "path": "missing-letters-probabilities/receipts.js",
@@ -278,8 +278,8 @@
     },
     {
       "path": "missing-letters-probabilities/word-graphs.html",
-      "sha256": "6c4a3dc0e0a8ca3b07639d5886fddcca90c3599438d19d043ea6d1d7190df5a1",
-      "bytes": 7319
+      "sha256": "bd15fefc370df07ee12e640cd2fe6bd034c6223913ff99eae8c9c8f8551e0bc1",
+      "bytes": 7321
     },
     {
       "path": "pilot/records.zip",
