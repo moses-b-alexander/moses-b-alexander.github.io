@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" data-font="serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Missing Letters Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="play.css?v=4"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
+<title>Missing Letters Probabilities</title><link rel="stylesheet" href="routes.css?v=3"><link rel="stylesheet" href="play.css?v=5"><link rel="stylesheet" href="/assets/portfolio/appearance.css?v=7">
   <link rel="stylesheet" href="../dark.css" id="dark-palette" media="screen and (prefers-color-scheme: dark)">
   <script src="/assets/portfolio/appearance.js?v=6"></script>
   <script src="lab-records.js"></script><link rel="stylesheet" href="/assets/portfolio/footer.css">
@@ -82,29 +82,67 @@
 <p class="pl-combined"><span>All fitting words combined</span><b id="pl-mass"></b></p>
 </div>
 </div>
-<p class="pl-scope">Each bar shows a share of the full 64-word menu. Kev chose the highest-scoring word.</p>
+<p class="pl-scope">Each bar shows a share of the full 64-word menu.<br>Kev chose the highest-scoring word.</p>
 </section>
 <section aria-labelledby="pl-studies-title" class="pl-studies">
-<h2 id="pl-studies-title">Two questions for 47 checkpoints</h2>
-<p>Each row counts exact recoveries on matched targets.</p>
-<div class="pl-study-grid">
-<article>
-<span class="pl-card-kicker">Six letters · pair deletion</span><h3>How much does knowing the rule help?</h3>
-<p>Keep the clue fixed. Tell the receiver which pair was removed.</p>
-<dl id="pl-deletion-summary"></dl>
-<p class="pl-rate-note">Rule disclosure raised recovery from 20.21% to 27.39%,<br>
-a gain of 7.18 percentage points (pp).</p>
-</article>
-<article>
-<span class="pl-card-kicker">Eight letters · halves and alternating</span><h3>Does it matter which letters remain?</h3>
-<p>Keep the rule visible. Compare each four-letter clue with its whole-word control.</p>
-<dl id="pl-masks-summary"></dl>
-</article>
-</div>
+  <h2 id="pl-studies-title">Two questions for 47 decision models</h2>
+  <p class="intro">Counts show exact word recoveries across all 47 models. Signed percentages use the other result in each pair as the baseline.</p>
+  <div class="questions">
+    <article aria-labelledby="six-title">
+      <p class="kicker">6 letters · pair deletion</p>
+      <h3 id="six-title">How much does knowing the rule help?</h3>
+      <p class="description">Keep the <span class="term-wrap"><button type="button" class="term" aria-describedby="clue-tip">clue</button><span class="definition" id="clue-tip" role="tooltip" hidden>The letters the model sees. Removing the middle pair PE from REPEAL leaves the clue REAL.</span></span> fixed.<br>Disclose <span class="term-wrap term-example"><button type="button" class="term" aria-describedby="deletion-rule-tip">which rule</button><span class="definition" id="deletion-rule-tip" role="tooltip" hidden>The host removes the first, middle, or last pair of letters. For REPEAL, both views show REAL. Showing the rule adds “delete the middle pair.”</span></span> was applied to remove a pair of letters.</p>
+      <dl class="disclosure comparison-columns" id="pl-deletion-summary">
+        <div>
+          <dt class="condition-title"><span>Rule Shown</span> <span class="change increase" title="36% more recoveries than with the rule hidden">+36%</span></dt>
+          <dd><span class="result">103</span> <span class="denominator">of 376</span></dd>
+        </div>
+        <div>
+          <dt class="condition-title"><span>Rule Hidden</span> <span class="change decrease" title="26% fewer recoveries than with the rule shown">−26%</span></dt>
+          <dd><span class="result">76</span> <span class="denominator">of 376</span></dd>
+        </div>
+      </dl>
+    </article>
+    <article class="eight" aria-labelledby="eight-title">
+      <p class="kicker">8 letters · halves and alternating</p>
+      <h3 id="eight-title">Does it matter which letters remain?</h3>
+      <p class="description">Keep the <span class="term-wrap"><button type="button" class="term" aria-describedby="rule-tip">rule</button><span class="definition" id="rule-tip" role="tooltip" hidden>The instruction for which letters to keep or remove. “Keep the first four” turns BASEBALL into BASE.</span></span> visible.<br>Compare <span class="term-wrap term-example"><button type="button" class="term" aria-describedby="four-letter-clue-tip">each four-letter clue</button><span class="definition" id="four-letter-clue-tip" role="tooltip" hidden>For DISTRESS, the clues are DIST (first four), RESS (last four), DSRS (odd positions), and ITES (even positions). The control shows DISTRESS in full.</span></span> with its whole-word control.</p>
+      <div class="comparison-columns" id="pl-masks-summary">
+        <section aria-labelledby="halves">
+          <h4 id="halves">Halves <small>3 targets</small></h4>
+          <p class="control">Whole word <span>132 <span class="denominator">of 141</span></span> <span>(93.62%)</span></p>
+          <dl>
+            <div class="condition">
+              <dt><span class="condition-title"><span>First four</span> <span class="change increase" title="61% more recoveries than last four">+61%</span></span><span class="positions" aria-hidden="true">1234····</span></dt>
+              <dd><span class="result">50</span> <span class="denominator">of 141</span></dd>
+            </div>
+            <div class="condition">
+              <dt><span class="condition-title"><span>Last four</span> <span class="change decrease" title="38% fewer recoveries than first four">−38%</span></span><span class="positions" aria-hidden="true">····5678</span></dt>
+              <dd><span class="result">31</span> <span class="denominator">of 141</span></dd>
+            </div>
+          </dl>
+        </section>
+        <section aria-labelledby="alternating">
+          <h4 id="alternating">Alternating <small>4 targets</small></h4>
+          <p class="control">Whole word <span>177 <span class="denominator">of 188</span></span> <span>(94.15%)</span></p>
+          <dl>
+            <div class="condition">
+              <dt><span class="condition-title"><span>Odd<span class="position-label"> positions</span></span> <span class="change decrease" title="31% fewer recoveries than even positions">−31%</span></span><span class="positions" aria-hidden="true">1·3·5·7·</span></dt>
+              <dd><span class="result">09</span> <span class="denominator">of 188</span></dd>
+            </div>
+            <div class="condition">
+              <dt><span class="condition-title"><span>Even<span class="position-label"> positions</span></span> <span class="change increase" title="44% more recoveries than odd positions">+44%</span></span><span class="positions" aria-hidden="true">·2·4·6·8</span></dt>
+              <dd><span class="result">13</span> <span class="denominator">of 188</span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </article>
+  </div>
 </section>
 <noscript>Enable JavaScript to choose a word and inspect the recorded results.</noscript>
 </div>
 </div>
-<script src="play.js?v=2"></script>
+<script src="play.js?v=3"></script>
 </main><nav class="shell-end" aria-label="Case navigation"><span>CINCOG · Missing Letters</span><a class="shell-next" href="word-graphs.html">Word graphs</a></nav><footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
 </body></html>

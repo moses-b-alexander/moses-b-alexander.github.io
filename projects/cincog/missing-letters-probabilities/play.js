@@ -118,31 +118,30 @@
     button.addEventListener('click',() => showView(button.dataset.plView));
   }
 
-  function summary(host, rules, study, reference) {
-    const groups = new Map();
-    for (const row of records.rows.filter(row => row[2] === study)) {
-      const group = groups.get(row[5]) || {hits:0,n:0};
-      const vector = records.vectors[row[1]];
-      const winner = records.bank[row[7]][vector.indexOf(Math.max(...vector))];
-      group.hits += Number(winner === row[4]);
-      group.n += 1;
-      groups.set(row[5],group);
-    }
-    for (const [rule,label] of rules) {
-      const compared = groups.get(rule), baseline = groups.get(reference);
-      const points = 100*(compared.hits/compared.n - baseline.hits/baseline.n);
-      const item=document.createElement('div');
-      const term=document.createElement('dt'), value=document.createElement('dd'), delta=document.createElement('small');
-      term.textContent=label;
-      value.append(baseline.hits + ' → ' + compared.hits + ' of ' + compared.n + ' ');
-      delta.textContent = '(' + (points < 0 ? '−' : '+') + Math.abs(points).toFixed(2) + ' pp)';
-      value.append(delta);
-      item.append(term,value);
-      host.append(item);
-    }
+  const studies = root.querySelector('.pl-studies');
+  const definitions = studies.querySelectorAll('.definition');
+  function showDefinition(active) {
+    for (const definition of definitions) definition.hidden = definition !== active;
   }
-  summary(el('deletion-summary'),[['shown','Hidden to shown']],1,'hidden');
-  summary(el('masks-summary'),[['first','Whole to first four'],['last','Whole to last four']],2,'whole');
-  summary(el('masks-summary'),[['odd','Whole to odd'],['even','Whole to even']],3,'whole');
+  for (const term of studies.querySelectorAll('.term')) {
+    const definition = document.getElementById(term.getAttribute('aria-describedby'));
+    const show = () => showDefinition(definition);
+    const hide = () => { definition.hidden = true; };
+    term.parentElement.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') show();
+    });
+    term.parentElement.addEventListener('pointerleave', () => {
+      if (!term.matches(':focus-visible')) hide();
+    });
+    term.addEventListener('focus', show);
+    term.addEventListener('blur', hide);
+    term.addEventListener('click', show);
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.term-wrap')) showDefinition(null);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') showDefinition(null);
+  });
   reset();
 })();
