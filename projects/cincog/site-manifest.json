@@ -108,7 +108,7 @@
     },
     {
       "path": "missing-letters-probabilities/methods.html",
-      "sha256": "c088d0709af1a563cb10c958c4c62cdd8884df169e63e20b20aef4866ec9a089",
+      "sha256": "b53aa0520990d3e127cd7122913e5023016ce75f26b944ba4dd006ee3d533f3f",
       "bytes": 8375
     },
     {
@@ -138,8 +138,8 @@
     },
     {
       "path": "missing-letters-probabilities/routes.css",
-      "sha256": "609f651c6683e9550949abb960c82111002f932ba1780de2ac643bf482fbc88c",
-      "bytes": 2982
+      "sha256": "bad43f3a82c4d7ed319447f5985d4b0aeb1dbef9fc8132843c289c9e0cae7923",
+      "bytes": 2980
     },
     {
       "path": "missing-letters-probabilities/word-graphs.css",

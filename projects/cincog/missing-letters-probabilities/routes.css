@@ -27,6 +27,6 @@ pre,code,kbd{font-family:var(--mono)} [hidden]{display:none!important}
 .methods table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.methods th,.methods td{text-align:left;padding:.55rem .65rem;border-bottom:1px solid var(--line)}.methods thead{background:var(--surface)}.methods .scroll{overflow-x:auto}
 .methods .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.8rem}.specs div{border-left:3px solid var(--accent);padding-left:.7rem}.specs dt,.methods small{font-size:.87rem;color:var(--muted)}.specs dd{margin:0;font-size:1.2rem;font-weight:650}
 .download-list{display:flex;gap:.65rem 1.35rem;flex-wrap:wrap}.methods details{margin-top:1rem}.methods summary{font-weight:650}.methods pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow:auto;background:var(--surface);padding:1rem;border:1px solid var(--line)}
-#receipt-role-note small{font-size:.8125rem}
+#receipt-role-note small{font-size:.75rem}
 .methods label select{border:1px solid var(--control-border);padding:.4rem .55rem;border-radius:.3rem}.methods #receipt-link{display:inline-block;margin:.6rem 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
