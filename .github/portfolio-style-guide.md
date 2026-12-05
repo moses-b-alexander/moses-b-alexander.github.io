@@ -19,7 +19,7 @@ The global header reads **Home · Projects · Miscellaneous**, with Theme and Fo
 
 | Destination, in navigation order | Entry and related routes |
 | --- | --- |
-| Home | `/index.html`. The page heading is **About Me**. |
+| Home | `/index.html`. The page heading is **Moses B. Alexander**. The tab and navigation link say **Home**. |
 | Air Pollution Forecasting | `/projects/air-pollution-forecasting/index.html`. Findings, Inside a forecast, Model scores and Sources share one document. |
 | Football Play Generation | `/projects/football-play-generation/index.html` and its sibling `design.html`. Both tabs say **Football Play Generation**. |
 | Missing Letters Probabilities | The menu opens `/projects/cincog/missing-letters-probabilities/index.html`. The project overview lives at `/projects/cincog/index.html`. The overview and all five case pages use **Missing Letters Probabilities** as their tab title. |
@@ -36,7 +36,7 @@ Link to each landing’s explicit `index.html`. Home uses its full public URL as
 
 ## Voice, Home and Miscellaneous
 
-Home uses first person. Under **About Me**, keep the working-preference, experience and education lines brief. In **GPT-6 Astra & Sol**, bold and underline the two model names, with the ampersand in regular text. Set *B.S.*, *M.S.* and *D.Eng.* in italics at the surrounding weight, size and color. Use W&M, GWU and AI & ML. Allow the education line to wrap on mobile and use the compact subject wording on narrow laptops. **Stuff I Did** gives each project a single verb-led link without a terminal period. [Home](../index.html) · [Responsive Home styles](../assets/portfolio/site.css)
+Home uses first person. Set the name heading slightly smaller than a project title. Follow it with brief lines on working preferences, experience and education. In **GPT-6 Astra & Sol**, bold and underline the two model names, with the ampersand in regular text. Set *B.S.*, *M.S.* and *D.Eng.* in italics at the surrounding weight, size and color. Use W&M, GWU and AI & ML. Allow the education line to wrap on mobile and use the compact subject wording on narrow laptops. **What I've Done** gives each project a single verb-led link without a terminal period. [Home](../index.html) · [Responsive Home styles](../assets/portfolio/site.css)
 
 The contact instruction has no visible subheading or terminal period. Leave space before **Copy prompt**. Success reads **Prompt copied**, followed by a straight checkmark with a 9px gap at the default size and a 2px upward adjustment. Announce it as a status and clear it after five seconds. Preserve the selectable prompt fallback and no-script directions. [Copy interaction](../assets/portfolio/contact.js)
 
