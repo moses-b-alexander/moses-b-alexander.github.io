@@ -30,6 +30,8 @@ p.project-blurb {
 .global-header :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .global-links a, .global-links .project-toggle { text-underline-offset: .23em; }
 .global-bar {
+  --nav-gap: calc(clamp(.7rem, 1.35vw, 1.1rem) + 4px);
+  --appearance-gap: calc(1.5 * var(--nav-gap));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -41,7 +43,7 @@ p.project-blurb {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 0 calc(clamp(.7rem, 1.35vw, 1.1rem) + 4px);
+  gap: 0 var(--nav-gap);
   font-size: .95rem;
 }
 .project-navigation, .project-links { display: contents; }
@@ -101,16 +103,16 @@ p.project-blurb {
 }
 .global-bar .appearance-controls {
   margin-block: .4rem;
-  /* Grow the gap toward the font selector, including when the controls wrap below the nav. */
-  margin-inline-start: -.25rem;
+  /* Keep the theme button anchored when the controls wrap below the nav. */
+  margin-inline-start: calc(1rem - var(--appearance-gap));
 }
 .global-bar .appearance-controls:not(:has(> :not([hidden]))) { display: none; }
 
 .appearance-controls {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex-wrap: wrap;
-  gap: .5rem 1.25rem;
+  gap: .5rem var(--appearance-gap);
 }
 .theme-controls { display: inline-flex; }
 .theme-controls .theme-toggle {
