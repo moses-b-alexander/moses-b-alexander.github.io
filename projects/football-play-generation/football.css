@@ -36,6 +36,9 @@
   border: 1px solid var(--control-border);
   border-radius: .375rem;
 }
+#sample-select, #sample-select option { font-variant-numeric: lining-nums tabular-nums; }
+/* Native option menus can ignore figure styles. These serif faces have lining digits by default. */
+:root[data-font="serif"] #sample-select { font-family: Cambria, "Times New Roman", Times, serif; }
 .football button { cursor: pointer; }
 .football button:disabled { cursor: default; opacity: .65; }
 .reward-toggle { display: inline-flex; }
