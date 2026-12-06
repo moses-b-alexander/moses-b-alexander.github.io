@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="../assets/portfolio/site.css?v=3">
   <link rel="stylesheet" href="../assets/portfolio/footer.css">
   <link rel="stylesheet" href="examples.css?v=3">
-  <link rel="stylesheet" href="../assets/portfolio/appearance.css?v=7">
+  <link rel="stylesheet" href="../assets/portfolio/appearance.css?v=8">
   <link id="dark-palette" rel="stylesheet" href="../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
-  <script src="../assets/portfolio/appearance.js?v=6"></script>
+  <script src="../assets/portfolio/appearance.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="/miscellaneous/index.html#main">Skip to content</a>
@@ -30,11 +30,12 @@
         <a href="/miscellaneous/index.html" aria-current="page">Miscellaneous</a>
       </nav>
       <div class="appearance-controls" role="group" aria-label="Appearance">
-        <label id="theme-control" hidden>Theme
-          <select id="theme">
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
-        </label>
+        <div class="theme-controls" id="theme-control" role="group" aria-label="Theme" hidden>
+          <button type="button" id="theme" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+            <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1a9 9 0 1 0 10 10Z"/></svg>
+          </button>
+        </div>
         <label id="font-control" hidden>Font
           <select id="font">
             <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>

@@ -100,7 +100,7 @@ p.project-blurb {
   font-weight: 700;
 }
 .global-bar .appearance-controls { margin-block: .4rem; }
-.global-bar .appearance-controls:not(:has(label:not([hidden]))) { display: none; }
+.global-bar .appearance-controls:not(:has(> :not([hidden]))) { display: none; }
 
 .appearance-controls {
   display: flex;
@@ -115,6 +115,24 @@ p.project-blurb {
   color: var(--muted);
   font-size: .875rem;
 }
+.theme-controls { display: inline-flex; }
+.theme-controls .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--control-border, #738690);
+  border-radius: .375rem;
+  color: var(--ink);
+  background: var(--panel);
+  font: inherit;
+  cursor: pointer;
+}
+.theme-controls .theme-toggle:hover { background: var(--tint, var(--surface)); }
+.theme-toggle .theme-sun, .theme-toggle[aria-pressed="true"] .theme-moon { display: none; }
+.theme-toggle[aria-pressed="true"] .theme-sun { display: block; }
 .appearance-controls [hidden] { display: none; }
 .appearance-controls select {
   min-height: 2.5rem;

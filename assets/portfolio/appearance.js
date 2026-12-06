@@ -18,30 +18,46 @@
   }
   const palette = document.getElementById('dark-palette');
   const systemMedia = palette.media;
-  const settings = [
-    {
-      id: 'theme', key: 'cincog-experiments.theme', defaultValue: 'system', choices: ['system', 'light', 'dark'],
-      apply(value) {
-        const media = { system: systemMedia, light: 'not all', dark: 'screen' };
-        palette.media = media[value];
-      }
-    },
-    {
-      id: 'font', key: 'cincog-experiments.font', defaultValue: 'serif', choices: ['serif', 'system', 'mono'],
-      apply(value) { document.documentElement.dataset.font = value; }
-    }
-  ];
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const themeKey = 'cincog-experiments.theme';
+  const fontKey = 'cincog-experiments.font';
+  let theme = 'system';
+  let font = 'serif';
+
+  function isDark() {
+    return theme === 'dark' || (theme === 'system' && systemDark.matches);
+  }
+
+  function applyTheme() {
+    const media = { system: systemMedia, light: 'not all', dark: 'screen' };
+    palette.media = media[theme];
+    const toggle = document.getElementById('theme');
+    if (!toggle) return; // The palette is set in the head before the header exists.
+    toggle.setAttribute('aria-pressed', String(isDark()));
+  }
+
+  function applyFont() {
+    document.documentElement.dataset.font = font;
+    const select = document.getElementById('font');
+    if (select) select.value = font;
+  }
+
+  function saveChoice(key, value, defaultValue) {
+    try {
+      if (value === defaultValue) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch { /* Keep the current page usable when storage is unavailable. */ }
+  }
 
   function restore() {
-    for (const setting of settings) {
-      let stored;
-      try { stored = localStorage.getItem(setting.key); }
-      catch { continue; } // The native defaults and in-page controls also work offline.
-      const value = setting.choices.includes(stored) ? stored : setting.defaultValue;
-      setting.apply(value);
-      const select = document.getElementById(setting.id);
-      if (select) select.value = value;
-    }
+    try {
+      const savedTheme = localStorage.getItem(themeKey);
+      const savedFont = localStorage.getItem(fontKey);
+      theme = ['light', 'dark'].includes(savedTheme) ? savedTheme : 'system';
+      font = ['system', 'mono'].includes(savedFont) ? savedFont : 'serif';
+    } catch { /* Use the choices held in memory for this page. */ }
+    applyTheme();
+    applyFont();
   }
 
   function enableProjectMenu() {
@@ -69,22 +85,26 @@
   restore(); // Runs in the head before either page renders.
   document.addEventListener('DOMContentLoaded', () => {
     enableProjectMenu();
-    for (const setting of settings) {
-      const select = document.getElementById(setting.id);
-      if (!select) continue; // A cached Cincog header can have just the theme control.
-      document.getElementById(setting.id + '-control').hidden = false;
-      select.addEventListener('change', () => {
-        setting.apply(select.value);
-        try {
-          if (select.value === setting.defaultValue) localStorage.removeItem(setting.key);
-          else localStorage.setItem(setting.key, select.value);
-        } catch { /* The choice still applies to this page. */ }
-      });
-    }
     restore();
+    document.getElementById('theme').addEventListener('click', () => {
+      const nextDark = !isDark();
+      if (nextDark === systemDark.matches) theme = 'system';
+      else theme = nextDark ? 'dark' : 'light';
+      applyTheme();
+      saveChoice(themeKey, theme, 'system');
+    });
+    const select = document.getElementById('font');
+    select.addEventListener('change', () => {
+      font = select.value;
+      applyFont();
+      saveChoice(fontKey, font, 'serif');
+    });
+    document.getElementById('theme-control').hidden = false;
+    document.getElementById('font-control').hidden = false;
   });
+  systemDark.addEventListener('change', applyTheme);
   window.addEventListener('storage', event => {
-    if (event.key === null || settings.some(setting => setting.key === event.key)) restore();
+    if (event.key === null || event.key === themeKey || event.key === fontKey) restore();
   });
   window.addEventListener('pageshow', () => {
     // History traversal can restore native select values after pageshow.
