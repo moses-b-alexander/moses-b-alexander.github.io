@@ -75,6 +75,24 @@
 .coefficients caption { text-align: left; padding: 0 0 .5rem; color: var(--muted); }
 .coefficients th, .coefficients td { text-align: right; padding: .38rem .55rem; border-bottom: 1px solid var(--line); }
 .coefficients th:first-child { text-align: left; }
+#distributions { container-type: inline-size; }
+#distributions .coefficient-scroll + .coefficient-scroll { margin-top: 1.35rem; }
+.distribution-table { width: 100%; font-variant-numeric: lining-nums tabular-nums; }
+.distribution-table caption { color: var(--ink); font-weight: 650; }
+.distribution-table th[scope="colgroup"] { text-align: center; }
+.distribution-table thead tr + tr th { text-align: right; }
+.distribution-table td { white-space: nowrap; }
+.distribution-sd { display: block; color: var(--muted); }
+.distribution-table tbody th, .distribution-table thead th[rowspan] {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+}
+.distribution-table colgroup + colgroup { border-inline-start: 1px solid var(--line); }
+.distribution-scroll-hint { display: none; }
+@container (max-width: 34rem) {
+  .distribution-scroll-hint { display: block; }
+}
 @media (max-width: 36rem) {
   .model-facts { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
   .model-facts dd + dt { margin-top: .65rem; }
