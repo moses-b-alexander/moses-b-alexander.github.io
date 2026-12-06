@@ -17,15 +17,15 @@
     for (const cell of cells) {
       const difference = compare.checked && cell.getAttribute('data-diff-' + choice.value);
       const [mean, sd] = difference ? difference.split(' ') : cell.dataset[choice.value].split(' ± ');
-      cell.firstChild.nodeValue = (difference ? 'Δmean ' : '') + mean + ' ';
-      cell.querySelector('.distribution-sd').textContent = (difference ? 'ΔSD ' : '± ') + sd;
+      cell.firstChild.nodeValue = mean + ' ';
+      cell.querySelector('.distribution-sd').textContent = difference ? sd : '± ' + sd;
     }
     range.textContent = choice.dataset.range;
   }
 
   function showComparison() {
     reading.textContent = compare.checked
-      ? 'Training shows mean ± SD. The model columns show model minus training for the mean (Δmean) and standard deviation (ΔSD). A positive ΔSD means more variation in the model.'
+      ? 'Training shows mean ± SD. Yardage and Role show model minus training, with the mean difference on top and the SD difference below.'
       : rawReading;
     render();
   }
