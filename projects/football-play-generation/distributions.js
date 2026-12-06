@@ -25,7 +25,7 @@
 
   function showComparison() {
     reading.textContent = compare.checked
-      ? 'Training shows mean ± SD. Yardage and Role show model minus training, with the mean difference on top and the SD difference below.'
+      ? 'Training shows mean ± SD. Yardage and Role show model minus training for the mean (top) and SD (bottom).'
       : rawReading;
     render();
   }
