@@ -15,7 +15,7 @@ For a new project, choose a short menu name (aim for three descriptive words), a
 
 ## Navigation and URLs
 
-The global header reads **Home · Projects · Miscellaneous**, with Theme and Font at the other end. The menu is present in each HTML file. Copy the skip link, header, controls and relevant head markup together. The static project anchors work with JavaScript off. The shared script reveals the Projects button, manages `aria-expanded`, dismisses the menu on outside click or focus exit, and returns focus to the button on Escape. Mark the active global link with `aria-current="page"` on its landing and `"location"` on its other views. Use the top-level destination as the browser tab title throughout a project. [Header markup](../index.html) · [Menu and preferences](../assets/portfolio/appearance.js)
+The global header reads **Home · Projects · Miscellaneous**, with the font selector followed by the theme button at the other end. Keep both controls in this order for keyboard navigation, with the theme button at the outer edge of the group. The menu is present in each HTML file. Copy the skip link, header, controls and relevant head markup together. The static project anchors work with JavaScript off. The shared script reveals the Projects button, manages `aria-expanded`, dismisses the menu on outside click or focus exit, and returns focus to the button on Escape. Mark the active global link with `aria-current="page"` on its landing and `"location"` on its other views. Use the top-level destination as the browser tab title throughout a project. [Header markup](../index.html) · [Menu and preferences](../assets/portfolio/appearance.js)
 
 | Destination, in navigation order | Entry and related routes |
 | --- | --- |
