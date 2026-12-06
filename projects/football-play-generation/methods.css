@@ -85,6 +85,9 @@
 .distribution-window legend { padding: 0; margin-bottom: .3rem; font-size: .875rem; font-weight: 650; }
 .window-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .9rem; }
 .window-range { color: var(--muted); font-size: .875rem; font-variant-numeric: lining-nums tabular-nums; }
+.distribution-comparison { cursor: pointer; }
+.distribution-comparison input { margin: 0 .25rem 0 0; accent-color: var(--accent); }
+#distributions #distribution-reading { margin-top: .35rem; }
 .window-choices { display: inline-flex; }
 .window-choices label { position: relative; cursor: pointer; }
 .window-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
