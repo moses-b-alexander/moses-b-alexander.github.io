@@ -43,8 +43,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "e707c62e53d75dbafcb708ff1cdd1552bfdcca4379c82026f3517917a6643fc9",
-      "bytes": 10189
+      "sha256": "d41910c6e6a9103bdaf4d3c44cc5a51ef539848c2777a208cf083b5a5033ca83",
+      "bytes": 10150
     },
     {
       "path": "missing-letters-probabilities/atlas.css",
@@ -73,8 +73,8 @@
     },
     {
       "path": "missing-letters-probabilities/checkpoint-atlas.html",
-      "sha256": "9d2e71fea845b80cc883cee294e276d67e8f61ec301d7988f5085fa8240e33ea",
-      "bytes": 7554
+      "sha256": "a3b398641c22889086136d5546bd467747c12b8e2f9435e96a7708d6bf9d193c",
+      "bytes": 7515
     },
     {
       "path": "missing-letters-probabilities/evidence/checksums.txt",
@@ -98,8 +98,8 @@
     },
     {
       "path": "missing-letters-probabilities/index.html",
-      "sha256": "54acca9dfd38347fd1afe77164fd8ffb3b31948337e410b3c26a4ffaec1ad2a1",
-      "bytes": 11463
+      "sha256": "5e8dafd0712cf7405aef7030e9c1c9c126636aa545518eb8265c4a13a7628c33",
+      "bytes": 11424
     },
     {
       "path": "missing-letters-probabilities/lab-records.js",
@@ -108,8 +108,8 @@
     },
     {
       "path": "missing-letters-probabilities/methods.html",
-      "sha256": "4e8fe199b165a597e1f149cde3a24712e203bc70987cf4fbd9f53ff1c1e9e963",
-      "bytes": 8983
+      "sha256": "2b446fe71d3376a7bc2748d6df0f450129dc9ec9fd107e155a65780849102ac1",
+      "bytes": 8944
     },
     {
       "path": "missing-letters-probabilities/palette.css",
@@ -128,8 +128,8 @@
     },
     {
       "path": "missing-letters-probabilities/probability-bench.html",
-      "sha256": "f3eec0637eb2e2074086b31f007ed2094d980444fb77a7918cda78e0914f499e",
-      "bytes": 8809
+      "sha256": "6ef3e07321c6225add07c552023bd5f5ae3e19b170e4d3082ef3196ae181ca96",
+      "bytes": 8770
     },
     {
       "path": "missing-letters-probabilities/receipts.js",
@@ -148,8 +148,8 @@
     },
     {
       "path": "missing-letters-probabilities/word-graphs.html",
-      "sha256": "116a7312f5950b4dae35421881f9bdb91dc4383f16abad0e44348a1e5ac40142",
-      "bytes": 7972
+      "sha256": "c4511c62b1b0db1d3a2d1135a9129a49d1a5a5f49f76db2a958651f5669bd282",
+      "bytes": 7933
     },
     {
       "path": "styles.css",

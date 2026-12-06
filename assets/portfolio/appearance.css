@@ -108,13 +108,6 @@ p.project-blurb {
   flex-wrap: wrap;
   gap: .5rem 1rem;
 }
-.appearance-controls label {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  color: var(--muted);
-  font-size: .875rem;
-}
 .theme-controls { display: inline-flex; }
 .theme-controls .theme-toggle {
   display: inline-flex;
@@ -142,6 +135,7 @@ p.project-blurb {
   border: 1px solid var(--control-border, #738690);
   border-radius: .375rem;
   font: inherit;
+  font-size: .875rem;
 }
 @media (max-width: 62rem) {
   .global-links a, .project-toggle { min-height: 2.75rem; }

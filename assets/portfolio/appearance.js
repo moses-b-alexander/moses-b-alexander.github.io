@@ -100,7 +100,7 @@
       saveChoice(fontKey, font, 'serif');
     });
     document.getElementById('theme-control').hidden = false;
-    document.getElementById('font-control').hidden = false;
+    select.hidden = false;
   });
   systemDark.addEventListener('change', applyTheme);
   window.addEventListener('storage', event => {

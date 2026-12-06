@@ -14,9 +14,9 @@
     }
   </script>
   <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=8">
+  <link rel="stylesheet" href="/assets/portfolio/appearance.css?v=9">
   <link id="dark-palette" rel="stylesheet" href="dark.css" media="screen and (prefers-color-scheme: dark)">
-  <script src="/assets/portfolio/appearance.js?v=7"></script>
+  <script src="/assets/portfolio/appearance.js?v=8"></script>
   <style>
     .home-intro, .home-case, .planned-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:clamp(2rem,5vw,5rem); }
     .home-intro { padding-block:clamp(3rem,7vw,6rem); align-items:center; }
@@ -83,11 +83,9 @@
           <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1a9 9 0 1 0 10 10Z"/></svg>
         </button>
       </div>
-      <label id="font-control" hidden>Font
-        <select id="font">
-          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
-        </select>
-      </label>
+      <select id="font" aria-label="Font" hidden>
+        <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+      </select>
     </div>
   </div>
 </header>
