@@ -99,14 +99,18 @@ p.project-blurb {
   border-bottom-color: var(--teal, var(--p));
   font-weight: 700;
 }
-.global-bar .appearance-controls { margin-block: .4rem; }
+.global-bar .appearance-controls {
+  margin-block: .4rem;
+  /* Grow the gap toward the font selector, including when the controls wrap below the nav. */
+  margin-inline-start: -.25rem;
+}
 .global-bar .appearance-controls:not(:has(> :not([hidden]))) { display: none; }
 
 .appearance-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .5rem 1rem;
+  gap: .5rem 1.25rem;
 }
 .theme-controls { display: inline-flex; }
 .theme-controls .theme-toggle {
