@@ -64,9 +64,9 @@
       <h2 id="model-card">Model card</h2>
       <div class="body findings">
         <dl class="model-facts">
-          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. The yardage reward uses the recorded gain for the full play, which cannot be computed from player states in the three-second window. The role reward is computed directly from those in-window player states using each role’s movement and spacing.</dd>
+          <dt>Models</dt><dd>Two generative flow networks (GFlowNets) generate player movement. The yardage reward uses the recorded gain for the full play, which cannot be computed from player states in the 3-second window. The role reward is computed directly from those in-window player states using each role’s movement and spacing.</dd>
           <dt>Inputs</dt><dd>Each player’s measured field position (x, y), role and incoming motion, plus the pre-snap game situation.</dd>
-          <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 Hz</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
+          <dt>Output</dt><dd>From the measured formation, both models generate <strong>90 steps at 30 frames per second</strong> for all 22 players. The football and pass release are outside the models’ outputs.</dd>
           <dt>Intended use</dt><dd>Compare possible openings of <strong>New England Patriots</strong> pass plays with <strong>Tom Brady</strong> at quarterback.</dd>
           <dt>Observed limitation</dt><dd>During the final second, <strong>Tom Brady</strong> moved 0.42 yards sideways on average across the eight plays. The yardage model moved him 1.76 yards and the role model 1.74.</dd>
         </dl>
@@ -219,7 +219,7 @@
         <details class="method-detail" id="distributions">
           <summary>Distributions</summary>
           <p>Compare 74 recorded training plays with 64 continuations from each model (8 samples for each of 8 held-out snaps). Each cell shows the mean ± one population standard deviation across player steps for that role.</p>
-          <p>Positive <var>x</var> points downfield for the offense. A larger |<var>y</var>| means farther to either side of the snap point. In the tables, <var>dy</var> is the signed sideways step per frame. At 30 frames per second, velocity is 30 times the displacement per frame. Acceleration is 30 times the change in velocity between frames.</p>
+          <p>Positive <var>x</var> points downfield for the offense. A larger |<var>y</var>| means farther to either side of the snap point (negative to the offense’s left, positive to its right). In the tables, <var>dy</var> is the signed sideways step per frame. At 30 frames per second, velocity is 30 times the displacement per frame. Acceleration is 30 times the change in velocity between frames.</p>
           <p class="source-note distribution-scroll-hint">Scroll each table sideways to see both axes.</p>
           <div class="coefficient-scroll" role="region" aria-labelledby="displacement-caption" tabindex="0">
             <table class="coefficients distribution-table"><caption id="displacement-caption">Displacement per frame (yd)</caption>
