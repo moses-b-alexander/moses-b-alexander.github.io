@@ -41,7 +41,7 @@ p.project-blurb {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 0 clamp(.7rem, 1.35vw, 1.1rem);
+  gap: 0 calc(clamp(.7rem, 1.35vw, 1.1rem) + 4px);
   font-size: .95rem;
 }
 .project-navigation, .project-links { display: contents; }
