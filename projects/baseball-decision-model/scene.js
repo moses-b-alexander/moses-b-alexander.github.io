@@ -1,0 +1,516 @@
+// Projection and drawing only. Every view consumes the same world-space samples.
+(() => {
+  "use strict";
+  const Lab = globalThis.FlightLab, P = Lab.physics;
+  const colors = {ball:"#ffba59", bat:"#55dce1", forecast:"#c9aeff"};
+  const rad = Math.PI/180, tau = Math.PI*2;
+  const mix = (a,b,f) => a.map((v,i)=>v+(b[i]-v)*f);
+  const clamp = (a,lo,hi) => Math.max(lo,Math.min(a,hi));
+  const samples = (n,fn) => Array.from({length:n+1},(_,i)=>fn(i/n));
+  const views = { "3d":[24,23], catcher:[0,0], side:[90,0], top:[0,90], full:[90,0], mound:[38,31] };
+
+  function createSurface(canvas) {
+    const c=canvas.getContext("2d");
+    const w=canvas.clientWidth, h=canvas.clientHeight, d=globalThis.window?.devicePixelRatio||1;
+    const style=globalThis.getComputedStyle?.(canvas);
+    const fontFamily=style?.fontFamily || "system-ui, sans-serif";
+    if (canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)) {
+      canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
+    }
+    c.setTransform(d,0,0,d,0,0);
+    c.clearRect(0,0,w,h);
+    c.lineJoin="round"; c.lineCap="round"; c.textBaseline="middle";
+    c.font="12px "+fontFamily;
+    function line(pts,color,width=1,dash=[]) {
+      c.beginPath(); c.setLineDash(dash);
+      for (const pt of pts) c.lineTo(pt[0],pt[1]);
+      c.strokeStyle=color;c.lineWidth=width;c.stroke();c.setLineDash([]);
+    }
+    function fill(pts,color) {
+      c.beginPath();for (const pt of pts) c.lineTo(pt[0],pt[1]);
+      c.closePath();c.fillStyle=color;c.fill();
+    }
+    function circle([x,y],radius,color,stroke,size=1) {
+      c.beginPath();c.arc(x,y,radius,0,tau);
+      if(color){c.fillStyle=color;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=size;c.stroke();}
+    }
+    function text(str,[x,y],color,align="center"){
+      c.fillStyle=color;c.textAlign=align;c.fillText(str,x,y);
+    }
+    return {c,w,h,line,fill,circle,text,style,fontFamily};
+  }
+
+  // Orthographic projection preserves distances in the selected viewing plane.
+  // The oblique view widens smoothly to follow the approach during playback.
+  function project(camera,w,h,focus,hand) {
+    const {yaw,tilt,view,zoom}=camera;
+    const a=yaw*rad, b=tilt*rad, cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b);
+    const full=view==="full", top=view==="top", oblique=view==="3d";
+    const origin=full?[0,333,37]:[0,top?2:0,top?0:27];
+    const center=[w*(oblique&&w>500?(hand==="R"?.54:.46):.5),h*(top?.5:oblique?.49:.52)];
+    const flatten=([x,y,z])=>{
+      x-=origin[0]; y-=origin[1]; z-=origin[2];
+      return [x*cx+y*sx,(x*sx-y*cx)*sy-z*cy];
+    };
+    let k=full?Math.min((w-40)/828,(h-120)/110):
+      Math.min(w/(top?155:oblique?112:88),(h-55)/(top?102:oblique?64:55));
+    if (oblique&&focus) {
+      // Keep part of the approach in frame so the ball moves even as the
+      // camera closes in. Fit only to the visible forecast in perception mode.
+      const [u,v]=flatten(focus);
+      const margin=.66+.34*clamp(focus[1]/P.release[1],0,1);
+      k=Math.min(k,margin*(u<0?center[0]-32:w-center[0]-32)/(Math.abs(u)+1),
+            margin*(v<0?center[1]-74:h-center[1]-55)/(Math.abs(v)+1));
+    }
+    k*=zoom;
+    function pos(p) {
+      const [u,v]=flatten(p);
+      return [center[0]+u*k,center[1]+v*k];
+    }
+    return {pos,k};
+  }
+
+  function traceEnd(p,swing) {
+    return swing.interceptY<0?p.cross(swing.interceptY):p.plateTime;
+  }
+
+  // A second orthographic projection exposes the lateral component that is
+  // invisible in the side elevation. Both projections use the same inch scale.
+  function overhead(ctx,pos,k,model,time) {
+    const {w,h,c,line,fill,circle,text}=ctx;
+    const {showActual,flight,swing,forecast,cue}=model;
+    const mid=h*(w<490?.735:.765);
+    const point=([x,y])=>[pos([0,y,0])[0],mid+x*k];
+    const plate=point([0,0]),rubber=point([0,P.pitchingPlateY]);
+    const shape=(points,color)=>fill(points.map(point),color);
+    const hw=P.mound.halfWidth,y=P.pitchingPlateY;
+    line([plate,rubber],"#dbe7d85c",1,[4,4]);
+    shape([[-hw,y],[hw,y],[hw,y+6],[-hw,y+6]],"#dce5d6");
+    shape([[-8.5,8.5],[8.5,8.5],[8.5,0],[0,-8.5],[-8.5,0]],"#cbe2db");
+    for(const dy of [-1,1]){
+      const [x,t]=point([swing.stance.x,swing.stance.y+dy*P.box.halfStride]);
+      line([[x,t-5*k],[x,t+5*k]],"#8bdbcd",Math.max(2,k*3));
+    }
+    function path(p,color,width) {
+      const end=traceEnd(p,swing);
+      line(samples(50,f=>point(p.at(f*end))),color,width);
+      circle(point(p.release),2.3,color);
+      if(time<=end)circle(point(p.at(time)),3,color,"#f4f4ed");
+    }
+    if(forecast){
+      for(const p of forecast.paths){
+        c.globalAlpha=.24*Math.sqrt(p.weight*19);
+        path(p,colors.forecast,1);
+      }
+      c.globalAlpha=1;
+      path(forecast.paths[0],colors.forecast,1.5);
+      for(const sample of cue)circle(point(sample.pos),2,"#1a3334","#fcfff9");
+    }
+    if(showActual){
+      const [x,t]=point([model.params.rubberX,y+3]);
+      circle([x,t],3.2,colors.ball,"#173831");
+      line([[x,t],point(flight.release)],"#ffc87999",1,[3,4]);
+      path(flight,colors.ball,2);
+    }
+    const pose=swing.at(time);
+    line([point(pose.knob),point(pose.tip)],"#55dce1",Math.max(2,k*2));
+    text("Top",[w<520?8:16,mid],"#b8dcd4","left");
+    text("Side",[w<520?8:16,pos([0,0,46])[1]],"#b8dcd4","left");
+  }
+
+  function drawStance(ctx,pos,k,feet) {
+    const {x,y,sign}=feet, span=P.box.halfStride;
+    const at=(dx,dy)=>pos([x-sign*dx,y+dy,0]);
+    ctx.line([at(0,-span),at(0,span)],"#83e7dc99",1,[3,4]);
+    const sole=[[-5.5,-.7],[-4.8,-1.7],[-2,-1.7],[.6,-2.15],[3.4,-2.1],
+      [5,-1.6],[5.5,0],[5,1.6],[3.5,2.2],[.4,2.1],[-2,1.5],[-4.8,1.55],[-5.5,.7],[-5.5,-.7]];
+    for(const foot of [-1,1]){
+      const shoe=(u,v)=>at(u,foot*(span+v+.14*u));
+      const shape=sole.map(([u,v])=>shoe(u,v));
+      ctx.fill(shape,"#23726f");
+      ctx.line(shape,"#a4e8db",Math.max(1,k*.2));
+      if(k>2.2)for(const d of [-1,.25,1.5])ctx.line([shoe(d,-1),shoe(d,1)],"#c4f5e1",1);
+    }
+  }
+
+  function drawBall(ctx,point,radius,ms) {
+    const {circle,c}=ctx;
+    const [x,y]=point, r=Math.max(3.8,radius);
+    c.save();c.translate(x,y);c.rotate(ms*.067);
+    const g=c.createRadialGradient(-.25*r,-.35*r,.04*r,0,0,r);
+    g.addColorStop(0,"#ffffff");g.addColorStop(.65,"#fff9e7");g.addColorStop(1,"#bcb3a3");
+    c.shadowColor="#01171699";c.shadowBlur=4;c.shadowOffsetY=2;
+    circle([0,0],r,g);c.shadowBlur=0;c.shadowOffsetY=0;
+    if (r>5) {
+      c.clip();
+      for(const side of [-1,1]){
+        const curve=samples(18,f=>[side*r*(.34+2.6*(f-.5)**2),r*(f-.5)*1.92]);
+        ctx.line(curve,"#ae4b3b",Math.max(.7,r*.058));
+        for(let i=1;i<18;i+=2){
+          const [u,v]=curve[i], d=r*.11;
+          ctx.line([[u-d,v-d*.44],[u+d,v+d*.44]],"#a52f23",Math.max(.65,r*.057));
+        }
+      }
+    }
+    c.restore();
+  }
+
+  function drawBat(ctx,pos,k,bat) {
+    const {c,fill,line}=ctx;
+    const [x,y]=pos(bat.knob),tip=pos(bat.tip);
+    const length=Math.hypot(tip[0]-x,tip[1]-y);
+    const projected=Math.sqrt(Math.max(0,1-(length/(P.batLength*k))**2));
+    const radius=f=>P.batRadius(f)*k;
+    c.save(); c.translate(x,y); c.rotate(Math.atan2(tip[1]-y,tip[0]-x));
+    const wood=c.createLinearGradient(0,-1.3*k,0,1.3*k);
+    [[0,"#bf874a"],[.17,"#f1c589"],[.35,"#ffe3b7"],[.57,"#eab87b"],[.82,"#a96c34"],[1,"#774625"]]
+      .forEach(([t,color])=>wood.addColorStop(t,color));
+    function band(from,to,paint) {
+      const side=samples(55,t=>from+t*(to-from));
+      fill([...side.map(f=>[length*f,-radius(f)]),...side.reverse().map(f=>[length*f,radius(f)])],paint);
+    }
+    c.shadowColor="#02191588";c.shadowBlur=5;c.shadowOffsetY=3;
+    band(0,1,wood);c.shadowBlur=0;c.shadowOffsetY=0;
+    const leather=c.createLinearGradient(0,-k,0,k);
+    leather.addColorStop(0,"#172828"); leather.addColorStop(.35,"#596465"); leather.addColorStop(.65,"#263534"); leather.addColorStop(1,"#142727");
+    band(.03,.31,leather);
+    for(let f=.045;f<.30;f+=.025) line([[length*f,-radius(f)],[length*(f+.012),radius(f)]],"#bac1ad55",.65);
+    for(const f of [.31,.327,.652,.675])band(f,f+.009,"#644328");
+    for(let j=0;j<5;j++) {
+      const p=(j-2)/3;
+      line(samples(40,f=>{const u=.35+f*.65;return [length*u,radius(u)*(p+Math.sin(u*16+j)*.045)];}),"#5d391c35",.6);
+    }
+    c.beginPath();c.ellipse(length,0,Math.max(.25,projected*1.3*k),1.3*k,0,0,tau);
+    c.fillStyle="#cd945e";c.fill();c.strokeStyle="#88532c";c.lineWidth=.65;c.stroke();
+    c.restore();
+  }
+
+  // Orthographic view from above the plate side of the mound. The origin
+  // for dimensions is the center of the rubber's front edge, 10 in high.
+  function mound(ctx,model,time,camera) {
+    const {w,h,c,line,fill,circle,text,fontFamily}=ctx;
+    const {forecast,cue,showActual}=model;
+    const ref=showActual?model.flight:forecast.paths[0];
+    const [rx,ry,rz]=ref.release, rubberY=P.pitchingPlateY, half=P.mound.halfWidth;
+    // In the synthetic model the arm slot is fixed relative to the rubber.
+    // Derive both measures from the visible path, even in the hidden view.
+    const lateral=rx-P.release[0], extension=rubberY-ry;
+    const color=showActual?colors.ball:colors.forecast;
+    const yaw=camera.yaw*rad, tilt=camera.tilt*rad;
+    const ca=Math.cos(yaw), sa=Math.sin(yaw), cb=Math.cos(tilt), sb=Math.sin(tilt);
+    const compact=w<550, top=compact?58:68, bottom=h-(w<490?90:60);
+    const left=compact?10:22, right=w-(compact?48:28);
+    const cx=(left+right)/2, cy=top+(bottom-top)*.46;
+    const k=Math.max(.2,Math.min((right-left)/152,(bottom-top)/121))*(camera.zoom||1);
+    const at=(x,y,z)=>[cx+k*(30+x*ca+y*sa),cy+k*((x*sa-y*ca)*sb-(z-10)*cb)];
+    const pos=([x,y,z])=>at(x,y-rubberY,z);
+
+    // The distant field is schematic. The mound, rubber, release, guides
+    // and pitched ball share one inch scale and the same projection.
+    Lab.park.draw(ctx,camera);
+    const ring=(r,z)=>samples(80,t=>at(108*r*Math.cos(t*tau),94.5*r*Math.sin(t*tau)-11.5,z));
+    const rim=ring(1,0), center=at(0,0,10);
+    const dirt=c.createRadialGradient(...center,k*8,...center,k*102);
+    dirt.addColorStop(0,"#a87952");dirt.addColorStop(.58,"#885a3c");dirt.addColorStop(1,"#503729");
+    fill(rim,dirt);
+    line(rim,"#e1b58466",1.3);
+    for(const r of [.34,.68])line(ring(r,(1-r)*15),"#e8c39838",1);
+    // Fixed seedless scuffs prevent flicker during playback.
+    for(let i=1;i<=170;i++) {
+      const radius=Math.sqrt((i*.754877666)%1);
+      const x=106*radius*Math.cos(2.4*i), y=93*radius*Math.sin(2.4*i)-11.5;
+      const z=Math.min(10,15*(1-radius));
+      line([at(x,y,z),at(x+1+i%3,y+.5,z)],i%3?"#42280e34":"#f8d1a444",Math.max(.7,k*.35));
+    }
+    // Short ruler marks along the centerline point from the rubber to home.
+    line([at(0,54,10),at(0,-145,10)],"#faedda88",1,[4,5]);
+    for(let y=0;y>=-120;y-=12)line([at(-2,y,10),at(2,y,10)],"#ffeace8c");
+    const rubber=[at(-half,0,10),at(half,0,10),at(half,6,10),at(-half,6,10)];
+    fill([rubber[0],rubber[1],at(half,0,8.4),at(-half,0,8.4)],"#bbb8a7");
+    fill(rubber,"#fffef4");
+    line([...rubber,rubber[0]],"#f8f5de");
+    for(let i=-9;i<half;i+=3)line([at(i,0,10),at(i,i===0?6:2,10)],"#4d554f",i===0?1.4:.9);
+
+    const dot=at(lateral,3,10), release=pos(ref.release);
+    const foot=at(rx,-extension,10), front=at(22,0,10), back=at(22,-extension,10);
+    line([dot,foot],color+"ac",1.4,[5,4]);
+    line([rubber[1],front],"#dff7f5ac",1,[3,3]);
+    line([foot,back],"#dff7f5ac",1,[3,3]);
+    line([front,back],"#daf5ea",1.4);
+    for(const y of [0,-extension])line([at(19,y,10),at(25,y,10)],"#daf5ea",1.4);
+    line([release,foot],color,1.5,[4,4]);
+    circle(foot,3.5,"#352d24",color,1.5);
+    // Draw the path all the way off the near edge, retaining the release
+    // marker when the clock advances past the mound.
+    const trace=(p,until)=>samples(50,t=>pos(p.at(until*t)));
+    if(forecast){
+      for(const p of forecast.paths){
+        c.globalAlpha=.23*Math.sqrt(p.weight*19);
+        line(trace(p,p.plateTime),colors.forecast,1.4);
+        circle(pos(p.release),2.5,colors.forecast);
+        if(time<p.plateTime)circle(pos(p.at(time)),2.5,colors.forecast);
+      }
+      c.globalAlpha=1;
+      const lead=forecast.paths[0];
+      line(trace(lead,lead.plateTime),"#e9dfff",1.8,[5,4]);
+      for(const sample of cue)circle(pos(sample.pos),3.7,"#192b42","#fff",1.5);
+    }
+    if(showActual){
+      const elapsed=Math.min(time,ref.plateTime);
+      line(trace(ref,ref.plateTime),"#ffcf8a",2,[6,5]);
+      line(trace(ref,elapsed),color,2.8);
+      for(let t=10;t<ref.plateTime;t+=10)circle(pos(ref.at(t)),2.4,"#ffdda5");
+    }
+
+    // Keep the four captions clear of the camera controls and the legend.
+    const shade=c.createLinearGradient(0,0,0,h);
+    shade.addColorStop(0,"#071d27e6");shade.addColorStop(.42,"#071d2700");
+    shade.addColorStop(.67,"#071d2700");shade.addColorStop(1,"#071d27eb");
+    c.fillStyle=shade;c.fillRect(0,0,w,h);
+    const offset=Math.min((right-left)*.25,Math.max(60,48*k));
+    const lx=cx-offset, hx=cx+offset, base=bottom-8;
+    const leader=(pt,x,y)=>line([pt,[x,y]],"#eef7e0ad",1.1);
+    leader(release,lx,top+31);
+    leader(dot,hx,top+31);
+    leader(mix(front,back,.5),hx,base-12);
+    circle(dot,4.8,color,"#132e32",1.8);
+    circle(release,6,"#163233",color,2);
+    circle(release,2.2,color);
+    if(showActual && time<ref.plateTime)drawBall(ctx,pos(ref.at(time)),k*P.ballRadius,time);
+
+    c.save();
+    c.shadowColor="#03191f";c.shadowBlur=4;
+    c.font=(compact?"600 12px ":"600 14px ")+fontFamily;
+    text(showActual?"Release":"Est. release",[lx,top+5],"#fffef4");
+    text("Rubber 24×6 in",[hx,top+5],"#fffef4");
+    const amount=Math.abs(lateral);
+    const placement=amount<.05?"Centered":amount.toFixed(1)+" in "+(lateral>0?"right":"left");
+    c.font=(compact?"12px ":"13px ")+fontFamily;
+    text(rz.toFixed(0)+" in high",[lx,top+21],color);
+    text(placement,[hx,top+21],color);
+    text(extension.toFixed(1)+" in extension",[hx,base],"#f0fcf8");
+    const arrow=lx-(compact?35:43);
+    line([[arrow+10,base-6],[arrow,base+3],[arrow+1,base-4]],"#f0fcf8",1.7);
+    line([[arrow,base+3],[arrow+7,base+3]],"#f0fcf8",1.7);
+    text("To plate",[arrow+16,base],"#f0fcf8","left");
+    c.restore();
+  }
+
+  function field(canvas,model,time,camera) {
+    const {flight,swing,encounter,forecast,cue,params,showActual}=model;
+    const ctx=createSurface(canvas),{c,w,h,line,fill,circle,text}=ctx;
+    const full=camera.view==="full", top=camera.view==="top";
+    const ref=showActual?flight:forecast.paths[0];
+    const {pos,k}=project(camera,w,h,ref.at(Math.min(time,traceEnd(ref,swing))),params.hand);
+    const path=(xyz,...args)=>line(xyz.map(pos),...args);
+    const poly=(xyz,color)=>fill(xyz.map(pos),color);
+    const ground=(x,y)=>[x,y,0];
+    const bg=c.createRadialGradient(.48*w,.49*h,4,.46*w,.53*h,w*.74);
+    bg.addColorStop(0,"#1b4644");bg.addColorStop(.72,"#0c2b2e");bg.addColorStop(1,"#092428");
+    c.fillStyle=bg;c.fillRect(0,0,w,h);
+    if(camera.view==="mound")return mound(ctx,model,time,camera);
+    const floor=camera.tilt>2;
+    if(floor){
+      const step=k>2.3?12:48;
+      const span=Math.min(2600,Math.ceil(Math.max(w,h)/k/Math.max(.1,Math.sin(camera.tilt*rad))));
+      for(let i=-span+span%step;i<=span;i+=step){
+        path([ground(i,-span),ground(i,span)],"#bad7cd13");
+        path([ground(-span,i),ground(span,i)],"#bad7cd13");
+      }
+      Lab.park.draw(ctx,camera);
+      const {inner,outer,halfDepth:d}=P.box;
+      for(const s of [1,-1]){
+        const box=[[inner,-d],[outer,-d],[outer,d],[inner,d],[inner,-d]].map(([x,y])=>ground(s*x,y));
+        const active=s===swing.stance.sign;
+        if(active)poly(box,"#62e0ce0c");
+        path(box,active?"#abe6d987":"#d5ebe644",Math.max(.7,k*.28));
+        path([ground(s*8.5,0),ground(s*220,211.5)],"#e5efe422",Math.max(1,k*.22));
+      }
+      drawStance(ctx,pos,k,swing.stance);
+      const plate=[[8.5,8.5],[-8.5,8.5],[-8.5,0],[0,-8.5],[8.5,0],[8.5,8.5]].map(([x,y])=>ground(x,y));
+      poly(plate,"#cee1d7bb");path(plate,"#e5f6ee",1.3);
+      const shade=samples(72,f=>swing.at(swing.start+f*(swing.end-swing.start)).sweet);
+      c.save();c.shadowColor="#041714";c.shadowBlur=5;
+      path(shade.map(([x,y])=>ground(x,y)),"#05171739",Math.max(1,k*.65));
+      c.restore();
+    } else {
+      const spacing=full?60:12;
+      for(let i=-30;i<=30;i++){
+        const p=pos([0,0,0]);
+        line([[p[0]+i*spacing*k,0],[p[0]+i*spacing*k,h]],"#d3ede711");
+        line([[0,p[1]+i*spacing*k],[w,p[1]+i*spacing*k]],"#d3ede711");
+      }
+      Lab.park.draw(ctx,camera);
+      path([[-400,-800,0],[400,1100,0]],"#aecbc865",1.3);
+      if(!full)path([[-8.5,-8.5,0],[8.5,8.5,0]],"#e0eee6",3);
+    }
+    const {bottom:lo,top:hi,halfWidth:r}=P.zone;
+    if (!top) {
+      const zone=[[-r,0,lo],[r,0,lo],[r,0,hi],[-r,0,hi],[-r,0,lo]];
+      poly(zone,"#eafffa0c");
+      for(const i of [1,2]) {
+        const x=r*(i*2/3-1),z=lo+(hi-lo)*i/3;
+        path([[x,0,lo],[x,0,hi]],"#edf7f355");
+        path([[-r,0,z],[r,0,z]],"#edf7f355");
+      }
+      path(zone,"#f4fffbaf",1.3);
+      if(floor)for(const s of [-1,1])path([[s*r,0,lo],ground(s*r,0)],"#defff844",1,[3,5]);
+    }else {
+      path([[-r,0,0],[r,0,0]],"#fbfff4",2,[4,4]);
+      for(const side of [-1,1]){
+        const offset=Math.min(w*.30,45*k);
+        text(side===1?"1B ↗":"↖ 3B",[w/2+side*offset,Math.max(65,pos([0,36,0])[1]-15)],"#b8dcd4");
+      }
+    }
+
+    if(full){
+      const rubber=P.pitchingPlateY;
+      const mound=[[rubber-106,0],[rubber-78,4],[rubber-6,10],[rubber+30,10],[rubber+83,0]]
+        .map(([y,z])=>[0,y,z]);
+      poly(mound,"#947758");path(mound,"#b69972",1);
+      path([[0,rubber,10],[0,rubber+6,10]],"#fafff5",3);
+      const [rx,ry]=pos([0,rubber,10]),[sx]=pos(ref.release);
+      const ext=(rubber-ref.release[1]).toFixed(1);
+      line([[sx,ry-4],[sx,ry-9],[rx,ry-9],[rx,ry-4]],"#e2eddbb0",1.2);
+      const label=(showActual?"Release":"Est. release")+" · "+ext+" in";
+      for(const [distance,name] of [[0,"Plate"],[ref.release[1],label]]){
+        const p=pos([0,distance,0]);
+        line([[p[0],p[1]-80*k-12],[p[0],p[1]]],"#dae6e764",1,[3,4]);
+        text(name,[distance?rx+4:p[0],p[1]+17],"#c7ddd6",distance?"right":"left");
+      }
+      if(camera.zoom<=1.05)overhead(ctx,pos,k,model,time);
+    }
+    // Trace the barrel's swept surface. Light ribs are synchronous snapshots.
+    const blades=samples(112,t=>swing.at(swing.start+t*(swing.end-swing.start)));
+    const ribbon=blades.map(b=>b.tip).concat(blades.slice().reverse().map(b=>mix(b.knob,b.tip,.56)));
+    if (!full) {
+      const sheet=c.createLinearGradient(0,0,0,h);
+      sheet.addColorStop(0,"#66eff204");sheet.addColorStop(.45,"#5ae1eb2a");sheet.addColorStop(.74,"#5ae1eb14");sheet.addColorStop(1,"#5ae1eb00");
+      poly(ribbon,sheet);
+      path(blades.map(b=>b.tip),"#7bf5f556",1);
+      for(let t=Math.ceil(swing.start/10)*10;t<swing.end;t+=10) {
+        const b=swing.at(t);
+        path([mix(b.knob,b.tip,.56),b.tip],"#a0faff29",1);
+      }
+    }
+    path(blades.map(b=>b.sweet),"#5bdfe5b0",2);
+    if(time>swing.start){
+      path(samples(75,f=>swing.at(swing.start+f*(Math.min(time,swing.end)-swing.start)).sweet),colors.bat,2.6);
+    }
+    if (!full&&k>2) for(let t=swing.targetTime-80;t<swing.targetTime+90;t+=10) {
+      circle(pos(swing.at(t).sweet),2.3,"#8ef1f1");
+    }
+
+    const arc=(p,end=traceEnd(p,swing))=>samples(55,f=>p.at(f*end));
+    if (forecast) {
+      for (const p of forecast.paths) {
+        const weight=Math.sqrt(p.weight*19);
+        if(weight<.025)continue;
+        c.globalAlpha=.25*weight;
+        path(arc(p),colors.forecast,1.3);
+        c.globalAlpha=.74*weight;
+        circle(pos(p.at(p.plateTime)),full?1.3:2.5,colors.forecast);
+        if(time<traceEnd(p,swing))circle(pos(p.at(time)),full?1.8:3.2,"#192b42",colors.forecast,1.1);
+      }
+      c.globalAlpha=1;
+      path(arc(forecast.paths[0]),"#e0ceff",1.9,[6,5]);
+    }
+    if(showActual){
+      path(arc(flight),colors.ball+"a0",2,[5,5]);
+      path(arc(flight,Math.min(time,traceEnd(flight,swing))),colors.ball,2.8);
+      for(let t=0;t<traceEnd(flight,swing);t+=full||k<2?50:10){
+        circle(pos(flight.at(t)),full?1.9:2.6,"#ffcf8a");
+      }
+      circle(pos(flight.at(flight.plateTime)),4,"#163233",colors.ball,1.8);
+    }
+    if(forecast) {
+      for(const sample of cue)circle(pos(sample.pos),3.7,"#1a3334","#fcfff9",1.6);
+    }
+    const bat=swing.at(time);
+    drawBat(ctx,pos,k,bat);
+    circle(pos(bat.sweet),Math.max(3,Math.min(5,k*.6)),"#2bafba","#e7fffc",1.5);
+    if(showActual && time<flight.plateTime+38) {
+      const ball=flight.at(time);
+      if(floor)path([ground(ball[0],ball[1]),ball],"#ffcf8966",1,[2,4]);
+      if(!encounter.hit&&Math.abs(time-encounter.time)<.2){
+        path([encounter.ball,encounter.surface],"#f2faf3",1.6,[3,3]);
+      }
+      if(k<3)circle(pos(ball),7,null,"#fff4c4",1.3);
+      drawBall(ctx,pos(ball),k*P.ballRadius,time);
+    }
+    if (camera.view==="catcher"||camera.view==="side") {
+      for (const z of [12,24,36,48,60]) {
+        const [,y]=pos([0,0,z]);
+        if(y>74&&y<h-42)text(z+" in",[16,y],"#b7d4ce","left");
+      }
+    }
+    if (!full&&camera.view!=="catcher"&&camera.view!=="side") {
+      const scale=k>=3||top?12:60;
+      const x=18,y=h-62;
+      line([[x,y-4],[x,y],[x+scale*k,y],[x+scale*k,y-4]],"#d3e8e2ac",1.2);
+      text(scale+" in",[x+scale*k*.5,y-13],"#c9e3db");
+    }
+    const shade=c.createLinearGradient(0,0,0,h);
+    shade.addColorStop(0,"#082022b3");shade.addColorStop(.18,"#08202200");
+    shade.addColorStop(.82,"#08202200");shade.addColorStop(1,"#082022ce");
+    c.fillStyle=shade;c.fillRect(0,0,w,h);
+  }
+
+  function timeline(canvas,model,time) {
+    const {flight,swing,forecast,cue,showActual,duration}=model;
+    const {c,w,h,line,circle,text,style}=createSurface(canvas);
+    const scheme=globalThis.document?.documentElement?.dataset?.theme || style?.colorScheme;
+    const dark=scheme==="dark" || (scheme==="light dark" && globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
+    function token(name,fallback) {
+      const value=style?.getPropertyValue?.(name)?.trim();
+      // Standalone CSS stores an unresolved light-dark() expression. Unlike
+      // the website's plain palette values, this may not be a canvas color.
+      return value && !value.startsWith("light-dark(") ? value : fallback;
+    }
+    const ink=token("--ink",dark?"#eef4f6":"#15252e");
+    const muted=token("--muted",dark?"#b5c6ce":"#52636d");
+    const grid=token("--line",dark?"#40535f":"#cbd7dc");
+    const panel=token("--panel",dark?"#17242c":"#ffffff");
+    const ball=token("--focus",dark?"#ffd181":"#ab5714");
+    const bat=token("--teal",dark?"#64d8d1":"#087e8b");
+    const prediction=dark?"#d2b2ff":"#7040ad";
+    const maxZ=Math.max(80,swing.at(swing.start).sweet[2]+5,swing.at(swing.end).sweet[2]+5);
+    const x=t=>38+(w-55)*t/duration, y=z=>h-24-(h-36)*z/maxZ;
+    line([[38,y(0)],[38,6]],grid);
+    for(const height of [0,36,72]) {
+      const v=y(height);line([[38,v],[w-17,v]],grid);
+      text(height+(height===72?" in":""),[32,v],muted,"right");
+    }
+    const step=w<450?200:100;
+    for(let t=0;t<=duration;t+=step)text(t+(t===0?" ms":""),[x(t),h-9],muted);
+    function trace(p,color,width){
+      const end=traceEnd(p,swing);
+      line(samples(50,f=>[x(f*end),y(p.at(f*end)[2])]),color,width);
+    }
+    if(forecast){
+      const cutoff=cue.at(-1).t;
+      c.fillStyle=prediction+"12";c.fillRect(x(0),3,x(cutoff)-x(0),y(0)-3);
+      for (const p of forecast.paths){
+        c.globalAlpha=Math.sqrt(p.weight*19)*.26;
+        trace(p,prediction,1.5);
+      }
+      c.globalAlpha=1;
+      line([[x(cutoff),6],[x(cutoff),y(0)]],prediction,1.2,[3,4]);
+      trace(forecast.paths[0],prediction,1.8);
+      for (const p of cue)circle([x(p.t),y(p.pos[2])],3.4,panel,prediction,1.5);
+    }
+    if(showActual) trace(flight,ball,2.4);
+    line(samples(75,f=>{
+      const t=swing.start+f*(swing.end-swing.start);
+      return [x(t),y(swing.at(t).sweet[2])];
+    }),bat,2.4);
+    const px=x(time);
+    line([[px,3],[px,y(0)]],ink,1.5);
+    circle([px,5],4,ink);
+    if(showActual&&time<=traceEnd(flight,swing))circle([px,y(flight.at(time)[2])],4,ball,panel,1.4);
+    if(time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
+  }
+
+  Lab.scene={views,field,timeline};
+})();

@@ -1,0 +1,253 @@
+// Independent observation and inference. Only the sensor may inspect a delivery.
+(() => {
+  "use strict";
+  const lab = globalThis.FlightLab ||= {};
+  const grid = 0.5, bias = 0.5; // inches
+
+  function observe(pitch, { cutoff = 150, noise = 0.75, seed = 17 } = {}) {
+    if (!Number.isFinite(cutoff) || cutoff <= 0 || !Number.isFinite(noise) || noise < 0)
+      throw new RangeError("Expected a positive cutoff and nonnegative noise.");
+    let state = seed >>> 0;
+    function uniform() {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return (state + 0.5) / 4294967296;
+    }
+    const gaussian = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+    const offsets = [0, 1, 2].map(() => uniform() < 0.5 ? -bias : bias);
+    return Array.from({ length: 6 }, (_, i) => {
+      const t = cutoff * i / 5;
+      const pos = pitch.at(t).map((x, j) =>
+        grid * Math.round((x + offsets[j] + noise * gaussian()) / grid));
+      return { t, pos };
+    });
+  }
+
+  // Standard normal CDF, absolute error below 8e-8 (Abramowitz & Stegun 26.2.17).
+  function cdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const tail = 0.3989422804014327 * Math.exp(-x * x / 2) * t *
+      (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return x < 0 ? tail : 1 - tail;
+  }
+
+  // Even a noisy 97 mph cue can be evaluated under an 80–88 mph family.
+  // Work in log space and use the normal tail's continued fraction beyond 3 SD.
+  function logTail(x) {
+    if (x < 3) return Math.log(cdf(-x));
+    let ratio = 0;
+    for (let i = 14; i > 0; --i) ratio = i / (x + ratio);
+    return -0.5 * x * x - 0.5 * Math.log(2 * Math.PI) - Math.log(x + ratio);
+  }
+
+  function logInterval(a, b) {
+    if (a >= b) return -Infinity;
+    if (b <= 0) return logInterval(-b, -a);
+    if (a < 0) return Math.log(cdf(b) - cdf(a));
+    const lo = logTail(a);
+    return lo + Math.log(-Math.expm1(logTail(b) - lo));
+  }
+
+  function logAdd(a, b) {
+    const top = Math.max(a, b);
+    return top === -Infinity ? top : top + Math.log1p(Math.exp(Math.min(a, b) - top));
+  }
+
+  // One normal component per sign of the sensor's shared offset.
+  function mixture([high, low], sd) {
+    const total = logAdd(low.logP, high.logP);
+    const p = Math.exp(low.logP - total);
+    const logMass = (a, b) => logAdd(
+      low.logP - total + logInterval((a - low.mean) / sd, (b - low.mean) / sd),
+      high.logP - total + logInterval((a - high.mean) / sd, (b - high.mean) / sd)
+    );
+    const cumulative = v => p * cdf((v - low.mean) / sd) + (1 - p) * cdf((v - high.mean) / sd);
+    return {
+      logP: total - Math.LN2, logMass,
+      // Invert the two-component CDF without averaging incompatible paths.
+      quantile(q, lower, upper) {
+        let left = lower ?? low.mean - 6 * sd, right = upper ?? high.mean + 6 * sd;
+        const a = lower === undefined ? 0 : cumulative(lower);
+        const b = upper === undefined ? 1 : cumulative(upper);
+        // Only pay for log-space inversion if the allowed interval is in a tail.
+        const tail = b - a < 1e-5;
+        const target = tail ? Math.log(q) + logMass(left, right) : a + q * (b - a);
+        for (let k = 0; k < 25; ++k) {
+          const mid = (left + right) / 2;
+          const mass = tail ? logMass(lower, mid) : cumulative(mid);
+          if (mass < target) left = mid;
+          else right = mid;
+        }
+        return (left + right) / 2;
+      }
+    };
+  }
+
+  // Subtract family acceleration, then regress position on time. Marginalize
+  // the uncertain intercept analytically before fitting the velocity. When
+  // originSD is zero this reduces to the original fixed-release model.
+  function fitAxis(cue, axis, center, spread, acceleration, variance, originSD) {
+    const release = lab.physics.release[axis];
+    const t = cue.map(p => p.t / 1000);
+    const sumT = t.reduce((s, v) => s + v, 0);
+    const gain = originSD ** 2 / (variance + t.length * originSD ** 2);
+    const time2 = t.reduce((s, x) => s + x * x, 0) - gain * sumT ** 2;
+    const postVar = 1 / (1 / spread ** 2 + time2 / variance);
+    const sd = Math.sqrt(postVar);
+    const fits = [-bias, bias].map(offset => {
+      let sum = 0, cross = 0, squares = 0;
+      cue.forEach(({ pos }, i) => {
+        const x = t[i];
+        const residual = pos[axis] - release - offset - center * x - acceleration * x * x / 2;
+        sum += residual;
+        cross += x * residual;
+        squares += residual * residual;
+      });
+      const delta = (cross - gain * sumT * sum) * postVar / variance;
+      const logP = Math.log(sd / spread) - 0.5 * (Math.log1p(t.length * originSD ** 2 / variance)
+        + (squares - gain * sum ** 2) / variance - delta ** 2 / postVar);
+      return { mean: center + delta, sum, logP };
+    });
+    // For each sampled velocity draw a compatible origin from the same cues,
+    // conditioning on the physical bounds at this last step.
+    function origin(velocity, q, limits) {
+      if (!gain) return release;
+      const offsets = fits.map(({ sum, mean, logP }) => ({
+        mean: release + gain * (sum - (velocity - center) * sumT),
+        logP: logP - 0.5 * (velocity - mean) ** 2 / postVar
+      }));
+      return mixture(offsets, Math.sqrt(variance * gain)).quantile(q, ...limits);
+    }
+    return { ...mixture(fits, sd), origin };
+  }
+
+  // The family band limits |v|, not just |vy|. Conditional on vx and vz,
+  // allowed vy is an interval on the negative branch toward the plate.
+  function boundedVelocity(axes, band) {
+    const [x, y, z] = axes;
+    const fast2 = (band.max * 17.6) ** 2, slow2 = (band.min * 17.6) ** 2;
+    function limits(vx, vz) {
+      const side2 = vx * vx + vz * vz;
+      return [-Math.sqrt(fast2 - side2), -Math.sqrt(slow2 - side2)];
+    }
+
+    // Quadrature in equal-probability bins of the two transverse slopes.
+    // Each bin's weight is the probability of an admissible longitudinal slope.
+    const bins = 21;
+    const nodes = axis => Array.from({ length: bins }, (_, i) => axis.quantile((i + 0.5) / bins));
+    const zs = nodes(z);
+    const logs = nodes(x).map(vx => zs.map(vz => y.logMass(...limits(vx, vz))));
+    const peak = Math.max(...logs.flat());
+    if (!Number.isFinite(peak)) throw new RangeError("Cue outside the pitch model.");
+    const rows = logs.map(row => row.map(value => Math.exp(value - peak)));
+    const sum = row => row.reduce((a, b) => a + b, 0);
+    const marginal = rows.map(sum);
+
+    // Inverse of a piecewise-uniform CDF in probability space. Retain
+    // continuous velocities within each bin to avoid piles at the endpoints.
+    function select(q, weights) {
+      let rest = q * sum(weights), i = 0;
+      while (rest >= weights[i] && i < bins - 1) rest -= weights[i++];
+      return { index: i, q: (i + rest / weights[i]) / bins };
+    }
+    return {
+      logMass: peak + Math.log(sum(marginal) / (bins * bins)),
+      sample(qx, qy, qz) {
+        const row = select(qx, marginal);
+        const vx = x.quantile(row.q);
+        const vz = z.quantile(select(qz, rows[row.index]).q);
+        return [vx, y.quantile(qy, ...limits(vx, vz)), vz];
+      }
+    };
+  }
+
+  const priorMass = new Map();
+
+  function interval(draws, key) {
+    draws.sort((a, b) => a[key] - b[key]);
+    let i = 0, mass = draws[0].weight;
+    return [0.1, 0.5, 0.9].map(q => {
+      while (mass < q && i + 1 < draws.length) mass += draws[++i].weight;
+      return draws[i][key];
+    });
+  }
+
+  function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, contactTester = null,
+                          knownDefaultRelease = false } = {}) {
+    if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
+      !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
+      throw new TypeError("Expected timed 3D measurements.");
+    if (!Number.isFinite(noise) || noise < 0 || !Number.isFinite(prior) ||
+        prior < 0 || prior > 1 || !Number.isFinite(depth))
+      throw new RangeError("Invalid noise, fastball prior or intercept depth.");
+    if (contactTester !== null && typeof contactTester !== "function")
+      throw new TypeError("Expected a fixed-swing contact test or null.");
+    const physics = lab.physics;
+    const { release, mound, pitchingPlateY } = physics;
+    const originSD = knownDefaultRelease ? [0, 0, 0] : [7, 12, 0]; // inches
+    const xLimits = [release[0] - mound.halfWidth, release[0] + mound.halfWidth];
+    const yLimits = [pitchingPlateY - mound.maxExtension, pitchingPlateY - mound.minExtension];
+    const variance = noise ** 2 + grid ** 2 / 12; // approximate binning as uniform noise
+    const priors = { FF: prior, SL: (1 - prior) / 2, CH: (1 - prior) / 2 };
+    const modes = Object.keys(priors).map(family => {
+      // Assumed scouting means and launch-speed spreads, never the current settings.
+      const nominal = physics.pitch({
+        family, mph: physics.presets[family].mph,
+        plateX: 0, plateZ: (physics.zone.bottom + physics.zone.top) / 2
+      });
+      const seconds = nominal.plateTime / 1000;
+      const band = physics.speedBounds[family];
+      const spreads = [9 / seconds, band.sd * 17.6, 8 / seconds];
+      const fit = data => nominal.velocity.map((v, j) =>
+        fitAxis(data, j, v, spreads[j], nominal.acceleration[j], variance, originSD[j]));
+      const axes = fit(cue);
+      const posterior = boundedVelocity(axes, band);
+      // P(cue | band) = P(cue) P(band | cue) / P(band). Fitting zero
+      // observations gives the unconditioned prior, fixed for this repertoire.
+      if (!priorMass.has(band)) priorMass.set(band, boundedVelocity(fit([]), band).logMass);
+      const logP = Math.log(priors[family]) + axes.reduce((s, axis) => s + axis.logP, 0)
+        + posterior.logMass - priorMass.get(band);
+      return { family, axes, posterior, logP };
+    }).sort((a, b) => b.logP - a.logP);
+    const masses = modes.map(mode => Math.exp(mode.logP - modes[0].logP));
+    const total = masses.reduce((a, b) => a + b);
+    const familyWeights = {}, paths = [], draws = [];
+    let strikeProbability = 0, contactProbability = 0;
+    modes.forEach(({ family, axes, posterior }, index) => {
+      const mass = familyWeights[family] = masses[index] / total;
+      if (!mass) return;
+      // Latin hypercube with different cyclic strides per axis. Each axis takes
+      // every quantile once, starting at its median. No delivery RNG is reused.
+      function sample(n, strides, visit) {
+        for (let i = 0; i < n; ++i) {
+          const q = strides.map(stride => (((n >> 1) + i * stride) % n + 0.5) / n);
+          const velocity = posterior.sample(q[0], q[1], q[2]);
+          const origin = [
+            axes[0].origin(velocity[0], q[3], xLimits),
+            axes[1].origin(velocity[1], q[4], yLimits),
+            release[2]
+          ];
+          visit(physics.pitchFromVelocity(family, velocity, origin), mass / n);
+        }
+      }
+      sample(19, [7, 1, 8, 3, 4], (flight, weight) => paths.push({ ...flight, family, weight }));
+      // Denser quadrature keeps the readouts responsive near the zone boundary.
+      sample(257, [81, 1, 113, 87, 116], (flight, weight) => {
+        const [x, , z] = flight.at(flight.plateTime);
+        draws.push({ x, z, arrival: flight.cross(depth), weight });
+        if (physics.isStrike(flight)) strikeProbability += weight;
+        if (contactTester) {
+          const hit = contactTester(flight);
+          if (typeof hit !== "boolean") throw new TypeError("Contact test must return a boolean.");
+          if (hit) contactProbability += weight;
+        }
+      });
+    });
+    return {
+      paths, familyWeights, strikeProbability: Math.min(1, strikeProbability),
+      contactProbability: contactTester ? Math.min(1, contactProbability) : null,
+      arrival: interval(draws, "arrival"), plateX: interval(draws, "x"), plateZ: interval(draws, "z")
+    };
+  }
+
+  lab.perception = { observe, predict };
+})();

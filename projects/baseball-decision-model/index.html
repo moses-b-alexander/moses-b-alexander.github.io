@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Adjust a simulated baseball pitch and swing, then compare physical contact with the hitter’s estimate from six early observations.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Baseball Decision Model</title>
+  <link rel="canonical" href="/projects/baseball-decision-model/index.html">
+  <link rel="stylesheet" href="../../assets/portfolio/footer.css">
+  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=12">
+  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <script src="../../assets/portfolio/appearance.js?v=8"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="physics.js"></script>
+  <script defer src="perception.js"></script>
+  <script defer src="park.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="global-header">
+    <div class="global-bar">
+      <nav class="global-links" aria-label="Main navigation">
+        <a href="/index.html">Home</a>
+        <div class="project-navigation">
+          <button type="button" class="project-toggle" id="project-toggle" aria-current="location" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+          <div class="project-links" id="project-links">
+            <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+            <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+            <a href="/projects/cincog/missing-letters-probabilities/index.html">Missing Letters Probabilities</a>
+          </div>
+        </div>
+        <a href="/miscellaneous/index.html">Miscellaneous</a>
+      </nav>
+      <div class="appearance-controls" role="group" aria-label="Appearance">
+        <select id="font" aria-label="Font" hidden>
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+        <div class="theme-controls" id="theme-control" role="group" aria-label="Theme" hidden>
+          <button type="button" id="theme" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+            <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1a9 9 0 1 0 10 10Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <header class="project-heading">
+      <h1 class="project-title">Baseball decision model</h1>
+      <p class="project-blurb">Change a pitch or a swing to see where the ball meets the bat. Compare the result with the hitter’s estimate from 6 early observations of the pitch.</p>
+    </header>
+    <div class="project-body baseball">
+    <noscript>This simulation needs JavaScript. In the default example, the bat touches a 93.3 mph four-seam fastball 399 ms after release.</noscript>
+    <div class="workspace" hidden>
+      <div class="toolbar">
+        <nav class="seg mode" aria-label="Simulation layer">
+          <button id="physical" aria-pressed="true">Physics</button>
+          <button id="perception" aria-pressed="false">Hitter perception</button>
+        </nav>
+        <div class="actions">
+          <button id="reset" aria-label="Reset simulation" title="Reset simulation"><span data-icon="reset"></span>Reset</button>
+          <button id="notes" aria-label="Model notes" aria-haspopup="dialog"><span data-icon="book"></span>Model notes</button>
+        </div>
+      </div>
+      <div id="players" class="seg" role="tablist" aria-label="Player settings">
+        <button role="tab" id="pitcher-tab" aria-selected="false" aria-controls="pitcher-panel" tabindex="-1">Pitcher</button>
+        <button role="tab" id="hitter-tab" aria-selected="true" aria-controls="hitter-panel">Hitter</button>
+      </div>
+    <article class="viewer" aria-label="Simulation">
+      <div class="stage">
+        <canvas id="field" role="img" aria-label="Pitch, swing, home plate and mound. Drag the 3D view to rotate. Use the settings to move the players."></canvas>
+        <div class="upper">
+          <nav id="views" class="seg" aria-label="Camera">
+            <button data-view="3d" aria-pressed="true"><span data-icon="cube"></span>3D</button>
+            <button data-view="catcher">Catcher</button>
+            <button data-view="side">Side</button>
+            <button data-view="top">Top</button>
+            <button data-view="mound">Mound</button>
+            <button data-view="full">Full flight</button>
+          </nav>
+          <div class="tools">
+            <button id="out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button>
+            <button id="in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button>
+            <button id="home" title="Reset camera" aria-label="Reset camera" data-icon="frame"></button>
+          </div>
+        </div>
+        <div class="lower">
+          <div class="legend">
+            <span id="pitch-key"><i class="sample pitch"></i>Ball</span>
+            <span><i class="sample swing"></i>Sweet spot</span>
+            <span id="fore-key" hidden><i class="sample fore"></i>Forecasts</span>
+            <span id="obs-key" hidden><i class="dot"></i>Cues</span>
+          </div>
+          <nav class="sights seg" id="sights" aria-label="Look toward a field landmark">
+            <button data-sight="third" aria-label="Look toward third base">3B</button>
+            <button data-sight="back">Backstop</button>
+            <button data-sight="first" aria-label="Look toward first base">1B</button>
+          </nav>
+        </div>
+      </div>
+      <dl class="stats" id="metrics" aria-live="polite"></dl>
+      <div class="measured" id="measured"></div>
+      <section class="timeline" aria-label="Motion playback">
+        <div class="transport">
+          <button id="play" class="play" aria-label="Play" title="Play or pause · Space" data-icon="play"></button>
+          <button id="prev" title="Back 1 millisecond" aria-label="Back 1 millisecond" data-icon="prev"></button>
+          <button id="next" title="Forward 1 millisecond" aria-label="Forward 1 millisecond" data-icon="next"></button>
+          <output id="clock" for="scrub"></output>
+          <select id="rate" aria-label="Playback speed">
+            <option value=".025">0.025×</option><option value=".1" selected>0.1×</option>
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option>
+          </select>
+          <button id="jump" class="outline"><span data-icon="cross"></span><span id="jump-title">Go to contact</span></button>
+        </div>
+        <div class="plot">
+          <canvas id="profile" aria-label="Height in inches by time since release, with the same colored paths as the field"></canvas>
+          <input type="range" id="scrub" min="0" max="650" step=".1" aria-label="Time from release in milliseconds">
+        </div>
+      </section>
+    </article>
+    <aside aria-label="Simulation controls">
+      <label class="toggle" hidden><input id="reveal" type="checkbox">Overlay actual pitch</label>
+      <details class="fixed">
+        <summary><strong id="held"></strong><span id="held-summary"></span></summary>
+        <p id="hidden-summary" hidden>Overlay the actual pitch to inspect the delivery.</p>
+        <dl id="held-values"></dl>
+      </details>
+      <div id="pitcher-panel" role="tabpanel" aria-labelledby="pitcher-tab" hidden>
+        <p id="hidden-pitch" hidden>In hitter perception, the mound shows an estimated release. Select “Overlay actual pitch” to see and edit the delivery.</p>
+        <fieldset id="pitch" disabled aria-label="Pitch settings">
+        <label class="selector" for="family">Pitch type
+          <select id="family">
+            <option value="FF">Four-seam</option>
+            <option value="SL">Slider</option>
+            <option value="CH">Changeup</option>
+          </select>
+        </label>
+        <div id="pitch-sliders" class="sliders"></div>
+        <p id="range-note" class="note"></p>
+        <div class="heading position">
+          <h2>Release</h2>
+          <button id="show-release" class="subtle">Full flight</button>
+        </div>
+        <div id="pitcher-sliders" class="sliders"></div>
+        <p id="release-note" class="note"></p>
+        </fieldset>
+      </div>
+      <div id="hitter-panel" role="tabpanel" aria-labelledby="hitter-tab">
+        <fieldset id="bat" aria-label="Hitter settings">
+        <section id="belief" hidden>
+          <div class="heading"><h2>Observation</h2><button id="resample" class="subtle" title="Resample sensor noise only"><span data-icon="shuffle"></span>New cue</button></div>
+          <div id="sensors" class="sliders"></div>
+          <div class="dist" id="distribution"></div>
+        </section>
+        <div class="heading">
+          <h2>Batter’s box</h2>
+          <nav id="hand" class="seg" aria-label="Batting side">
+            <button data-hand="L" aria-label="Left-handed hitter">L</button>
+            <button data-hand="R" aria-label="Right-handed hitter">R</button>
+          </nav>
+        </div>
+        <div id="box-sliders" class="sliders"></div>
+        <div class="box-tools">
+          <button id="show-stance" class="subtle">Top view</button>
+          <button id="center" class="subtle">Center</button>
+        </div>
+        <div class="heading position"><h2>Swing</h2></div>
+        <div id="swing-sliders" class="sliders"></div>
+        <p id="plan" class="note"></p>
+        <button id="align" class="outline"><span data-icon="cross"></span>Match swing to pitch</button>
+        <p class="note" id="limit" role="status" hidden></p>
+        </fieldset>
+      </div>
+    </aside>
+    </div>
+    <div class="footnote"><span>The simulated paths continue through contact without modeling the ball’s rebound.</span><span id="source"></span></div>
+    </div>
+  </main>
+  <footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+
+  <dialog id="info" aria-label="Model notes">
+    <div class="heading"><h2>Model notes</h2><button id="close" aria-label="Close notes" data-icon="close"></button></div>
+    <div id="explain">
+      <h3>Two moving objects</h3>
+      <p>We compare a ball with a tapered bat at the same instant. The highlighted moment is the first touch or the smallest surface gap. The sweet spot is 6 inches from the tip. Its blue trail shows where it travels, while the rest of the bat can still make contact.</p>
+      <p>The default swing reaches 12 inches in front of mid-plate at 400 ms. Timing shifts the start of that motion. Positive values mean later. A faster bat arrives sooner. A deeper target toward the mound calls for an earlier start from the same loaded position.</p>
+      <p>Set nominal attack angle and bat speed 12 inches ahead of the stance center. Height is the setting at the default 12° angle. Tilting the path pivots it 16 inches behind the reference plane. The curved path changes slope, so timing changes the angle at touch. The event row measures sweet-spot velocity and the nearest barrel surface. Offset is positive toward the tip.</p>
+      <p>Matching uses the actual delivery to adjust timing and aim within the available ranges. Play and scrub show uninterrupted paths, even after contact.</p>
+      <h3>Pitcher and batter position</h3>
+      <p>Moving across the rubber shifts release sideways by the same amount. Left and right follow the catcher’s view. Extension measures forward from the rubber. The release stays 72 inches high and 11 inches left of the pitcher’s position. We solve a new launch direction to keep the same speed and plate target. Horizontal approach is measured at mid-plate, positive to the catcher’s right.</p>
+      <p>Choose Hitter and use the sliders to position the stance. The midpoint of the feet sets both distances. Box depth starts at mid-plate, and the gap starts at the nearest plate edge. Moving the hitter shifts the entire swing with its original timing. Horizontal aim is an adjustment from the centered stance. Intercept distance runs from the stance toward the mound. The event row always reports depth from mid-plate.</p>
+      <h3>Field landmarks</h3>
+      <p>Choose Pitcher for the mound and Hitter for the batter’s box. Drag the 3D scene to turn or use 3B, Backstop and 1B. The distant park is an orientation guide with compressed distances. The clock is inactive after release. The close-up, strike zone and collision calculations use their own inch scale.</p>
+      <h3>Coordinates and calls</h3>
+      <p>Horizontal position increases to the catcher's right. Height is above the ground. Depth runs toward the mound from mid-plate. The call uses the free pitch at mid-plate, even on a swing. The grid covers a 17-inch wide zone for a 72-inch hitter. A ball touching the zone's edge counts as a strike.</p>
+      <h3>What the hitter could see</h3>
+      <p>Six rounded positions through the cutoff are observed with shared bias and frame noise. The hitter estimates release location and velocity from these cues, assuming a known release height. The remaining prior after four-seams is split equally between sliders and changeups. Each family supplies a prior on launch velocity. Candidate flights are reweighted with the cues.</p>
+      <p>Purple lines show plausible paths, with a dashed line for a representative of the most likely family. Dots mark plate crossings and moving samples. The ranges cover the middle 80% of simulated arrivals at the chosen depth and positions at the plate.</p>
+      <p>The contact estimate is the weighted share of forecast paths that touch this exact swing. The strike estimate uses the zone alone. Neither estimate includes motor error or the value of a hit.</p>
+      <p>The forecast stays fixed while you scrub. Hitter perception hides the delivery and contact result until you overlay them. A swing you manually matched in Physics still carries your aim and timing.</p>
+      <h3>Scope</h3>
+      <p>This synthetic pitcher has a 93.3 mph reference fastball. Each family has its own assumed release-speed range, enforced in the delivery and the forecasts. No tracking records or trained model are used.</p>
+    </div>
+  </dialog>
+</body>
+</html>
