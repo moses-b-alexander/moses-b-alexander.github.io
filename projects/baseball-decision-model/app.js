@@ -63,6 +63,10 @@
     ["rubberX","On the rubber",-P.mound.halfWidth,P.mound.halfWidth,.5,"in"],
     ["extension","Release extension",P.mound.minExtension,P.mound.maxExtension,.1,"in"]
   ]);
+  sliders("height-slider",[
+    ["height","Hitter height",P.heightBounds.min,P.heightBounds.max,1,"in"]
+  ]);
+  $("height").setAttribute("aria-describedby","zone-note");
   sliders("box-sliders",[
     ["boxDepth","Box depth",-P.box.travel,P.box.travel,.5,"in"],
     ["plateGap","Stance to plate edge",P.box.minGap,P.box.maxGap,.5,"in"]
@@ -114,6 +118,55 @@
   $("center").onclick=()=>{
     params.plateGap=defaults.plateGap;params.boxDepth=defaults.boxDepth;update();
   };
+  function zoneLimits(){
+    const {bottom,top}=P.zoneFor(params.height);
+    return fixed(bottom,3)+"–"+fixed(top,3)+" in";
+  }
+  function approach(flight){
+    return (flight.horizontalApproach>=.005?"+":"")+fixed(flight.horizontalApproach,2)+"°";
+  }
+  function heldValues(pitching,hidden){
+    const values=$("held-values"),message=$("hidden-summary");
+    values.replaceChildren();
+    values.hidden=!pitching&&hidden;
+    message.hidden=!values.hidden;
+    message.textContent=values.hidden?"Delivery hidden. Overlay the actual pitch to inspect it.":"";
+    if(values.hidden)return;
+
+    const value=key=>$(key).getAttribute("aria-valuetext");
+    function row(label,...items){
+      const group=document.createElement("div");
+      const dt=document.createElement("dt"),dd=document.createElement("dd");
+      dt.textContent=label;
+      for(const item of items){
+        const span=document.createElement("span");
+        span.textContent=item;
+        if(dd.childNodes.length)dd.append(" · ");
+        dd.append(span);
+      }
+      group.append(dt,dd);
+      values.append(group);
+    }
+    if(!pitching){
+      const {flight}=model;
+      row("Pitch",$("family").selectedOptions[0].text,value("mph"));
+      row("Plate aim",value("plateX")+" across",value("plateZ")+" high");
+      row("Rubber",value("rubberX"),value("extension")+" extension");
+      row("Flight",fixed(flight.release[1]/12,2)+" ft",fixed(flight.plateTime)+" ms");
+      row("Approach",approach(flight)+" horizontal");
+      return;
+    }
+    row("Batter",params.hand==="R"?"Right-handed":"Left-handed",value("height"));
+    row("Zone",zoneLimits()+" above ground");
+    row("Stance",value("boxDepth"),value("plateGap")+" gap");
+    row("Swing",value("timing"),value("batSpeed"),value("angle"));
+    row("Aim",value("aimX")+" across",value("aimZ")+" at 12°");
+    row("Intercept",value("depth")+" from stance",fixed(model.swing.targetTime)+" ms");
+    if(perception){
+      row("Cues",value("cutoff")+" cutoff",value("noise")+" noise");
+      row("Prior",params.prior+"% four-seam","Seed "+params.seed);
+    }
+  }
   // Keep the inactive settings in the same model. Only the visible panel can
   // edit them, and the read-only summary respects the perception boundary.
   function panels(){
@@ -129,31 +182,10 @@
     $("hidden-pitch").hidden=!hidden;
     $("reveal").parentElement.hidden=!perception;
     $("held").textContent=pitching?"Hitter fixed":"Pitcher fixed";
-    const value=key=>$(key).getAttribute("aria-valuetext");
-    const summary=$("held-summary"), values=$("held-values");
-    values.replaceChildren();
-    $("hidden-summary").hidden=pitching||!hidden;
-    values.hidden=!pitching&&hidden;
-    if(!pitching&&hidden){
-      summary.textContent="Delivery hidden";
-      return;
-    }
-    const family=$("family").selectedOptions[0].text;
-    const side=params.hand==="R"?"Right-handed":"Left-handed";
-    summary.textContent=pitching?side+" · "+value("batSpeed")+" · "+value("angle"):
-      family+" · "+value("mph")+" · "+fixed(model.flight.plateTime)+" ms";
-    const rows=pitching?["boxDepth","plateGap","timing","aimX","aimZ","depth"]:
-      ["plateX","plateZ","rubberX","extension"];
-    for(const key of rows){
-      const dt=document.createElement("dt"),dd=document.createElement("dd");
-      dt.textContent=$(key).parentElement.firstElementChild.textContent;
-      dd.textContent=value(key);
-      values.append(dt,dd);
-    }
+    heldValues(pitching,hidden);
   }
   function selectPlayer(name){
     player=name;
-    $("held").closest("details").open=false;
     panels();
     setView(name==="pitcher"?"mound":"top");
   }
@@ -173,12 +205,13 @@
     const metric=(label,value,cls="")=>'<div><dt>'+label+'</dt><dd class="'+cls+'">'+value+'</dd></div>';
     const range=(a,unit,d=1)=>fixed(a[0],d)+" – "+fixed(a[2],d)+" <small>"+unit+"</small>";
     const result=metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":fixed(e.gap,2)+" <small>in miss</small>",e.hit?"hit":"miss");
-    const take=metric("If taken",P.isStrike(flight)?"Strike":"Ball");
+    const take=metric("If taken",P.isStrike(flight,params.height)?"Strike":"Ball");
+    $("zone-note").textContent="Strike zone "+zoneLimits()+" above ground";
     const band=P.speedBounds[params.family];
     $("range-note").textContent=showActual?"Synthetic range "+band.min+"–"+band.max+" mph · "+
       fixed(flight.plateTime)+" ms to plate":"";
-    $("release-note").textContent=showActual?fixed(flight.release[1]/12)+" ft to plate · Horizontal approach "+
-      (flight.horizontalApproach>=.005?"+":"")+fixed(flight.horizontalApproach,2)+"°":"";
+    $("release-note").textContent=showActual?fixed(flight.release[1]/12,2)+" ft to plate · Horizontal approach "+
+      approach(flight):"";
     const target=swing.at(swing.targetTime).sweet;
     const plane=swing.interceptY===0?"at mid-plate":fixed(Math.abs(swing.interceptY))+
       (swing.interceptY>0?" in ahead of mid-plate":" in behind mid-plate");
@@ -218,7 +251,7 @@
     const showActual=!perception||$("reveal").checked;
     const cue=perception?belief.observe(flight,params):null;
     const forecast=cue?belief.predict(cue,{
-      noise:params.noise,prior:params.prior/100,depth:swing.interceptY,
+      noise:params.noise,prior:params.prior/100,depth:swing.interceptY,height:params.height,
       contactTester:P.contactTester(swing)
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
@@ -272,7 +305,7 @@
   $("next").onclick=()=>{pause();seek(time+1);};
   $("scrub").oninput=()=>{pause();seek($("scrub").valueAsNumber);};
   document.addEventListener("keydown",e=>{
-    if($("info").open||e.target.matches("input,button,select,summary,a")||e.ctrlKey||e.metaKey||e.altKey)return;
+    if($("info").open||e.target.matches("input,button,select,a")||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.code==="Space"){e.preventDefault();play();}
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pause();seek(time+(e.key==="ArrowLeft"?-1:1));}
   });
@@ -325,7 +358,7 @@
   };
   $("reset").onclick=()=>{
     Object.assign(params,defaults);perception=false;$("reveal").checked=false;
-    player="hitter";$("held").closest("details").open=false;
+    player="hitter";
     $("rate").value=".1";followEvent=true;setView("3d");update();
   };
   $("notes").onclick=()=>{pause();$("info").showModal();};

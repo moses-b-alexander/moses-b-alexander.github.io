@@ -171,7 +171,7 @@
     });
   }
 
-  function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, contactTester = null,
+  function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, height = lab.physics.defaults.height, contactTester = null,
                           knownDefaultRelease = false } = {}) {
     if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
       !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
@@ -189,7 +189,8 @@
     const variance = noise ** 2 + grid ** 2 / 12; // approximate binning as uniform noise
     const priors = { FF: prior, SL: (1 - prior) / 2, CH: (1 - prior) / 2 };
     const modes = Object.keys(priors).map(family => {
-      // Assumed scouting means and launch-speed spreads, never the current settings.
+      // Keep this prior centered on the original reference zone. The hitter's
+      // height changes how sampled paths are called, not which paths are drawn.
       const nominal = physics.pitch({
         family, mph: physics.presets[family].mph,
         plateX: 0, plateZ: (physics.zone.bottom + physics.zone.top) / 2
@@ -234,7 +235,7 @@
       sample(257, [81, 1, 113, 87, 116], (flight, weight) => {
         const [x, , z] = flight.at(flight.plateTime);
         draws.push({ x, z, arrival: flight.cross(depth), weight });
-        if (physics.isStrike(flight)) strikeProbability += weight;
+        if (physics.isStrike(flight, height)) strikeProbability += weight;
         if (contactTester) {
           const hit = contactTester(flight);
           if (typeof hit !== "boolean") throw new TypeError("Contact test must return a boolean.");

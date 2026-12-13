@@ -345,7 +345,7 @@
       path([[-400,-800,0],[400,1100,0]],"#aecbc865",1.3);
       if(!full)path([[-8.5,-8.5,0],[8.5,8.5,0]],"#e0eee6",3);
     }
-    const {bottom:lo,top:hi,halfWidth:r}=P.zone;
+    const {bottom:lo,top:hi,halfWidth:r}=P.zoneFor(params.height);
     if (!top) {
       const zone=[[-r,0,lo],[r,0,lo],[r,0,hi],[-r,0,hi],[-r,0,lo]];
       poly(zone,"#eafffa0c");

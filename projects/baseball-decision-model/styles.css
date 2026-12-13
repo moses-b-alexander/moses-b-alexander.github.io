@@ -99,12 +99,16 @@
 #scrub::-webkit-slider-thumb { width:0; appearance:none }
 #scrub::-moz-range-thumb { width:0; border:0 }
 .baseball .plot:focus-within { outline:3px solid var(--focus); border-radius:.25rem }
-/* Only one panel is editable. The muted disclosure keeps the other setup in view. */
-.baseball .fixed { background:var(--tint); color:var(--muted); padding:.55rem .85rem; margin-bottom:1rem; font-size:.875rem; line-height:1.5 }
-.baseball .fixed summary { cursor:pointer }
-#held-summary { display:block }
-#held-values { display:grid; grid-template-columns:1fr auto; border-top:1px solid var(--line); padding-top:.5rem; margin-top:.5rem; gap:.22rem .45rem }
-#held-values dd { text-align:right }
+/* Each line in the inactive player's setup groups related settings. */
+.baseball .fixed { background:var(--tint); color:var(--muted); padding:.6rem .75rem; margin-bottom:1rem; font-size:.875rem; line-height:1.4 }
+#held { color:var(--ink); font-weight:650 }
+#held-summary { margin-top:.25rem }
+#held-values { display:grid; gap:.15rem; font-size:.84rem }
+#held-values > div { display:flex; justify-content:space-between; align-items:baseline; gap:.2rem .55rem }
+#held-values dt { flex:none }
+#held-values dd { color:var(--ink); text-align:right; text-wrap:balance }
+#held-values dd span { display:inline-block }
+#zone-note { margin:.08rem 0 .55rem }
 .baseball fieldset { min-width:0; padding:0; border:0 }
 .baseball .heading { margin-bottom:.65rem; flex-wrap:wrap }
 .baseball h2 { font-size:1.38rem; line-height:1.22; letter-spacing:-.025em; font-weight:650 }

@@ -37,9 +37,18 @@
   }
   const defaults = Object.freeze({
     ...presets.FF, batSpeed: 72, angle: 12, timing: 0, aimX: 4, aimZ: 31, depth: 12, hand: "R",
-    boxDepth:0, plateGap:30, rubberX:0, extension:75.1,
+    boxDepth:0, plateGap:30, rubberX:0, extension:75.1, height:72,
   });
-  const zone = Object.freeze({halfWidth: 8.5, bottom: 72 * 0.270, top: 72 * 0.535});
+  // Hitter height currently affects only the call at mid-plate. Flight,
+  // stance, aim and swing geometry are all in absolute inches.
+  const heightBounds = Object.freeze({min:60, max:84});
+  function zoneFor(height = defaults.height) {
+    if (!Number.isFinite(height) || height < heightBounds.min || height > heightBounds.max) {
+      throw new RangeError("Hitter height must be between 60 and 84 inches.");
+    }
+    return {halfWidth: 8.5, bottom: height * 0.270, top: height * 0.535};
+  }
+  const zone = Object.freeze(zoneFor());
   const ballRadius = 1.45;
 
   // Stance midpoint between two shoe centers. Box depth is positive toward
@@ -111,10 +120,11 @@
     return pitchFromVelocity(family, d.map((distance, i) => distance / t - 0.5 * a[i] * t),origin);
   }
 
-  function isStrike(flight) {
+  function isStrike(flight, height = defaults.height) {
+    const {halfWidth, bottom, top} = zoneFor(height);
     const [x, , z] = flight.at(flight.plateTime);
-    const dx = Math.max(0, Math.abs(x) - zone.halfWidth);
-    const dz = Math.max(0, zone.bottom - z, z - zone.top);
+    const dx = Math.max(0, Math.abs(x) - halfWidth);
+    const dz = Math.max(0, bottom - z, z - top);
     return Math.hypot(dx, dz) <= ballRadius + 1e-9;
   }
 
@@ -367,6 +377,6 @@
   lab.physics = Object.freeze({
     defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, mound, box, stance,
     accelerations, pitch, pitchFromVelocity, swing, encounter, contactTester,
-    isStrike, motion, matchSwing, zone, ballRadius, batRadius, batLength, sweetFraction: sweetDistance / batLength,
+    isStrike, motion, matchSwing, zone, zoneFor, heightBounds, ballRadius, batRadius, batLength, sweetFraction: sweetDistance / batLength,
   });
 })();
