@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const Lab = globalThis.FlightLab, P = Lab.physics;
-  const colors = {ball:"#ffba59", bat:"#55dce1", forecast:"#c9aeff"};
+  const colors = {ball:"#ffba59", bat:"#55dce1", forecast:"#c9aeff", oldSwing:"#79ceff", gameBat:"#c6f5ff"};
   const rad = Math.PI/180, tau = Math.PI*2;
   const mix = (a,b,f) => a.map((v,i)=>v+(b[i]-v)*f);
   const clamp = (a,lo,hi) => Math.max(lo,Math.min(a,hi));
@@ -72,7 +72,59 @@
   }
 
   function traceEnd(p,swing) {
-    return swing.interceptY<0?p.cross(swing.interceptY):p.plateTime;
+    return swing?.interceptY<0?p.cross(swing.interceptY):p.plateTime;
+  }
+
+  // All of our projections are affine. The release, midpoint and crossing
+  // determine an exact quadratic Bézier, even as the 3D camera turns. This
+  // keeps a game's worth of past flights to one curve per pitch per view.
+  function pitchHistory(ctx,game,projectPoint,radius) {
+    if(!game?.trails?.length)return;
+    const {c}=ctx;
+    const markers=[];
+    c.save();
+    c.globalAlpha=clamp(.9/Math.sqrt(game.trails.length),.13,.48);
+    c.lineWidth=1.25;
+    for(const p of game.trails){
+      const end=p.plateTime, color=game.colors[p.family];
+      const [x0,y0]=projectPoint(p.release,0), [xm,ym]=projectPoint(p.at(end/2),end/2);
+      const [x,y]=projectPoint(p.at(end),end);
+      c.beginPath();c.moveTo(x0,y0);
+      c.quadraticCurveTo(2*xm-(x0+x)/2,2*ym-(y0+y)/2,x,y);
+      c.strokeStyle=color;c.stroke();
+      if(x>=-radius&&x<=ctx.w+radius&&y>=-radius&&y<=ctx.h+radius)
+        markers.push({x,y,color,family:p.family});
+    }
+    c.globalAlpha=.77;
+    c.lineWidth=.75;c.strokeStyle="#082022";
+    for(const {x,y,color,family} of markers){
+      const r=radius;
+      c.beginPath();
+      if(family==="FF")c.arc(x,y,r,0,tau);
+      else if(family==="SL")c.rect(x-r,y-r,2*r,2*r);
+      else {
+        const d=1.3*r;
+        c.moveTo(x-d,y);c.lineTo(x,y-d);c.lineTo(x+d,y);c.lineTo(x,y+d);c.closePath();
+      }
+      c.fillStyle=color;c.fill();c.stroke();
+    }
+    c.restore();
+  }
+
+  // Sample the entire sweet-spot arc once per swing in world coordinates.
+  // Project afresh on every frame, so trails move with the 3D camera zoom.
+  const swingArcs=new WeakMap();
+  function swingHistory(ctx,game,projectPoint) {
+    if(!game?.swingTrails?.length)return;
+    const {c}=ctx;
+    c.save();
+    c.globalAlpha=clamp(.78/Math.sqrt(game.swingTrails.length),.13,.5);
+    for(const bat of game.swingTrails){
+      if(!swingArcs.has(bat))
+        swingArcs.set(bat,samples(72,t=>bat.at(bat.start+t*(bat.end-bat.start)).sweet));
+      ctx.line(swingArcs.get(bat).map(projectPoint),colors.oldSwing,1.45);
+    }
+    c.restore();
   }
 
   // A second orthographic projection exposes the lateral component that is
@@ -80,6 +132,7 @@
   function overhead(ctx,pos,k,model,time) {
     const {w,h,c,line,fill,circle,text}=ctx;
     const {showActual,flight,swing,forecast,cue}=model;
+    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
     const mid=h*(w<490?.735:.765);
     const point=([x,y])=>[pos([0,y,0])[0],mid+x*k];
     const plate=point([0,0]),rubber=point([0,P.pitchingPlateY]);
@@ -93,7 +146,7 @@
       line([[x,t-5*k],[x,t+5*k]],"#8bdbcd",Math.max(2,k*3));
     }
     function path(p,color,width) {
-      const end=traceEnd(p,swing);
+      const end=traceEnd(p,activeSwing);
       line(samples(50,f=>point(p.at(f*end))),color,width);
       circle(point(p.release),2.3,color);
       if(time<=end)circle(point(p.at(time)),3,color,"#f4f4ed");
@@ -108,13 +161,18 @@
       for(const sample of cue)circle(point(sample.pos),2,"#1a3334","#fcfff9");
     }
     if(showActual){
+      const color=game?game.colors[flight.family]:colors.ball;
+      pitchHistory(ctx,game,point,2);
+      swingHistory(ctx,game,point);
       const [x,t]=point([model.params.rubberX,y+3]);
-      circle([x,t],3.2,colors.ball,"#173831");
-      line([[x,t],point(flight.release)],"#ffc87999",1,[3,4]);
-      path(flight,colors.ball,2);
+      circle([x,t],3.2,color,"#173831");
+      line([[x,t],point(flight.release)],game?color+"99":"#ffc87999",1,[3,4]);
+      path(flight,color,2);
     }
-    const pose=swing.at(time);
-    line([point(pose.knob),point(pose.tip)],"#55dce1",Math.max(2,k*2));
+    if(activeSwing) {
+      const pose=swing.at(time);
+      line([point(pose.knob),point(pose.tip)],game?colors.gameBat:colors.bat,Math.max(2,k*2));
+    }
     text("Top",[w<520?8:16,mid],"#b8dcd4","left");
     text("Side",[w<520?8:16,pos([0,0,46])[1]],"#b8dcd4","left");
   }
@@ -196,7 +254,8 @@
     // In the synthetic model the arm slot is fixed relative to the rubber.
     // Derive both measures from the visible path, even in the hidden view.
     const lateral=rx-P.release[0], extension=rubberY-ry;
-    const color=showActual?colors.ball:colors.forecast;
+    const game=showActual&&model.gameData;
+    const color=game?game.colors[ref.family]:showActual?colors.ball:colors.forecast;
     const yaw=camera.yaw*rad, tilt=camera.tilt*rad;
     const ca=Math.cos(yaw), sa=Math.sin(yaw), cb=Math.cos(tilt), sb=Math.sin(tilt);
     const compact=w<550, top=compact?58:68, bottom=h-(w<490?90:60);
@@ -257,10 +316,11 @@
       for(const sample of cue)circle(pos(sample.pos),3.7,"#192b42","#fff",1.5);
     }
     if(showActual){
+      pitchHistory(ctx,game,pos,2.6);
       const elapsed=Math.min(time,ref.plateTime);
-      line(trace(ref,ref.plateTime),"#ffcf8a",2,[6,5]);
+      line(trace(ref,ref.plateTime),game?color+"ba":"#ffcf8a",2,[6,5]);
       line(trace(ref,elapsed),color,2.8);
-      for(let t=10;t<ref.plateTime;t+=10)circle(pos(ref.at(t)),2.4,"#ffdda5");
+      for(let t=10;t<ref.plateTime;t+=10)circle(pos(ref.at(t)),2.4,game?color:"#ffdda5");
     }
 
     // Keep the four captions clear of the camera controls and the legend.
@@ -302,7 +362,8 @@
     const ctx=createSurface(canvas),{c,w,h,line,fill,circle,text}=ctx;
     const full=camera.view==="full", top=camera.view==="top";
     const ref=showActual?flight:forecast.paths[0];
-    const {pos,k}=project(camera,w,h,ref.at(Math.min(time,traceEnd(ref,swing))),params.hand);
+    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
+    const {pos,k}=project(camera,w,h,ref.at(Math.min(time,traceEnd(ref,activeSwing))),params.hand);
     const path=(xyz,...args)=>line(xyz.map(pos),...args);
     const poly=(xyz,color)=>fill(xyz.map(pos),color);
     const ground=(x,y)=>[x,y,0];
@@ -330,10 +391,12 @@
       drawStance(ctx,pos,k,swing.stance);
       const plate=[[8.5,8.5],[-8.5,8.5],[-8.5,0],[0,-8.5],[8.5,0],[8.5,8.5]].map(([x,y])=>ground(x,y));
       poly(plate,"#cee1d7bb");path(plate,"#e5f6ee",1.3);
-      const shade=samples(72,f=>swing.at(swing.start+f*(swing.end-swing.start)).sweet);
-      c.save();c.shadowColor="#041714";c.shadowBlur=5;
-      path(shade.map(([x,y])=>ground(x,y)),"#05171739",Math.max(1,k*.65));
-      c.restore();
+      if(activeSwing){
+        const shade=samples(72,f=>swing.at(swing.start+f*(swing.end-swing.start)).sweet);
+        c.save();c.shadowColor="#041714";c.shadowBlur=5;
+        path(shade.map(([x,y])=>ground(x,y)),"#05171739",Math.max(1,k*.65));
+        c.restore();
+      }
     } else {
       const spacing=full?60:12;
       for(let i=-30;i<=30;i++){
@@ -381,28 +444,32 @@
       }
       if(camera.zoom<=1.05)overhead(ctx,pos,k,model,time);
     }
-    // Trace the barrel's swept surface. Light ribs are synchronous snapshots.
-    const blades=samples(112,t=>swing.at(swing.start+t*(swing.end-swing.start)));
-    const ribbon=blades.map(b=>b.tip).concat(blades.slice().reverse().map(b=>mix(b.knob,b.tip,.56)));
-    if (!full) {
-      const sheet=c.createLinearGradient(0,0,0,h);
-      sheet.addColorStop(0,"#66eff204");sheet.addColorStop(.45,"#5ae1eb2a");sheet.addColorStop(.74,"#5ae1eb14");sheet.addColorStop(1,"#5ae1eb00");
-      poly(ribbon,sheet);
-      path(blades.map(b=>b.tip),"#7bf5f556",1);
-      for(let t=Math.ceil(swing.start/10)*10;t<swing.end;t+=10) {
-        const b=swing.at(t);
-        path([mix(b.knob,b.tip,.56),b.tip],"#a0faff29",1);
+    pitchHistory(ctx,game,pos,full?2:clamp(k*.65,2.5,4));
+    swingHistory(ctx,game,pos);
+    if(activeSwing){
+      // Trace the barrel's swept surface. Light ribs are synchronous snapshots.
+      const blades=samples(112,t=>swing.at(swing.start+t*(swing.end-swing.start)));
+      if (!full) {
+        const ribbon=blades.map(b=>b.tip).concat(blades.slice().reverse().map(b=>mix(b.knob,b.tip,.56)));
+        const sheet=c.createLinearGradient(0,0,0,h);
+        sheet.addColorStop(0,"#66eff204");sheet.addColorStop(.45,"#5ae1eb2a");sheet.addColorStop(.74,"#5ae1eb14");sheet.addColorStop(1,"#5ae1eb00");
+        poly(ribbon,sheet);
+        path(blades.map(b=>b.tip),"#7bf5f556",1);
+        for(let t=Math.ceil(swing.start/10)*10;t<swing.end;t+=10) {
+          const b=swing.at(t);
+          path([mix(b.knob,b.tip,.56),b.tip],"#a0faff29",1);
+        }
+      }
+      path(blades.map(b=>b.sweet),game?colors.gameBat+"ac":"#5bdfe5b0",2);
+      if(time>swing.start){
+        path(samples(75,f=>swing.at(swing.start+f*(Math.min(time,swing.end)-swing.start)).sweet),game?colors.gameBat:colors.bat,2.6);
+      }
+      if (!full&&k>2) for(let t=swing.targetTime-80;t<swing.targetTime+90;t+=10) {
+        circle(pos(swing.at(t).sweet),2.3,game?colors.gameBat:"#8ef1f1");
       }
     }
-    path(blades.map(b=>b.sweet),"#5bdfe5b0",2);
-    if(time>swing.start){
-      path(samples(75,f=>swing.at(swing.start+f*(Math.min(time,swing.end)-swing.start)).sweet),colors.bat,2.6);
-    }
-    if (!full&&k>2) for(let t=swing.targetTime-80;t<swing.targetTime+90;t+=10) {
-      circle(pos(swing.at(t).sweet),2.3,"#8ef1f1");
-    }
 
-    const arc=(p,end=traceEnd(p,swing))=>samples(55,f=>p.at(f*end));
+    const arc=(p,end=traceEnd(p,activeSwing))=>samples(55,f=>p.at(f*end));
     if (forecast) {
       for (const p of forecast.paths) {
         const weight=Math.sqrt(p.weight*19);
@@ -417,23 +484,27 @@
       path(arc(forecast.paths[0]),"#e0ceff",1.9,[6,5]);
     }
     if(showActual){
-      path(arc(flight),colors.ball+"a0",2,[5,5]);
-      path(arc(flight,Math.min(time,traceEnd(flight,swing))),colors.ball,2.8);
-      for(let t=0;t<traceEnd(flight,swing);t+=full||k<2?50:10){
-        circle(pos(flight.at(t)),full?1.9:2.6,"#ffcf8a");
+      const color=game?game.colors[flight.family]:colors.ball;
+      const end=traceEnd(flight,activeSwing);
+      path(arc(flight),color+"a0",2,[5,5]);
+      path(arc(flight,Math.min(time,end)),color,2.8);
+      for(let t=0;t<end;t+=full||k<2?50:10){
+        circle(pos(flight.at(t)),full?1.9:2.6,game?color:"#ffcf8a");
       }
-      circle(pos(flight.at(flight.plateTime)),4,"#163233",colors.ball,1.8);
+      circle(pos(flight.at(flight.plateTime)),4,"#163233",color,1.8);
     }
     if(forecast) {
       for(const sample of cue)circle(pos(sample.pos),3.7,"#1a3334","#fcfff9",1.6);
     }
-    const bat=swing.at(time);
-    drawBat(ctx,pos,k,bat);
-    circle(pos(bat.sweet),Math.max(3,Math.min(5,k*.6)),"#2bafba","#e7fffc",1.5);
+    if(activeSwing){
+      const bat=swing.at(time);
+      drawBat(ctx,pos,k,bat);
+      circle(pos(bat.sweet),Math.max(3,Math.min(5,k*.6)),"#2bafba","#e7fffc",1.5);
+    }
     if(showActual && time<flight.plateTime+38) {
       const ball=flight.at(time);
-      if(floor)path([ground(ball[0],ball[1]),ball],"#ffcf8966",1,[2,4]);
-      if(!encounter.hit&&Math.abs(time-encounter.time)<.2){
+      if(floor)path([ground(ball[0],ball[1]),ball],game?game.colors[flight.family]+"66":"#ffcf8966",1,[2,4]);
+      if(activeSwing&&!encounter.hit&&Math.abs(time-encounter.time)<.2){
         path([encounter.ball,encounter.surface],"#f2faf3",1.6,[3,3]);
       }
       if(k<3)circle(pos(ball),7,null,"#fff4c4",1.3);
@@ -459,6 +530,7 @@
 
   function timeline(canvas,model,time) {
     const {flight,swing,forecast,cue,showActual,duration}=model;
+    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
     const {c,w,h,line,circle,text,style}=createSurface(canvas);
     const scheme=globalThis.document?.documentElement?.dataset?.theme || style?.colorScheme;
     const dark=scheme==="dark" || (scheme==="light dark" && globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
@@ -472,10 +544,10 @@
     const muted=token("--muted",dark?"#b5c6ce":"#52636d");
     const grid=token("--line",dark?"#40535f":"#cbd7dc");
     const panel=token("--panel",dark?"#17242c":"#ffffff");
-    const ball=token("--focus",dark?"#ffd181":"#ab5714");
-    const bat=token("--teal",dark?"#64d8d1":"#087e8b");
+    const ball=game?game.colors[flight.family]:token("--focus",dark?"#ffd181":"#ab5714");
+    const bat=game?(dark?colors.gameBat:"#105e89"):token("--teal",dark?"#64d8d1":"#087e8b");
     const prediction=dark?"#d2b2ff":"#7040ad";
-    const maxZ=Math.max(80,swing.at(swing.start).sweet[2]+5,swing.at(swing.end).sweet[2]+5);
+    const maxZ=activeSwing?Math.max(80,swing.at(swing.start).sweet[2]+5,swing.at(swing.end).sweet[2]+5):80;
     const x=t=>38+(w-55)*t/duration, y=z=>h-24-(h-36)*z/maxZ;
     line([[38,y(0)],[38,6]],grid);
     for(const height of [0,36,72]) {
@@ -485,7 +557,7 @@
     const step=w<450?200:100;
     for(let t=0;t<=duration;t+=step)text(t+(t===0?" ms":""),[x(t),h-9],muted);
     function trace(p,color,width){
-      const end=traceEnd(p,swing);
+      const end=traceEnd(p,activeSwing);
       line(samples(50,f=>[x(f*end),y(p.at(f*end)[2])]),color,width);
     }
     if(forecast){
@@ -500,16 +572,20 @@
       trace(forecast.paths[0],prediction,1.8);
       for (const p of cue)circle([x(p.t),y(p.pos[2])],3.4,panel,prediction,1.5);
     }
-    if(showActual) trace(flight,ball,2.4);
-    line(samples(75,f=>{
+    if(showActual){
+      // The field palette needs a contrasting edge on light paper.
+      if(game&&!dark)trace(flight,ink,4);
+      trace(flight,ball,2.4);
+    }
+    if(activeSwing)line(samples(75,f=>{
       const t=swing.start+f*(swing.end-swing.start);
       return [x(t),y(swing.at(t).sweet[2])];
     }),bat,2.4);
     const px=x(time);
     line([[px,3],[px,y(0)]],ink,1.5);
     circle([px,5],4,ink);
-    if(showActual&&time<=traceEnd(flight,swing))circle([px,y(flight.at(time)[2])],4,ball,panel,1.4);
-    if(time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
+    if(showActual&&time<=traceEnd(flight,activeSwing))circle([px,y(flight.at(time)[2])],4,ball,game&&!dark?ink:panel,1.4);
+    if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
   }
 
   Lab.scene={views,field,timeline};

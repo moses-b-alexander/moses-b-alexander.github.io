@@ -16,6 +16,28 @@
     SL: Object.freeze([117, 250, -399]),
     CH: Object.freeze([-146, 250, -310]),
   });
+  // Synthetic scouting prior. Independent transverse axes use a three-point
+  // distribution with exact mean 0 and variance 1. No pitch tracking inputs.
+  const movementSD = 25; // in/s² per axis
+  const shapeOffsets = [[0,0],[-1,0],[1,0],[0,1],[0,-1],[-1,1],[1,1],[-1,-1],[1,-1]];
+  const shapes = Object.freeze(Object.fromEntries(Object.entries(accelerations).map(([family, mean]) =>
+    [family, Object.freeze(shapeOffsets.map(([x,z], index) => Object.freeze({
+      index, weight: (x ? 1 : 4) * (z ? 1 : 4) / 36,
+      acceleration: index === 0 ? mean : Object.freeze([
+        mean[0] + x * movementSD * Math.sqrt(3), mean[1], mean[2] + z * movementSD * Math.sqrt(3)
+      ])
+    })))])));
+  function movement(family, index) {
+    // Replayed game pitches may lie between the nine quadrature nodes.
+    if (Array.isArray(index) && index.length===2 && Object.hasOwn(shapes,family) &&
+        [...index].every(x=>Number.isFinite(x)&&Math.abs(x)<=Math.sqrt(6))) {
+      const [ax,ay,az]=accelerations[family];
+      return Object.freeze([ax+index[0]*movementSD,ay,az+index[1]*movementSD]);
+    }
+    if (!Object.hasOwn(shapes,family) || !Number.isInteger(index) || !shapes[family][index])
+      throw new RangeError("Invalid pitch family or movement.");
+    return shapes[family][index].acceleration;
+  }
   const presets = Object.freeze({
     FF: Object.freeze({family: "FF", mph: 93.3, plateX: 5.25, plateZ: 30}),
     SL: Object.freeze({family: "SL", mph: 84, plateX: 10, plateZ: 21}),
@@ -74,8 +96,8 @@
     return [release[0]+rubberX, pitchingPlateY-extension, release[2]];
   }
 
-  function pitchFromVelocity(family, initial, origin=release) {
-    const acceleration = accelerations[family];
+  function pitchFromVelocity(family, initial, origin=release, shape=0) {
+    const acceleration = movement(family,shape);
     if (!Array.isArray(acceleration) || initial.length !== 3 || !initial.every(Number.isFinite) || initial[1] >= 0 ||
         !Array.isArray(origin) || origin.length!==3 || !origin.every(Number.isFinite) || origin[1]<=0) {
       throw new RangeError("Expected a pitch family and a velocity toward the catcher.");
@@ -108,7 +130,7 @@
 
   function pitch(params = {}) {
     const {family, mph, plateX, plateZ} = {...presets[params.family || "FF"], ...params};
-    const a = accelerations[family];
+    const a = movement(family,params.shape ?? 0);
     checkSpeed(family, mph);
     if (![plateX,plateZ].every(Number.isFinite)) throw new RangeError("Invalid plate target.");
     const origin=releasePoint(params);
@@ -117,7 +139,7 @@
     const c = (mph * MPH) ** 2 + dot(d, a);
     const d2 = dot(d, d);
     const t = Math.sqrt(2 * d2 / (c + Math.sqrt(c*c - dot(a, a) * d2)));
-    return pitchFromVelocity(family, d.map((distance, i) => distance / t - 0.5 * a[i] * t),origin);
+    return pitchFromVelocity(family, d.map((distance, i) => distance / t - 0.5 * a[i] * t),origin,params.shape ?? 0);
   }
 
   function isStrike(flight, height = defaults.height) {
@@ -376,7 +398,7 @@
 
   lab.physics = Object.freeze({
     defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, mound, box, stance,
-    accelerations, pitch, pitchFromVelocity, swing, encounter, contactTester,
+    accelerations, shapes, movementSD, pitch, pitchFromVelocity, swing, encounter, contactTester,
     isStrike, motion, matchSwing, zone, zoneFor, heightBounds, ballRadius, batRadius, batLength, sweetFraction: sweetDistance / batLength,
   });
 })();

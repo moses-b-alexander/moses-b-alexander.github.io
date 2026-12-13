@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Adjust a simulated baseball pitch and swing, then compare physical contact with the hitter’s estimate from six early observations.">
+  <meta name="description" content="Replay a simulated baseball game, compare each pitcher's movement and each hitter’s swing paths, or try a single pitch with noisy observations.">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <title>Baseball Decision Model</title>
@@ -14,10 +14,15 @@
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=8"></script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="compare.css">
+  <link rel="stylesheet" href="replay.css">
   <script defer src="physics.js"></script>
   <script defer src="perception.js"></script>
   <script defer src="park.js"></script>
   <script defer src="scene.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="replay.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -52,7 +57,7 @@
   <main id="main">
     <header class="project-heading">
       <h1 class="project-title">Baseball decision model</h1>
-      <p class="project-blurb">Change a pitch or a swing to see where the ball meets the bat. Compare the result with the hitter’s estimate from 6 early observations of the pitch.</p>
+      <p class="project-blurb">Replay a simulated game to compare pitch movement and swing paths. Try a single pitch to see what a hitter can infer from 6 early observations.</p>
     </header>
     <div class="project-body baseball">
     <noscript>This simulation needs JavaScript. In the default example, the bat touches a 93.3 mph four-seam fastball 399 ms after release.</noscript>
@@ -61,6 +66,11 @@
         <nav class="seg mode" aria-label="Simulation layer">
           <button id="physical" aria-pressed="true">Physics</button>
           <button id="perception" aria-pressed="false">Hitter perception</button>
+          <button id="game" aria-pressed="false">Game</button>
+        </nav>
+        <nav class="seg display" aria-label="Visualization">
+          <button id="field-view" aria-pressed="true" aria-controls="stage">Field</button>
+          <button id="compare-view" aria-pressed="false" aria-controls="comparison">Compare pitches</button>
         </nav>
         <div class="actions">
           <button id="reset" aria-label="Reset simulation" title="Reset simulation"><span data-icon="reset"></span>Reset</button>
@@ -71,8 +81,23 @@
         <button role="tab" id="pitcher-tab" aria-selected="false" aria-controls="pitcher-panel" tabindex="-1">Pitcher</button>
         <button role="tab" id="hitter-tab" aria-selected="true" aria-controls="hitter-panel">Hitter</button>
       </div>
+      <div class="seg" id="history-mode" role="group" aria-label="Game trails" hidden>
+        <button id="pitch-history" aria-pressed="true">Pitch paths</button>
+        <button id="swing-history" aria-pressed="false">Swing paths</button>
+      </div>
     <article class="viewer" aria-label="Simulation">
-      <div class="stage">
+      <section id="game-board" aria-label="Game replay" hidden>
+        <div id="scoreline"></div>
+        <div id="replay-controls">
+          <button id="game-run">Play game</button>
+          <button id="game-back" aria-label="Previous pitch" title="Previous pitch" data-icon="prev"></button>
+          <button id="game-forward" aria-label="Next pitch" title="Next pitch" data-icon="next"></button>
+          <label for="inning" class="inning-picker"><select aria-label="Jump to half-inning" id="inning"></select></label>
+          <output id="game-position" for="game-range"></output>
+        </div>
+        <input type="range" aria-label="Pitch in game" id="game-range" min="1" step="1">
+      </section>
+      <div class="stage" id="stage">
         <canvas id="field" role="img" aria-label="Pitch, swing, home plate and mound. Drag the 3D view to rotate. Use the settings to move the players."></canvas>
         <div class="upper">
           <nav id="views" class="seg" aria-label="Camera">
@@ -92,7 +117,8 @@
         <div class="lower">
           <div class="legend">
             <span id="pitch-key"><i class="sample pitch"></i>Ball</span>
-            <span><i class="sample swing"></i>Sweet spot</span>
+            <span id="bat-key"><i class="sample swing"></i>Sweet spot</span>
+            <span id="trail-key" hidden></span>
             <span id="fore-key" hidden><i class="sample fore"></i>Forecasts</span>
             <span id="obs-key" hidden><i class="dot"></i>Cues</span>
           </div>
@@ -103,6 +129,17 @@
           </nav>
         </div>
       </div>
+      <section id="comparison" hidden aria-label="Pitch comparison"></section>
+      <details id="scouting" hidden>
+        <summary>Movement assumptions</summary>
+        <p class="note" id="spread-note"></p>
+        <table>
+          <caption>Acceleration in inches per second squared (in/s²)</caption>
+          <thead><tr><th scope="col">Pitch</th><th scope="col">Across</th><th scope="col">Vertical</th></tr></thead>
+          <tbody id="shape-table"></tbody>
+        </table>
+        <p class="note">Vertical acceleration includes gravity. Positive horizontal values point to first base. Slowdown along the flight axis is fixed at 320 in/s² for the four-seam and 250 in/s² for the other two pitches.</p>
+      </details>
       <dl class="stats" id="metrics" aria-live="polite"></dl>
       <div class="measured" id="measured"></div>
       <section class="timeline" aria-label="Motion playback">
@@ -123,7 +160,8 @@
         </div>
       </section>
     </article>
-    <aside aria-label="Simulation controls">
+    <aside aria-label="Simulation controls" id="lab-panel">
+      <label class="toggle"><input id="variable" type="checkbox" checked>Vary movement within pitch type</label>
       <label class="toggle" hidden><input id="reveal" type="checkbox">Overlay actual pitch</label>
       <section class="fixed" aria-labelledby="held">
         <strong id="held"></strong>
@@ -144,6 +182,21 @@
         </label>
         <div id="pitch-sliders" class="sliders"></div>
         <p id="range-note" class="note"></p>
+        <label class="selector" id="shape-choice" for="shape">Movement from family average
+          <select id="shape" aria-describedby="shape-note">
+            <option id="imported" value="replay" hidden disabled>Game delivery</option>
+            <option value="0">Average</option>
+            <option value="1">Left</option>
+            <option value="2">Right</option>
+            <option value="3">More lift</option>
+            <option value="4">Less lift</option>
+            <option value="5">Left and more lift</option>
+            <option value="6">Right and more lift</option>
+            <option value="7">Left and less lift</option>
+            <option value="8">Right and less lift</option>
+          </select>
+        </label>
+        <p class="note" id="shape-note"></p>
         <div class="heading position">
           <h2>Release</h2>
           <button id="show-release" class="subtle">Full flight</button>
@@ -158,6 +211,7 @@
           <div class="heading"><h2>Observation</h2><button id="resample" class="subtle" title="Resample sensor noise only"><span data-icon="shuffle"></span>New cue</button></div>
           <div id="sensors" class="sliders"></div>
           <div class="dist" id="distribution"></div>
+          <button class="subtle" id="example">Try a pitch at 85 mph</button>
         </section>
         <div class="heading">
           <h2>Batter’s box</h2>
@@ -180,6 +234,32 @@
         <p class="note" id="limit" role="status" hidden></p>
         </fieldset>
       </div>
+    </aside>
+    <aside id="game-panel" aria-label="Game controls" hidden>
+      <div class="heading"><h2 id="log-title">Pitcher</h2><button id="new-game" class="subtle"><span data-icon="shuffle"></span>New game</button></div>
+      <label class="selector">Jump to a player’s last pitch
+        <select id="jump-player"></select>
+      </label>
+      <label class="selector">Show previous paths
+        <select id="trail-scope">
+          <option value="game">Game so far</option>
+          <option value="pa">This plate appearance</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <div id="player-stats"></div>
+      <label class="selector" id="swing-list" hidden>Review this hitter’s swings
+        <select id="jump-swing"></select>
+      </label>
+      <div class="heading position"><h2>Plate appearance</h2></div>
+      <div class="pa-nav">
+        <button id="pa-back" title="Previous plate appearance" aria-label="Previous plate appearance" data-icon="prev"></button>
+        <select id="choose-pa" aria-label="Select plate appearance"></select>
+        <button id="pa-next" title="Next plate appearance" aria-label="Next plate appearance" data-icon="next"></button>
+      </div>
+      <div id="game-log" aria-label="Pitches in this plate appearance"></div>
+      <button id="inspect-game" class="outline">Open pitch in Physics</button>
+      <p class="note" id="game-seed"></p>
     </aside>
     </div>
     <div class="footnote"><span>The simulated paths continue through contact without modeling the ball’s rebound.</span><span id="source"></span></div>
@@ -208,8 +288,17 @@
       <p>Purple lines show plausible paths, with a dashed line for a representative of the most likely family. Dots mark plate crossings and moving samples. The ranges cover the middle 80% of simulated arrivals at the chosen depth and positions at the plate.</p>
       <p>The contact estimate is the weighted share of forecast paths that touch this exact swing. The strike estimate uses the zone alone. Neither estimate includes motor error or the value of a hit.</p>
       <p>The forecast stays fixed while you scrub. Hitter perception hides the delivery and contact result until you overlay them. A swing you manually matched in Physics still carries your aim and timing.</p>
+      <h3>Movement within a pitch type</h3>
+      <p>Compare pitches separates movement from location. Bend and lift measure how far the ball moves from a gravity-only flight with the same starting velocity. To change movement while holding the plate target and speed fixed, the pitcher must change launch direction.</p>
+      <p>With variation on, each family has 9 possible movements. Across and vertical acceleration each have an assumed standard deviation of 25 in/s². Each axis takes its mean with probability ⅔, or a value 43.3 in/s² to either side with probability ⅙ each. The hitter updates the odds of all 27 possibilities using the cues. The movement menu changes just the delivery. Turn variation off to use only family averages for both the pitch and forecast.</p>
+      <p>Try a pitch at 85 mph sets up the same hidden pitch and noise each time. Watch how the slider and changeup probabilities respond to a longer look. The hitter gets no pitch label. The model assumes the repertoire is known and does not impose a minimum forecast error.</p>
       <h3>Scope</h3>
       <p>This synthetic pitcher has a 93.3 mph reference fastball. Each family has its own assumed release-speed range, enforced in the delivery and the forecasts. No tracking records or trained model are used.</p>
+      <h3>Game replay</h3>
+      <p>Each side has one pitcher and 9 hitters. Play game advances through the full sequence. The controls below the field replay one pitch. The scoreboard gives the situation before that pitch and the log shows the outcome. The final score appears on the last pitch.</p>
+      <p>The game samples movement between the menu settings using two bounded triangular distributions. They have the same averages and standard deviations as the 9-point forecast approximation. A pitch opened in Physics keeps its exact game movement until you choose another.</p>
+      <p>Pitch paths groups earlier deliveries by pitcher. Swing paths follows the current hitter’s sweet spot across swings and skips takes. Jump to a player’s last pitch to see their history. Compare pitches summarizes the pitcher through the current pitch. Open a pitch in Physics to try another swing without changing the game.</p>
+      <p>The game uses synthetic hitters and a simple decision rule. It does not run the six-observation forecast or a trained policy. Contact uses the same bat and ball geometry as Physics. Outcomes after contact are sampled. Runners advance by hit length, with no steals or substitutions. Tied games continue with empty bases in extra innings.</p>
     </div>
   </dialog>
 </body>

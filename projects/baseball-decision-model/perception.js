@@ -172,7 +172,7 @@
   }
 
   function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, height = lab.physics.defaults.height, contactTester = null,
-                          knownDefaultRelease = false } = {}) {
+                          knownDefaultRelease = false, variable = false } = {}) {
     if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
       !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
       throw new TypeError("Expected timed 3D measurements.");
@@ -198,28 +198,50 @@
       const seconds = nominal.plateTime / 1000;
       const band = physics.speedBounds[family];
       const spreads = [9 / seconds, band.sd * 17.6, 8 / seconds];
-      const fit = data => nominal.velocity.map((v, j) =>
-        fitAxis(data, j, v, spreads[j], nominal.acceleration[j], variance, originSD[j]));
-      const axes = fit(cue);
-      const posterior = boundedVelocity(axes, band);
+      // A common launch-velocity prior across shapes. The unknown acceleration
+      // affects the likelihood, inferred launch vector and resulting flight.
+      const fit = (data, acceleration) => nominal.velocity.map((v, j) =>
+        fitAxis(data, j, v, spreads[j], acceleration[j], variance, originSD[j]));
       // P(cue | band) = P(cue) P(band | cue) / P(band). Fitting zero
       // observations gives the unconditioned prior, fixed for this repertoire.
-      if (!priorMass.has(band)) priorMass.set(band, boundedVelocity(fit([]), band).logMass);
-      const logP = Math.log(priors[family]) + axes.reduce((s, axis) => s + axis.logP, 0)
-        + posterior.logMass - priorMass.get(band);
-      return { family, axes, posterior, logP };
+      if (!priorMass.has(band)) priorMass.set(band, boundedVelocity(fit([],nominal.acceleration), band).logMass);
+      const shapes = physics.shapes[family].slice(0, variable ? 9 : 1).map(node => {
+        const axes = fit(cue, node.acceleration);
+        const posterior = boundedVelocity(axes, band);
+        const logP = Math.log(variable ? node.weight : 1) + axes.reduce((s, axis) => s + axis.logP, 0)
+          + posterior.logMass - priorMass.get(band);
+        return { index:node.index, axes, posterior, logP };
+      }).sort((a,b) => b.logP - a.logP);
+      const evidence = shapes.reduce((p,node) => logAdd(p,node.logP), -Infinity);
+      for (const node of shapes) node.prob = Math.exp(node.logP - evidence);
+      return { family, shapes, logP: Math.log(priors[family]) + evidence };
     }).sort((a, b) => b.logP - a.logP);
     const masses = modes.map(mode => Math.exp(mode.logP - modes[0].logP));
     const total = masses.reduce((a, b) => a + b);
-    const familyWeights = {}, paths = [], draws = [];
+    const familyWeights = {}, shapeWeights = {}, paths = [], draws = [];
     let strikeProbability = 0, contactProbability = 0;
-    modes.forEach(({ family, axes, posterior }, index) => {
+    modes.forEach(({ family, shapes }, index) => {
       const mass = familyWeights[family] = masses[index] / total;
+      shapeWeights[family] = [];
+      for (const node of shapes) shapeWeights[family][node.index] = node.prob;
       if (!mass) return;
       // Latin hypercube with different cyclic strides per axis. Each axis takes
       // every quantile once, starting at its median. No delivery RNG is reused.
-      function sample(n, strides, visit) {
+      function sample(n, strides, visit, display=false) {
+        // Allocate one dense test per node plus proportional counts. Use the
+        // exact conditional mass for each group, even for rare shapes. The
+        // small display sample uses equal weights and stratified frequencies.
+        const slots = [];
+        let cumulative = 0;
+        for (const node of shapes) {
+          cumulative += node.prob;
+          const end = Math.round(cumulative * (display ? n : n-shapes.length));
+          const count = end - slots.length + (display ? 0 : shapes.indexOf(node)+1);
+          for (let j=0; j<count; j++) slots.push({node,weight:display ? mass/n : mass*node.prob/count});
+        }
         for (let i = 0; i < n; ++i) {
+          const {node,weight} = slots[(i * (display ? 5 : 47)) % n];
+          const {axes,posterior} = node;
           const q = strides.map(stride => (((n >> 1) + i * stride) % n + 0.5) / n);
           const velocity = posterior.sample(q[0], q[1], q[2]);
           const origin = [
@@ -227,10 +249,10 @@
             axes[1].origin(velocity[1], q[4], yLimits),
             release[2]
           ];
-          visit(physics.pitchFromVelocity(family, velocity, origin), mass / n);
+          visit(physics.pitchFromVelocity(family, velocity, origin, node.index), weight);
         }
       }
-      sample(19, [7, 1, 8, 3, 4], (flight, weight) => paths.push({ ...flight, family, weight }));
+      sample(19, [7, 1, 8, 3, 4], (flight, weight) => paths.push({ ...flight, family, weight }),true);
       // Denser quadrature keeps the readouts responsive near the zone boundary.
       sample(257, [81, 1, 113, 87, 116], (flight, weight) => {
         const [x, , z] = flight.at(flight.plateTime);
@@ -244,7 +266,7 @@
       });
     });
     return {
-      paths, familyWeights, strikeProbability: Math.min(1, strikeProbability),
+      paths, familyWeights, shapeWeights, strikeProbability: Math.min(1, strikeProbability),
       contactProbability: contactTester ? Math.min(1, contactProbability) : null,
       arrival: interval(draws, "arrival"), plateX: interval(draws, "x"), plateZ: interval(draws, "z")
     };

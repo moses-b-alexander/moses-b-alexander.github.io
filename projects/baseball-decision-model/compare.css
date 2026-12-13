@@ -1,0 +1,74 @@
+/* The comparison replaces the field inside the viewer's size container. */
+#comparison { font-size:.9rem; line-height:1.35; color:var(--ink) }
+#comparison .pc-top { text-align:center; color:var(--muted); font-size:.88rem; margin-bottom:.45rem }
+#comparison .pc-top strong { font-weight:400 }
+#comparison .pc-top .seg { display:none }
+#comparison .pc-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem }
+#comparison figure { text-align:center; min-width:0; margin:0 }
+#comparison figcaption { font-size:1.1rem; font-weight:650; letter-spacing:-.015em }
+#comparison figure svg { width:min(100%,19.5rem); margin-inline:auto; overflow:visible }
+#comparison svg text { fill:var(--muted); font-size:14px; font-variant-numeric:lining-nums tabular-nums }
+#comparison svg text:not([text-anchor]) { text-anchor:middle }
+#comparison .pc-plane { fill:var(--panel) }
+#comparison .pc-grid { stroke:var(--line); stroke-width:.8 }
+#comparison .pc-origin { stroke:var(--chart-rule,var(--control-border)); stroke-width:1.2 }
+#comparison .pc-zone { fill:var(--tint); stroke:var(--ink); stroke-width:1.6 }
+#comparison .pc-guide { stroke:var(--control-border); stroke-dasharray:3 3 }
+#comparison [data-family="FF"] { --series:light-dark(#ac5100,#ffba59) }
+#comparison [data-family="SL"] { --series:light-dark(#7138a7,#c9aeff) }
+#comparison [data-family="CH"] { --series:light-dark(#007765,#46dfbc) }
+#comparison .pc-group { cursor:pointer; color:var(--series) }
+#comparison .pc-vector { stroke:currentColor; stroke-width:2; stroke-linecap:round }
+#comparison .pc-preset { fill:var(--panel); stroke:currentColor; stroke-width:2.8 }
+#comparison .pc-sample { fill:currentColor }
+#comparison .pc-thrown { stroke:var(--panel); stroke-width:.8; fill-opacity:.9 }
+#comparison .pc-muted.pc-group { opacity:.2 }
+#comparison .pc-selected .pc-preset { stroke-width:4 }
+#comparison .pc-selected .pc-sample { stroke:var(--ink); stroke-width:1.1 }
+#comparison .pc-actual { fill:none; stroke:var(--ink); stroke-width:1.8; pointer-events:none }
+#comparison .pc-table { margin-top:.45rem }
+#comparison table { font-size:inherit; width:100%; text-align:right; border-collapse:collapse }
+#comparison th,#comparison td { padding:.35rem .5rem; font-weight:400; white-space:nowrap }
+#comparison th:first-child { padding-left:0; text-align:left }
+#comparison th:last-child,#comparison td:last-child { padding-right:.25rem }
+#comparison thead { color:var(--muted); font-size:.88rem }
+#comparison thead th { white-space:normal }
+#comparison thead span { white-space:nowrap }
+#comparison tr { border-bottom:1px solid var(--line) }
+#comparison tr[data-family] { cursor:pointer }
+#comparison tr.pc-selected { background:var(--tint) }
+#comparison tbody button { display:flex; width:100%; justify-content:flex-start; min-height:2.1rem;
+  background:none; border:0; padding:.15rem .25rem; font-size:inherit; color:var(--ink); gap:.4rem }
+#comparison tbody button svg { fill:var(--series) }
+#comparison tbody th,#comparison tbody td { padding-block:0 }
+#comparison tbody button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.19em }
+#comparison .pc-after { font-weight:650; background:linear-gradient(var(--series),var(--series)) left bottom / var(--mass) 2px no-repeat }
+#comparison .pc-short { display:none }
+#comparison .pc-game :is(th,td) { padding-inline:.32rem }
+#comparison .pc-game th:first-child { padding-left:0 }
+#comparison .pc-delivery th,#comparison .pc-delivery td { padding-block:.38rem; font-weight:650 }
+#comparison .pc-delivery span { display:inline-block; width:1rem; text-align:center; margin:0 .13rem 0 .25rem }
+#comparison .pc-note { color:var(--muted); font-size:.86rem; margin:.55rem 0 .4rem; line-height:1.4 }
+@container (max-width:39rem) {
+  #comparison .pc-top .seg { display:flex; justify-content:center; margin-top:.55rem }
+  #comparison .pc-top button { font-size:.875rem; min-height:2.15rem }
+  #comparison .pc-charts { display:block }
+  #comparison figcaption,
+  #comparison[data-plot="movement"] .pc-location,
+  #comparison[data-plot="location"] .pc-movement { display:none }
+  #comparison table,#comparison thead { font-size:.83rem }
+  #comparison th,#comparison td { padding-inline:.22rem }
+  #comparison .pc-game :is(th,td) { padding-inline:.17rem }
+}
+@container (max-width:27rem) {
+  #comparison .pc-game .pc-long { display:none }
+  #comparison .pc-game .pc-short { display:inline }
+  #comparison .pc-game :is(th,td) { padding-inline:.07rem }
+}
+@container (max-width:24rem) {
+  #comparison table,#comparison thead { font-size:.77rem }
+  #comparison th,#comparison td,#comparison td:last-child,#comparison th:last-child { padding-inline:.09rem }
+  #comparison tbody button { padding-inline:0; gap:.18rem }
+  #comparison tbody button svg { width:12px }
+  #comparison .pc-delivery span { margin:0 }
+}

@@ -20,10 +20,13 @@
       '" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>';
   }
   document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
-  const defaults={...P.defaults,cutoff:150,noise:.75,seed:17,prior:50};
+  const defaults={...P.defaults,cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
+  const reference=Object.keys(P.presets).map(family=>P.pitch({family}));
+  const pitchName={FF:"Four-seam",SL:"Slider",CH:"Changeup"};
   const params={...defaults},camera={zoom:1};
   let model, perception=false, time=0, playing=false, last, anim, followEvent=true;
-  let player="hitter";
+  let player="hitter", comparing=false, gameMode=false, auto=false, delay;
+  const replay=FlightLab.replay.create(index=>{pause();showPlay(index);},view=>{display(false);setView(view);});
   const inputs=[];
   function sliders(container,specs) {
     for(const [key,label,min,max,step,unit] of specs){
@@ -101,7 +104,14 @@
   segment("sights","sight",sight=>setView("3d",sight));
   $("family").onchange=()=>{
     if($("pitch").disabled)return;
-    Object.assign(params,P.presets[$("family").value]);update();
+    Object.assign(params,P.presets[$("family").value],{shape:0});update();
+  };
+  $("shape").onchange=()=>{
+    if(!$("pitch").disabled&&params.variable){params.shape=Number($("shape").value);update();}
+  };
+  $("variable").onchange=()=>{
+    params.variable=$("variable").checked;
+    update();
   };
   segment("hand","hand",hand=>{
     // Mirror the starter viewpoint only. Keep manually chosen viewpoints fixed.
@@ -110,6 +120,7 @@
     params.hand=hand;update();
   });
   function inspect(view){
+    display(false);
     setView(view);
     $("field").scrollIntoView({block:"nearest"});
   }
@@ -125,6 +136,54 @@
   function approach(flight){
     return (flight.horizontalApproach>=.005?"+":"")+fixed(flight.horizontalApproach,2)+"°";
   }
+  function signed(x,d=1){
+    return (x>0&&+x.toFixed(d)>0?"+":"")+fixed(x,d);
+  }
+  function movement(flight){
+    const half=.5*(flight.plateTime/1000)**2;
+    return [signed(flight.acceleration[0]*half)+" in bend",
+      signed((flight.acceleration[2]+386.09)*half)+" in lift"];
+  }
+  function compare(){
+    if(!comparing)return;
+    const {flight,forecast,showActual}=model;
+    $("scouting").hidden=gameMode;
+    if(gameMode){
+      FlightLab.compare.render($("comparison"),{actual:flight,series:model.series,height:model.params.height});
+      return;
+    }
+    // Restrict this view to the public repertoire, forecast and optional reveal.
+    FlightLab.compare.render($("comparison"),{
+      actual:showActual?flight:null,forecast,reference,prior:params.prior/100,
+      height:params.height,cutoff:params.cutoff,variable:params.variable
+    });
+    const sd=params.variable?P.movementSD:0;
+    $("spread-note").textContent=!params.variable?"Fixed movement uses only the family means.":forecast?"Before → after "+params.cutoff+
+      " ms. Each update assumes that pitch type. Values show mean ± one standard deviation.":
+      "Before release, each pitch type has a mean ± one standard deviation.";
+    const stat=(type,j)=>{
+      const mu=P.accelerations[type][j];
+      const base=signed(mu,0)+" ± "+sd;
+      if(!forecast||!params.variable)return base;
+      const p=forecast.shapeWeights[type];
+      const v=P.shapes[type].map(shape=>shape.acceleration[j]);
+      const avg=p.reduce((s,w,i)=>s+w*v[i],0);
+      const updated=Math.sqrt(p.reduce((s,w,i)=>s+w*(v[i]-avg)**2,0));
+      return base+"<br><strong>→ "+signed(avg)+" ± "+fixed(updated)+"</strong>";
+    };
+    $("shape-table").innerHTML=Object.keys(pitchName).map(type=>"<tr><th scope='row'>"+pitchName[type]+
+      "</th><td>"+stat(type,0)+"</td><td>"+stat(type,2)+"</td></tr>").join("");
+  }
+  function display(show){
+    pause();comparing=show;
+    $("stage").hidden=show;
+    $("comparison").hidden=$("scouting").hidden=!show;
+    $("field-view").setAttribute("aria-pressed",!show);
+    $("compare-view").setAttribute("aria-pressed",show);
+    if(model){compare();paint();}
+  }
+  $("field-view").onclick=()=>display(false);
+  $("compare-view").onclick=()=>display(true);
   function heldValues(pitching,hidden){
     const values=$("held-values"),message=$("hidden-summary");
     values.replaceChildren();
@@ -150,6 +209,7 @@
     if(!pitching){
       const {flight}=model;
       row("Pitch",$("family").selectedOptions[0].text,value("mph"));
+      row("Movement",params.variable?$("shape").selectedOptions[0].text:"Fixed",...movement(flight));
       row("Plate aim",value("plateX")+" across",value("plateZ")+" high");
       row("Rubber",value("rubberX"),value("extension")+" extension");
       row("Flight",fixed(flight.release[1]/12,2)+" ft",fixed(flight.plateTime)+" ms");
@@ -210,6 +270,8 @@
     const band=P.speedBounds[params.family];
     $("range-note").textContent=showActual?"Synthetic range "+band.min+"–"+band.max+" mph · "+
       fixed(flight.plateTime)+" ms to plate":"";
+    $("shape-choice").hidden=!params.variable;
+    $("shape-note").textContent=showActual?movement(flight).join(" · ")+". Speed and plate target stay fixed.":"";
     $("release-note").textContent=showActual?fixed(flight.release[1]/12,2)+" ft to plate · Horizontal approach "+
       approach(flight):"";
     const target=swing.at(swing.targetTime).sweet;
@@ -246,31 +308,42 @@
   }
   function update(){
     pause();
+    if(gameMode){showPlay();return;}
     $("limit").hidden=true;
-    const flight=P.pitch(params),swing=P.swing(params),encounter=P.encounter(flight,swing);
+    const flight=P.pitch({...params,shape:params.variable?params.shape:0}),swing=P.swing(params),encounter=P.encounter(flight,swing);
     const showActual=!perception||$("reveal").checked;
     const cue=perception?belief.observe(flight,params):null;
     const forecast=cue?belief.predict(cue,{
       noise:params.noise,prior:params.prior/100,depth:swing.interceptY,height:params.height,
-      contactTester:P.contactTester(swing)
+      variable:params.variable,contactTester:P.contactTester(swing)
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
     model={flight,swing,encounter,cue,forecast,params,showActual,duration};
+    // Reserve purple for forecasts in perception mode. Single-pitch Physics
+    // and game playback share the same family palette.
+    if(!perception)model.gameData={swung:true,colors:FlightLab.replay.colors};
+    $("pitch-key").querySelector("i").style.color=perception?"":FlightLab.replay.colors[flight.family];
+    $("bat-key").querySelector("i").style.color=perception?"":"#c6f5ff";
     $("scrub").max=duration;
     $("physical").setAttribute("aria-pressed",!perception);
     $("perception").setAttribute("aria-pressed",perception);
     for(const key of ["belief","obs-key","fore-key"])$(key).hidden=!perception;
     for(const key of ["pitch","pitch-key"])$(key).hidden=!showActual;
     $("align").hidden=perception;
-    $("family").value=params.family;mark("hand","hand",params.hand);
+    $("family").value=showActual?params.family:"";
+    const imported=Array.isArray(params.shape);
+    $("imported").hidden=!imported;
+    $("shape").value=showActual?(imported?"replay":params.shape):"";
+    $("variable").checked=params.variable;
+    mark("hand","hand",params.hand);
     inputs.forEach(fn=>fn());
     panels();
-    stats();seek(followEvent?focusTime():time);
+    stats();compare();seek(followEvent?focusTime():time);
   }
 
-  function focusTime(){return model.showActual?model.encounter.time:model.swing.targetTime;}
+  function focusTime(){return model.showActual?(model.encounter?.time??model.flight.plateTime):model.swing.targetTime;}
   function paint(){
-    scene.field($("field"),model,time,camera);
+    if(!comparing)scene.field($("field"),model,time,camera);
     scene.timeline($("profile"),model,time);
     $("scrub").value=time;$("clock").value=time.toFixed(1)+" ms";
     $("scrub").setAttribute("aria-valuetext",$("clock").value);
@@ -281,31 +354,96 @@
     followEvent=Math.abs(time-focusTime())<.06;
     paint();
   }
-  function pause(){
+  function pause(advance=false){
+    if(!advance){
+      clearTimeout(delay);auto=false;
+      $("game-run").textContent=gameMode&&replay.last()?"Replay game":"Play game";
+    }
     if(!playing)return;
     cancelAnimationFrame(anim);playing=false;
     icon($("play"),"play");$("play").setAttribute("aria-label","Play");
   }
   function play(){
+    if(gameMode&&auto){pause();return;}
     if(playing){pause();return;}
     if(Math.abs(time-focusTime())<.11||time>=model.duration)seek(0);
     const end=time<focusTime()?focusTime():model.duration;
+    animate(end);
+  }
+  function animate(end){
     playing=true;icon($("play"),"pause");$("play").setAttribute("aria-label","Pause");
     last=performance.now();
     const frame=now=>{
       if(!playing)return;
       seek(Math.min(end,time+Math.max(0,now-last)*Number($("rate").value)));last=now;
-      if(time>=end)pause();else anim=requestAnimationFrame(frame);
+      if(time<end)anim=requestAnimationFrame(frame);
+      else if(auto&&!replay.last()){
+        pause(true);
+        delay=setTimeout(()=>{
+          if(!auto)return;
+          showPlay(replay.next(),true);
+          animate(focusTime());
+        },450);
+      }else pause();
     };
     anim=requestAnimationFrame(frame);
   }
+  function showPlay(index,fromStart=false){
+    model=replay.frame(index);
+    $("game-run").textContent=auto?"Pause game":replay.last()?"Replay game":"Play game";
+    $("scrub").max=model.duration;
+    compare();
+    seek(fromStart?0:focusTime());
+  }
+  let previousRate=".1";
+  function changeMode(game){
+    pause();
+    if(gameMode===game)return;
+    gameMode=game;
+    document.querySelector(".workspace").classList.toggle("in-game",game);
+    $("game").setAttribute("aria-pressed",game);
+    for(const id of ["lab-panel","players"])$(id).hidden=game;
+    for(const id of ["game-panel","game-board","history-mode","trail-key"])$(id).hidden=!game;
+    $("bat-key").hidden=false;
+    FlightLab.compare.reset();
+    if(game){
+      $("bat-key").querySelector("i").style.color="#c6f5ff";
+      previousRate=$("rate").value;$("rate").value=".5";
+      for(const id of ["physical","perception"])$(id).setAttribute("aria-pressed","false");
+      for(const id of ["pitch-key","fore-key","obs-key"])$(id).hidden=true;
+      comparing=false;$("comparison").hidden=$("scouting").hidden=true;
+      $("stage").hidden=false;
+      $("field-view").setAttribute("aria-pressed",true);
+      $("compare-view").setAttribute("aria-pressed",false);
+      showPlay();setView("catcher");
+    }else{
+      $("rate").value=previousRate;
+      setView(player==="pitcher"?"mound":"3d");
+    }
+  }
+  $("game").onclick=()=>changeMode(true);
+  $("game-run").onclick=()=>{
+    if(auto){pause();return;}
+    pause();auto=true;
+    if(replay.last()&&time>=focusTime()-.1)showPlay(0,true);
+    else if(time>=focusTime()-.1)seek(0);
+    $("game-run").textContent="Pause game";
+    animate(focusTime());
+  };
+  $("inspect-game").onclick=()=>{
+    Object.assign(params,model.params,{variable:true});
+    player="hitter";perception=false;changeMode(false);
+    followEvent=true;update();display(false);
+    $("field-view").focus({preventScroll:true});
+    $("field").scrollIntoView({block:"nearest"});
+  };
   $("play").onclick=play;
   $("jump").onclick=()=>{pause();seek(focusTime());};
   $("prev").onclick=()=>{pause();seek(time-1);};
   $("next").onclick=()=>{pause();seek(time+1);};
   $("scrub").oninput=()=>{pause();seek($("scrub").valueAsNumber);};
   document.addEventListener("keydown",e=>{
-    if($("info").open||e.target.matches("input,button,select,a")||e.ctrlKey||e.metaKey||e.altKey)return;
+    if($("info").open||e.target.matches("input,button,select,a,summary")||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.code==="Space"){e.preventDefault();play();}
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pause();seek(time+(e.key==="ArrowLeft"?-1:1));}
   });
@@ -322,7 +460,7 @@
   },{passive:false});
   $("out").onclick=()=>zoom(.82);
   $("in").onclick=()=>zoom(1/.82);
-  $("home").onclick=()=>setView(player==="pitcher"?"mound":"3d");
+  $("home").onclick=()=>setView(gameMode?"catcher":player==="pitcher"?"mound":"3d");
   field.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary||camera.view!=="3d")return;
     field.setPointerCapture(e.pointerId);
@@ -337,9 +475,19 @@
     paint();
   };
   $("resample").onclick=()=>{params.seed+=1;update();};
-  $("physical").onclick=()=>{perception=false;followEvent=true;update();};
+  $("example").onclick=()=>{
+    Object.assign(params,P.presets.SL,{mph:85,plateX:0,plateZ:30,shape:0,
+      rubberX:0,extension:defaults.extension,seed:17,noise:.75,cutoff:150,prior:50,variable:true});
+    $("reveal").checked=false;followEvent=true;
+    FlightLab.compare.reset();
+    update();display(true);
+    $("compare-view").focus({preventScroll:true});
+    $("comparison").scrollIntoView({block:"nearest"});
+  };
+  $("physical").onclick=()=>{changeMode(false);perception=false;followEvent=true;update();};
   $("perception").onclick=()=>{
-    if(!perception)$("reveal").checked=false;
+    if(!perception||gameMode)$("reveal").checked=false;
+    changeMode(false);
     if(player==="pitcher")selectPlayer("hitter");
     perception=true;followEvent=true;update();
   };
@@ -357,8 +505,11 @@
     }
   };
   $("reset").onclick=()=>{
+    changeMode(false);replay.reset();
     Object.assign(params,defaults);perception=false;$("reveal").checked=false;
     player="hitter";
+    $("scouting").open=false;
+    FlightLab.compare.reset();display(false);
     $("rate").value=".1";followEvent=true;setView("3d");update();
   };
   $("notes").onclick=()=>{pause();$("info").showModal();};
@@ -370,6 +521,19 @@
   };
   document.querySelector(".workspace").hidden=false;
   setView("3d");update();
+  // Optional review links restore a position in the first seeded game.
+  function gameLink(){
+    const link=/^#game(?:\/(\d{1,4})\/(swings|pitches|compare))?$/.exec(location.hash);
+    if(!link)return;
+    replay.reset();
+    changeMode(true);showPlay(0);
+    $(link[2]==="swings"?"swing-history":"pitch-history").click();
+    $("game-range").value=link[1]||1;
+    $("game-range").dispatchEvent(new Event("input"));
+    if(link[2]==="compare")display(true);
+  }
+  window.addEventListener("hashchange",gameLink);
+  gameLink();
   const watcher=new ResizeObserver(paint);
   watcher.observe(field);watcher.observe($("profile"));
   const appearance=new MutationObserver(()=>requestAnimationFrame(paint));
@@ -380,9 +544,7 @@
   }
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint);
   window.addEventListener("pageshow",()=>setTimeout(()=>{
-    inputs.forEach(fn=>fn());
-    $("family").value=params.family;
-    $("reveal").checked=perception&&model.showActual;
-    paint();
+    if(!gameMode)$("reveal").checked=perception&&model.showActual;
+    update();
   },0));
 })();
