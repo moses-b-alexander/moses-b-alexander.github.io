@@ -164,9 +164,25 @@
     return pitchFromVelocity(family, d.map((distance, i) => distance / t - 0.5 * a[i] * t),origin,params.shape ?? 0);
   }
 
+  // Viewer opt-in. Leave the analytic free-flight functions intact for
+  // diagnostics, but stop scoring at the first touch of the ground.
+  function untilGround(flight) {
+    const height = flight.at(0)[2] - ballRadius;
+    const vz = flight.velocity[2], gravity = -flight.acceleration[2];
+    // Solve height + vz*t - gravity*t²/2 = 0. Rationalize the
+    // descending-launch branch to avoid subtracting nearly equal values.
+    const speed = Math.sqrt(vz*vz + 2*gravity*height);
+    let groundTime = height <= 0 ? 0 : vz > 0 ? 1000*(speed + vz)/gravity : 2000*height/(speed - vz);
+    if (!Number.isFinite(groundTime) || groundTime < 0) throw new RangeError("No forward ground contact.");
+    if (Math.abs(groundTime-flight.plateTime) < 1e-9) groundTime = flight.plateTime;
+    const [x,y] = flight.at(groundTime);
+    return {...flight, groundTime, groundPoint:[x,y,ballRadius]};
+  }
+
   // Keep the mid-plate rule for the original game, V2.1 and its diagnostics.
   function isStrike(flight, height = defaults.height) {
     const {halfWidth, bottom, top} = zoneFor(height);
+    if (flight.groundTime <= flight.plateTime) return false;
     const [x, , z] = flight.at(flight.plateTime);
     const dx = Math.max(0, Math.abs(x) - halfWidth);
     const dz = Math.max(0, bottom - z, z - top);
@@ -212,9 +228,10 @@
       if (nearest > radius*Math.sqrt(d2) || mid === start || mid === end) return null;
       return search(start, mid) ?? search(mid, end);
     }
-    const edge = r + ballRadius, end = flight.cross(-edge);
+    const edge = r + ballRadius, end = Math.min(flight.cross(-edge), flight.groundTime ?? Infinity);
     if (!Number.isFinite(end)) throw new RangeError("Pitch cannot clear the plate.");
-    return search(Math.max(0, flight.cross(edge)), end);
+    const start = Math.max(0, flight.cross(edge));
+    return start > end ? null : search(start, end);
   }
 
   function isVolumeStrike(flight, height) {
@@ -240,8 +257,9 @@
   const baseTilt = -13 * RAD, baseAngle = defaults.angle * RAD;
   const lever = (tilt,radius) => radius * handRatio + sweetDistance * Math.cos(tilt);
   const baseLoadMs = 2000 * back * lever(baseTilt,14) / (defaults.batSpeed * MPH);
-  function hitterGeometry(height=defaults.height,hand=defaults.hand){
-    const scale=heightScale(height);
+  function hitterGeometry(height=defaults.height,hand=defaults.hand,reference=defaults.height){
+    // Scale from the exact original swing, including a copied legacy pose.
+    const scale=heightScale(height)/heightScale(reference);
     const side=hand==="L"?-1:1;
     // Reach from stance midpoint to the knob at the neutral angle. Adding
     // the unscaled knob-to-sweet-spot projection recovers the target.
@@ -256,12 +274,17 @@
     const speed = Math.hypot(vx,vy,vz);
     return {speed: speed / MPH, angle: speed > 0.01 ? Math.atan2(vz, Math.hypot(vx,vy)) / RAD : null};
   }
+  function groundLift(low) {
+    if (low >= 4) return 0;
+    const radius = batRadius(1), span = 4 - radius;
+    return radius + span * Math.exp((low - 4) / span) - low;
+  }
   function swing(params = {}) {
     const feet=stance(params);
     const {hand, timing, batSpeed, angle} = {...defaults, ...params};
     // Older scripted games and shared experiment callers use height only
     // for strike calls. The interactive swing opts into proportional reach.
-    const body=hitterGeometry(params.proportionalSwing?params.height:undefined,hand);
+    const body=hitterGeometry(params.proportionalSwing?params.height:undefined,hand,params.swingReferenceHeight);
     const {scale,handRadius}=body;
     const {aimX=params.proportionalSwing?body.aimX:defaults.aimX, aimZ=body.aimZ, depth=body.depth}=params;
     if (![aimX,aimZ,depth,timing,batSpeed,angle].every(Number.isFinite) ||
@@ -309,11 +332,7 @@
       // On very low, steep swings raise the hands smoothly to keep the barrel
       // above ground. The adjustment vanishes above four inches of axis height.
       const low = knob[2] + Math.min(0, direction[2] * batLength);
-      if (low < 4) {
-        const radius = batRadius(1);
-        const span = 4 - radius;
-        knob[2] += radius + span * Math.exp((low - 4) / span) - low;
-      }
+      knob[2] += groundLift(low);
       const axis = distance => knob.map((x, i) => x + direction[i] * distance);
       return {knob, tip: axis(batLength), sweet: axis(sweetDistance)};
     }
@@ -337,15 +356,18 @@
       }
       return sample;
     };
-    return {at, start, end, neutralTime, targetTime, stance:feet, interceptY:feet.y+depth};
+    // At neutral the barrel slopes down from the uncorrected sweet spot.
+    const clearance = groundLift(height + (batLength - sweetDistance)*Math.sin(tilt)*Math.cos(alpha));
+    return {at, start, end, neutralTime, targetTime, stance:feet, interceptY:feet.y+depth, clearance};
   }
 
   // Privileged geometry control only. Invert the three controls that move
   // the program to the requested pitch without changing its speed or angle.
   function matchSwing(flight, params = {}) {
     const plan = {...defaults, ...params, timing:0};
-    if(plan.proportionalSwing&&params.depth===undefined)plan.depth=hitterGeometry(plan.height).depth;
+    if(plan.proportionalSwing&&params.depth===undefined)plan.depth=hitterGeometry(plan.height,plan.hand,plan.swingReferenceHeight).depth;
     const time = flight.cross(swing(plan).interceptY);
+    if (flight.groundTime <= time) throw new RangeError("Pitch reaches the ground at or before the intercept.");
     const [x,,z] = flight.at(time);
     const fit = (value, lo, hi, step) => Math.max(lo, Math.min(hi, Math.round(value/step)*step));
     for (let i=0;i<6;i++) {
@@ -406,6 +428,15 @@
     return (a + b) / 2;
   }
 
+  // The last whole millisecond has no following integer sample to bracket
+  // its valley. Include it and the fractional tail without sampling a bounce.
+  function lastPass(gap, groundTime) {
+    const from = Math.max(0, Math.ceil(groundTime) - 2);
+    const nearest = valley(gap, from, groundTime);
+    const minimum = gap(nearest), terminal = gap(groundTime);
+    return terminal <= minimum ? {from, time:groundTime, gap:terminal} : {from, time:nearest, gap:minimum};
+  }
+
   function encounter(flight, bat) {
     const gap = time => gapAt(flight.at(time), bat.at(time));
     function event(time, hit) {
@@ -426,7 +457,7 @@
     // At lab speeds the bat and ball can cross within a single display frame.
     // Bracket locally at 1 ms, then minimize each valley, including near tangency.
     let prev, last = gap(0), best = last, time = 0;
-    const stop = Math.ceil(flight.plateTime + 100);
+    const stop = Math.min(Math.ceil(flight.plateTime + 100), flight.groundTime ?? Infinity);
     for (let t = 1; t <= stop; ++t) {
       const next = gap(t);
       if (next <= 0) return contact(t - 1, t);
@@ -442,7 +473,19 @@
       prev = last;
       last = next;
     }
-    return event(time, false);
+    if (stop === flight.groundTime) {
+      const tail = lastPass(gap, stop);
+      if (tail.gap <= 0) return contact(tail.from, tail.time);
+      if (tail.gap < 1e-9) return event(tail.time, true);
+      if (tail.gap < best) time = tail.time;
+    }
+    const result = event(time, false);
+    if (Number.isFinite(flight.groundTime) && (time === flight.groundTime ||
+        flight.groundTime <= flight.cross(-zone.halfWidth-ballRadius) ||
+        (Number.isFinite(bat.interceptY) && flight.groundTime <= flight.cross(bat.interceptY)))) {
+      result.censored = true;
+    }
+    return result;
   }
 
   // Reuse integer-ms poses across the entire posterior. The ball must pass
@@ -463,7 +506,9 @@
     return flight => {
       if (!flight.cross || !frames.length) return encounter(flight, bat).hit;
       const from = Math.max(0, Math.floor(flight.cross(high + reach)) - 1);
-      const to = Math.min(Math.ceil(flight.plateTime + 100), Math.ceil(flight.cross(low - reach)) + 1);
+      const to = Math.min(Math.ceil(flight.plateTime + 100), Math.ceil(flight.cross(low - reach)) + 1,
+        flight.groundTime ?? Infinity);
+      if (from > to) return false;
       const gap = t => gapAt(flight.at(t), bat.at(t));
       let prev = Infinity, last = Infinity;
       for (let t = from; t <= to; ++t) {
@@ -476,13 +521,13 @@
         prev = last;
         last = next;
       }
-      return false;
+      return to === flight.groundTime && lastPass(gap, to).gap < 1e-9;
     };
   }
 
   lab.physics = Object.freeze({
     defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, pitcherGeometry, geometryAtRelease, mound, box, stance,
-    accelerations, shapes, movementSD, pitch, pitchFromVelocity, hitterGeometry, swing, encounter, contactTester,
+    accelerations, shapes, movementSD, pitch, pitchFromVelocity, untilGround, hitterGeometry, swing, encounter, contactTester,
     isStrike, isVolumeStrike, zoneEntry, plate, motion, matchSwing, zone, zoneFor, heightBounds,
     ballRadius, batRadius, batSections, batLength, sweetFraction: sweetDistance / batLength,
   });

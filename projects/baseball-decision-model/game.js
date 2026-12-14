@@ -33,7 +33,9 @@
       {id:"away-3", name:"Away relief 2", ff:.56, slider:.34, speed:1.2, rubberX:6, extension:77, command:1.03}
     ]
   };
-  function generate(seed=271828, variable=true, {volumeZone=false, bullpen=false}={}) {
+  const hitterId = (half, slot) => (half==="top" ? "away" : "home")+"-hitter-"+slot;
+
+  function withProfiles(seed=271828, variable=true, {volumeZone=false, bullpen=false}={}) {
     if (!Number.isSafeInteger(seed)) throw new RangeError("Expected an integer game seed.");
     const strike = volumeZone ? P.isVolumeStrike : P.isStrike;
     let state = seed >>> 0;
@@ -54,6 +56,17 @@
       angle: fit(12 + 4*normal(), 5, 22, 1)
     }));
     const players = {top:roster(), bottom:roster()};
+    // Snapshot the scripted rosters before delivery variation and two-strike
+    // adjustments. Keep these profiles outside the original pitch records.
+    const arms = {}, hitters = {};
+    for (const half of ["top", "bottom"]) {
+      for (const arm of bullpen ? pitchers[half] : [pitchers[half][0]]) {
+        arms[arm.id] = Object.freeze({...arm});
+      }
+      players[half].forEach((player,i) => {
+        hitters[hitterId(half,i+1)] = Object.freeze({...player});
+      });
+    }
     const next = {top:0, bottom:0};
     const pitches = [];
     let pa=1, inning=1, half="top";
@@ -193,7 +206,11 @@
         s={...s, outs:0, bases:0};
       }
     }
-    return {seed,pitches,final:{away:s.away,home:s.home},innings:inning};
+    const game = {seed,pitches,final:{away:s.away,home:s.home},innings:inning};
+    return Object.freeze({game,pitchers:Object.freeze(arms),hitters:Object.freeze(hitters)});
   }
-  lab.game = Object.freeze({generate,estimateOut});
+  function generate(...args) {
+    return withProfiles(...args).game;
+  }
+  lab.game = Object.freeze({generate,withProfiles,hitterId,estimateOut});
 })();

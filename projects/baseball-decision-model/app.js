@@ -1,10 +1,10 @@
 (() => {
   "use strict";
-  const {physics:P,perception:belief,scene}=FlightLab;
+  const {physics:P,perception:belief,scene,matchup:M}=FlightLab;
   const $=id=>document.getElementById(id);
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const fixed=(x,d=1)=>Number(x.toFixed(d)).toString().replace("-","−");
-  const pct=p=>p>.995?">99%":p<.005?"<1%":Math.round(100*p)+"%";
+  const pct=p=>p===0?"0%":p===1?"100%":p>.995?">99%":p<.005?"<1%":Math.round(100*p)+"%";
   const icons={
     play:'M6 4L20 12L6 20Z',pause:'M6 4H10V20H6ZM14 4H18V20H14Z',
     reset:'M3 4V10H9 M3.5 10A9 9 0 1 1 5 18',book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
@@ -20,7 +20,7 @@
       '" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>';
   }
   document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
-  const defaults={...P.defaults,pitcherHeight:72,proportionalSwing:true,
+  const defaults={...P.defaults,pitcherHeight:72,proportionalSwing:true,swingReferenceHeight:72,
     cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
   const {names:pitchName}=FlightLab.pitches;
   let copiedPalette;
@@ -43,8 +43,55 @@
   // original settings across rounding and temporary clipping at the limits.
   let extensionAt72=defaults.extension;
   const trim={aimX:0,aimZ:0,depth:0};
+  const sample=M.sampler();
+  let source=M.solo,original=M.freeze(params),snapshot,breakIndex=0,cueIndex=0,baseShape=0,revision=0;
+  function saveSetup(){
+    snapshot=M.freeze({params,trim,extensionAt72,breakIndex,cueIndex,baseShape});
+  }
+  function startSetup(origin){
+    source=origin;
+    breakIndex=cueIndex=0;
+    baseShape=params.shape;
+    original=M.freeze(params);
+    extensionAt72=params.extension/P.pitcherGeometry(params.pitcherHeight).scale;
+    rememberAim(Object.keys(trim));
+    saveSetup();
+    $("saved").textContent="";
+  }
+  $("freeze").onclick=()=>{
+    saveSetup();
+    $("saved").textContent="Saved for this pitch in this tab.";
+  };
+  $("restore").onclick=()=>{
+    Object.assign(params,snapshot.params);
+    Object.assign(trim,snapshot.trim);
+    ({extensionAt72,breakIndex,cueIndex,baseShape}=snapshot);
+    followEvent=true;update();
+    $("saved").textContent="Restored both players, pitch and observations.";
+  };
+  async function details(){
+    const seq=++revision, panel=$("replication"),list=$("fingerprints");
+    panel.hidden=gameMode||!model.showActual;
+    list.replaceChildren();
+    $("origin-note").textContent="";
+    if(panel.hidden||!panel.open)return;
+    $("origin-note").textContent="Season "+source.seasonTag+" · Game "+source.gameTag+
+      " · Pitch "+source.pitchNumber+" · Break "+breakIndex+" · Cue "+cueIndex+
+      (source.swung===false?" · Hypothetical swing on a take":"");
+    const records=M.records(source,params,{extensionAt72,original},model.observations);
+    if(!globalThis.crypto?.subtle){list.textContent="IDs require HTTPS or a local file.";return;}
+    const hashes=await Promise.all(Object.values(records).map(M.digest));
+    if(seq!==revision)return;
+    ["Pitcher","Hitter","Delivery","Swing","Evidence"].forEach((label,i)=>{
+      const dt=document.createElement("dt"),dd=document.createElement("dd");
+      dt.textContent=label;dd.title=hashes[i];dd.textContent=hashes[i].slice(0,12);
+      list.append(dt,dd);
+    });
+  }
+  $("replication").ontoggle=details;
+  saveSetup();
   function hitterBody(){
-    return P.hitterGeometry(params.proportionalSwing?params.height:defaults.height,params.hand);
+    return P.hitterGeometry(params.height,params.hand,params.swingReferenceHeight);
   }
   function rememberAim(keys){
     const body=hitterBody();
@@ -58,7 +105,6 @@
     }else if(key==="extension"){
       extensionAt72=value/P.pitcherGeometry(params.pitcherHeight).scale;
     }else if(key==="height"){
-      params.proportionalSwing=true;
       const body=hitterBody();
       for(const name of Object.keys(trim)){
         const slider=$(name),step=Number(slider.step);
@@ -101,7 +147,7 @@
   }
   sliders("pitch-sliders",[
     ["mph","Release speed",P.speedBounds.FF.min,P.speedBounds.FF.max,.1,"mph"],["plateX","Across the plate",-18,18,.25,"in"],
-    ["plateZ","Plate height",12,48,.25,"in"]
+    ["plateZ","Target height at plate",-12,48,.25,"in"]
   ]);
   sliders("pitcher-sliders",[
     ["pitcherHeight","Pitcher height",P.heightBounds.min,P.heightBounds.max,1,"in"],
@@ -124,7 +170,7 @@
     ["aimZ","Height at 12°",10,56,.25,"in"],["depth","Intercept from stance",2,28,.5,"in"]
   ]);
   sliders("sensors",[
-    ["cutoff","Observation cutoff",60,240,5,"ms"],["noise","Frame noise",.25,3,.25,"in"],
+    ["noise","Frame noise",.25,3,.25,"in"],
     ["prior","Four-seam prior",10,90,5,"%"]
   ]);
   function mark(group,field,value) {
@@ -148,11 +194,20 @@
   segment("sights","sight",sight=>setView("3d",sight));
   $("family").onchange=()=>{
     if($("pitch").disabled)return;
-    Object.assign(params,P.presets[$("family").value],{shape:0});update();
+    Object.assign(params,P.presets[$("family").value],{shape:0});
+    breakIndex=baseShape=0;update();
   };
   $("shape").onchange=()=>{
-    if(!$("pitch").disabled&&params.variable){params.shape=Number($("shape").value);update();}
+    if(!$("pitch").disabled&&$("shape").value!=="replay"){
+      params.shape=baseShape=Number($("shape").value);breakIndex=0;update();
+    }
   };
+  $("new-break").onclick=()=>{
+    if($("pitch").disabled)return;
+    Object.assign(params,M.vary(source,params.family,++breakIndex));
+    update();
+  };
+  $("restore-break").onclick=()=>{params.shape=baseShape;breakIndex=0;update();};
   $("variable").onchange=()=>{
     params.variable=$("variable").checked;
     update();
@@ -161,12 +216,11 @@
     // Mirror the starter viewpoint only. Keep manually chosen viewpoints fixed.
     if(hand!==params.hand&&camera.view==="3d"&&camera.tilt===scene.views["3d"][1]&&
        Math.abs(camera.yaw)===scene.views["3d"][0])camera.yaw*=-1;
-    if(hand!==params.hand&&params.proportionalSwing){
+    if(hand!==params.hand){
       params.aimX=-params.aimX;
       trim.aimX=-trim.aimX;
     }
     params.hand=hand;
-    if(!params.proportionalSwing)rememberAim(["aimX"]);
     update();
   });
   function inspect(view){
@@ -184,13 +238,19 @@
     return fixed(bottom,3)+"–"+fixed(top,3)+" in";
   }
   function approach(flight){
+    if(flight.groundTime<=flight.plateTime)return dirtLocation(flight);
     return signed(flight.horizontalApproach,2)+"° horizontal · "+signed(flight.verticalApproach,2)+"° vertical";
   }
   function signed(x,d=1){
     return (x>0&&+x.toFixed(d)>0?"+":"")+fixed(x,d);
   }
+  function dirtLocation(flight){
+    const y=flight.groundPoint[1];
+    return "Ground "+(Math.abs(y)<.05?"at mid-plate":fixed(Math.abs(y))+" in "+
+      (y>0?"before":"behind")+" mid-plate");
+  }
   function movement(flight){
-    const half=.5*(flight.plateTime/1000)**2;
+    const half=.5*(Math.min(flight.plateTime,flight.groundTime??Infinity)/1000)**2;
     return [signed(flight.acceleration[0]*half)+" in bend",
       signed((flight.acceleration[2]+386.09)*half)+" in lift"];
   }
@@ -211,8 +271,8 @@
       actual:showActual?flight:null,forecast,reference,prior:params.prior/100,palette,
       height:params.height,cutoff:params.cutoff,variable:params.variable
     });
-    const sd=params.variable?P.movementSD:0;
-    $("spread-note").textContent=!params.variable?"Fixed movement uses only the family means.":forecast?"Before → after "+params.cutoff+
+    const sd=forecast&&!params.variable?0:P.movementSD;
+    $("spread-note").textContent=forecast&&!params.variable?"Forecast uses family means. Delivery unchanged.":forecast?"Before → after "+params.cutoff+
       " ms. Each update assumes that pitch type. Values show mean ± one standard deviation.":
       "Before release, each pitch type has a mean ± one standard deviation.";
     const stat=(type,j)=>{
@@ -264,11 +324,12 @@
       const {flight}=model;
       row("Pitcher",value("pitcherHeight")+" tall",fixed(flight.release[2],2)+" in release height");
       row("Pitch",$("family").selectedOptions[0].text,value("mph"));
-      row("Movement",params.variable?$("shape").selectedOptions[0].text:"Fixed",...movement(flight));
+      row("Movement",$("shape").selectedOptions[0].text,...movement(flight));
       row("Plate aim",value("plateX")+" across",value("plateZ")+" high");
       row("Rubber",value("rubberX"),value("extension")+" extension");
-      row("Flight",fixed(flight.release[1]/12,2)+" ft",fixed(flight.plateTime)+" ms");
-      row("Approach",approach(flight));
+      const dirt=flight.groundTime<=flight.plateTime;
+      row("Flight",dirt?fixed(flight.groundTime)+" ms to ground":fixed(flight.plateTime)+" ms to plate");
+      row(dirt?"Landing":"Approach",approach(flight));
       return;
     }
     row("Batter",params.hand==="R"?"Right-handed":"Left-handed",value("height"));
@@ -276,11 +337,12 @@
     row("Zone",zoneLimits()+" above ground");
     row("Stance",value("boxDepth"),value("plateGap")+" gap");
     row("Swing",value("timing"),value("batSpeed"),value("angle"));
+    if(model.swing.clearance>0)row("⚠ Clearance","Bat raised "+fixed(model.swing.clearance,2)+" in");
     row("Aim",value("aimX")+" across",value("aimZ")+" at 12°");
     row("Intercept",value("depth")+" from stance",fixed(model.swing.targetTime)+" ms");
     if(perception){
-      row("Cues",value("cutoff")+" cutoff",value("noise")+" noise");
-      row("Prior",params.prior+"% four-seam","Seed "+params.seed);
+      row("Cues",params.cutoff+" ms after release",value("noise")+" noise");
+      row("Prior",params.prior+"% four-seam");
     }
   }
   // Keep the inactive settings in the same model. Only the visible panel can
@@ -316,20 +378,24 @@
   };
   function stats(){
     const {encounter:e,flight,swing,forecast:f,showActual}=model;
-    const dt=swing.targetTime-flight.cross(swing.interceptY);
-    const timing=Math.abs(dt)<.1?"On time":fixed(Math.abs(dt))+" <small>ms "+(dt<0?"early":"late")+"</small>";
+    const arrival=flight.cross(swing.interceptY),groundFirst=flight.groundTime<=arrival;
+    const dirt=flight.groundTime<=flight.plateTime;
+    const dt=swing.targetTime-arrival;
+    const timing=groundFirst?"—":Math.abs(dt)<.1?"On time":fixed(Math.abs(dt))+" <small>ms "+(dt<0?"early":"late")+"</small>";
     const metric=(label,value,cls="")=>'<div><dt>'+label+'</dt><dd class="'+cls+'">'+value+'</dd></div>';
-    const range=(a,unit,d=1)=>fixed(a[0],d)+" – "+fixed(a[2],d)+" <small>"+unit+"</small>";
-    const result=metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":scene.gapLabel(e.gap)+" <small>miss</small>",e.hit?"hit":"miss");
+    const range=(a,unit,d=1)=>a?fixed(a[0],d)+" – "+fixed(a[2],d)+" <small>"+unit+"</small>":"—";
+    const result=e.censored?metric("Flight ends","In dirt"):
+      metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":scene.gapLabel(e.gap)+" <small>miss</small>",e.hit?"hit":"miss");
     const take=metric("If taken · 3D zone",P.isVolumeStrike(flight,params.height)?"Strike":"Ball");
     const body=hitterBody();
     $("zone-note").textContent="3D zone "+zoneLimits()+" · Hand path radius "+fixed(body.handRadius,2)+" in. "+
-      (params.proportionalSwing?"Height adjusts aim and intercept.":"Copied game swing. Change height to scale reach.");
+      (source===M.solo?"Height adjusts aim and intercept.":
+        (source.swung?"Swing copy":"Hypothetical swing on a take")+" · "+params.swingReferenceHeight+" in reference.");
     const band=P.speedBounds[params.family];
     $("range-note").textContent=showActual?"Synthetic range "+band.min+"–"+band.max+" mph · "+
-      fixed(flight.plateTime)+" ms to plate":"";
-    $("shape-choice").hidden=!params.variable;
-    $("shape-note").textContent=showActual?movement(flight).join(" · ")+". Speed and plate target stay fixed.":"";
+      (dirt?fixed(flight.groundTime)+" ms to ground. Target assumes free flight.":fixed(flight.plateTime)+" ms to plate"):"";
+    $("restore-break").hidden=!breakIndex;
+    $("shape-note").textContent=showActual?movement(flight).join(" · ")+(dirt?" to first ground touch.":". Speed and target stay fixed."):"";
     const pitcher=P.pitcherGeometry(params.pitcherHeight);
     $("release-note").textContent=showActual?
       "Release "+fixed(flight.release[2],2)+" in high · "+fixed(-pitcher.sideOffset,2)+" in left of stance. "+
@@ -340,8 +406,21 @@
       (swing.interceptY>0?" in ahead of mid-plate":" in behind mid-plate");
     $("plan").textContent="Starts at "+fixed(swing.start)+" ms · Target "+plane+
       " at "+fixed(swing.targetTime)+" ms, "+fixed(target[2])+" in high.";
+    const warnings=[];
+    if(swing.clearance>0){
+      const realized=P.motion(swing,swing.neutralTime);
+      warnings.push("Ground clearance raised the bat "+fixed(swing.clearance,2)+" in. Neutral swing "+
+        fixed(realized.angle)+"° · "+fixed(realized.speed)+" mph.");
+    }
+    if(f&&swing.start<params.cutoff)warnings.push("Last cue follows swing start. Retrospective estimate only.");
+    if(showActual&&groundFirst)warnings.push("The untouched pitch lands before the intercept.");
+    $("caution").hidden=!warnings.length;
+    $("caution").textContent=warnings.join(" ");
+    $("align").disabled=showActual&&groundFirst;
     $("measured").hidden=!showActual;
-    if(showActual) {
+    if(showActual&&e.censored){
+      $("measured").innerHTML="<strong>"+dirtLocation(flight)+"</strong><span>No contact before ground · Bounce unmodeled</span>";
+    }else if(showActual) {
       const measured=P.motion(swing,e.time);
       const angle=measured.angle===null?"Stationary":fixed(measured.angle)+"°";
       $("measured").innerHTML="<strong>"+(e.hit?"At touch":"At closest pass")+"</strong>"+
@@ -351,10 +430,10 @@
           "<span>Offset <b>"+(e.offset>=.05?"+":"")+fixed(e.offset)+" in</b></span>");
     }else $("measured").replaceChildren();
     if(!f){
-      $("metrics").innerHTML=result+metric(e.hit?"Contact time":"Closest at",fixed(e.time)+" <small>ms</small>")+
+      $("metrics").innerHTML=result+metric(e.censored?"Ground time":e.hit?"Contact time":"Closest at",fixed(e.censored?flight.groundTime:e.time)+" <small>ms</small>")+
         metric("Swing timing",timing)+take;
     }else{
-      $("metrics").innerHTML=metric("Contact estimate",pct(f.contactProbability))+
+      $("metrics").innerHTML=metric("Airborne contact",pct(f.contactProbability))+
         metric("Strike estimate · 3D",pct(f.strikeProbability))+
         metric("Arrival · 80%",range(f.arrival,"ms",0))+
         (showActual?result:
@@ -362,28 +441,33 @@
       $("distribution").innerHTML="<small>Estimated pitch mix</small>"+
         Object.keys(P.presets).map(type=>"<span>"+pitchName[type]+"<b>"+
           pct(f.familyWeights[type])+"</b></span>").join("")+
-        "<small>Middle 80% at the plate</small><span>Horizontal<b>"+range(f.plateX,"in")+
+        "<span>Ground by mid-plate<b>"+pct(f.groundProbability)+"</b></span>"+
+        (f.interceptGroundProbability>.005||f.groundProbability>.005?
+          "<span>Airborne at intercept<b>"+pct(1-f.interceptGroundProbability)+"</b></span>":"")+
+        "<small>Middle 80% reaching the plate airborne</small><span>Horizontal<b>"+range(f.plateX,"in")+
         "</b></span><span>Height<b>"+range(f.plateZ,"in")+"</b></span>";
     }
-    $("jump-title").textContent=!showActual?"Go to intercept":e.hit?"Go to contact":"Closest pass";
-    $("source").textContent=perception?"6 observations · Noise seed "+params.seed+" · Central 80% ranges":"Positions in inches · Time from release";
+    $("jump-title").textContent=!showActual?"Go to intercept":e.censored?"Go to dirt":e.hit?"Go to contact":"Closest pass";
+    $("source").textContent=perception?"6 observations · 0–150 ms from release · Ranges for airborne pitches":
+      source===M.solo?"Positions in inches · Time from release":
+      "Game pitch "+source.pitchNumber+" · "+(source.swung?"Editable copy":"Take · Hypothetical swing")+" · 3D zone";
   }
   function update(){
     pause();
     if(gameMode){showPlay();return;}
     $("limit").hidden=true;
-    const flight=P.pitch({...params,shape:params.variable?params.shape:0}),swing=P.swing(params),encounter=P.encounter(flight,swing);
+    const {flight,cue:observations}=sample(params),swing=P.swing(params),encounter=P.encounter(flight,swing);
     const showActual=!perception||$("reveal").checked;
-    const cue=perception?belief.observe(flight,params):null;
+    const cue=perception?observations:null;
     const forecast=cue?belief.predict(cue,{
       noise:params.noise,prior:params.prior/100,depth:swing.interceptY,height:params.height,
-      variable:params.variable,volumeZone:true,inferReleaseHeight:true,contactTester:P.contactTester(swing)
+      variable:params.variable,groundAware:true,volumeZone:true,inferReleaseHeight:true,contactTester:P.contactTester(swing)
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
-    model={flight,swing,encounter,cue,forecast,params,showActual,duration};
+    model={flight,swing,encounter,cue,observations,forecast,params,showActual,duration};
     // A copied pitch keeps its replay key in Physics. In perception mode
     // no feature of the completed game can affect the forecast display.
-    const palette=Array.isArray(params.shape)&&copiedPalette&&!perception?copiedPalette:FlightLab.pitches;
+    const palette=source!==M.solo&&copiedPalette&&!perception?copiedPalette:FlightLab.pitches;
     if(!perception)model.gameData={swung:true,colors:palette.colors,palette};
     $("pitch-key").innerHTML=perception?'<i class="sample pitch"></i>Ball':
       '<span style="color:'+palette.colors[flight.family]+'">'+palette.mark(flight.family)+pitchName[flight.family]+'</span>';
@@ -397,22 +481,29 @@
     $("family").value=showActual?params.family:"";
     const imported=Array.isArray(params.shape);
     $("imported").hidden=!imported;
+    $("imported").textContent=breakIndex?"Sample "+breakIndex:"Game delivery";
+    $("variable").parentElement.hidden=!perception;
     $("shape").value=showActual?(imported?"replay":params.shape):"";
     $("variable").checked=params.variable;
     mark("hand","hand",params.hand);
     inputs.forEach(fn=>fn());
     panels();
-    stats();compare();seek(followEvent?focusTime():time);
+    stats();details();compare();seek(followEvent?focusTime():time);
   }
 
-  function focusTime(){return model.showActual?(model.encounter?.time??model.entry??model.flight.plateTime):model.swing.targetTime;}
+  function focusTime(){
+    if(!model.showActual)return model.swing.targetTime;
+    if(model.encounter?.censored)return model.flight.groundTime;
+    return model.encounter?.time??model.entry??model.flight.plateTime;
+  }
   function paint(){
     if(!comparing)scene.field($("field"),model,time,camera);
     scene.timeline($("profile"),model,time);
     $("scrub").value=time;$("clock").value=time.toFixed(1)+" ms";
     const atContact=model.showActual&&model.encounter?.hit&&time===model.encounter.time;
+    const atDirt=model.showActual&&model.encounter?.censored&&time===model.flight.groundTime;
     $("scrub").setAttribute("aria-valuetext",$("clock").value+(atContact?
-      ", bat and ball contact, "+scene.contactLabel(model.encounter.offset):""));
+      ", bat and ball contact, "+scene.contactLabel(model.encounter.offset):atDirt?", first ground contact":""));
     $("prev").disabled=time<=0;$("next").disabled=time>=model.duration;
   }
   function seek(ms){
@@ -498,9 +589,8 @@
   };
   $("inspect-game").onclick=()=>{
     copiedPalette=model.gameData.palette;
-    Object.assign(params,model.params,{variable:true,pitcherHeight:defaults.pitcherHeight,proportionalSwing:false});
-    extensionAt72=params.extension;
-    rememberAim(Object.keys(trim));
+    Object.assign(params,defaults,model.params,{swingReferenceHeight:model.params.height});
+    startSetup(model.source);
     player="hitter";perception=false;changeMode(false);
     followEvent=true;update();display(false);
     $("field-view").focus({preventScroll:true});
@@ -547,11 +637,11 @@
     camera.tilt=clamp(drag.tilt+(e.clientY-drag.y)*.36,0,90);
     paint();
   };
-  $("resample").onclick=()=>{params.seed+=1;update();};
+  $("resample").onclick=()=>{params.seed=M.draw(source,"cue",++cueIndex);update();};
   $("example").onclick=()=>{
     Object.assign(params,P.presets.SL,{mph:85,plateX:0,plateZ:30,shape:0,
       rubberX:0,pitcherHeight:defaults.pitcherHeight,extension:defaults.extension,seed:17,noise:.75,cutoff:150,prior:50,variable:true});
-    extensionAt72=params.extension;
+    startSetup(M.solo);
     $("reveal").checked=false;followEvent=true;
     FlightLab.compare.reset();
     update();display(true);
@@ -567,6 +657,7 @@
   };
   $("reveal").onchange=()=>{followEvent=true;update();};
   $("align").onclick=()=>{
+    if(perception||$("align").disabled)return;
     Object.assign(params,P.matchSwing(model.flight,params));
     rememberAim(["aimX","aimZ"]);
     followEvent=true;update();
@@ -582,8 +673,7 @@
   $("reset").onclick=()=>{
     changeMode(false);replay.reset();
     Object.assign(params,defaults);perception=false;$("reveal").checked=false;
-    extensionAt72=params.extension;
-    rememberAim(Object.keys(trim));
+    startSetup(M.solo);
     player="hitter";
     $("scouting").open=false;
     FlightLab.compare.reset();display(false);
@@ -600,6 +690,13 @@
   setView("3d");update();
   // Role links open the single-pitch lab. Game links restore the first seed.
   function reviewLink(){
+    if(location.hash==="#dirt"){
+      $("reset").click();
+      Object.assign(params,P.presets.SL,{plateZ:-5});
+      startSetup(M.solo);
+      selectPlayer("pitcher");update();setView("side");
+      return;
+    }
     if(location.hash==="#pitcher"||location.hash==="#hitter"){
       $("physical").click();
       display(false);

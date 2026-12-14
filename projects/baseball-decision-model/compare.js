@@ -6,6 +6,7 @@
   const signed = n => (n >= .05 ? "+" : "") + (Math.abs(n) < .05 ? "0.0" : n.toFixed(1).replace("-", "−"));
   const percent = p => p === 1 ? "100%" : p === 0 ? "0%" :
     p >= .995 ? "&gt;99%" : p < .005 ? "&lt;1%" : Math.round(p*100)+"%";
+  const reachesPlate = p => p.plateTime < (p.groundTime ?? Infinity);
   function measure(flight) {
     const {family, acceleration, plateTime} = flight;
     const [across,,height] = flight.at(plateTime);
@@ -85,7 +86,7 @@
     const {symbol,series:seriesColor}=palette;
     const header = inGame ? '<th scope="col">Count</th><th scope="col">Usage</th><th scope="col">mph</th>' :
       forecast ? `<th scope="col">Prior</th><th scope="col">At <span>${cutoff} ms</span></th>` : '<th scope="col">mph</th>';
-    const rows = groups.map(({family,points,probability,before}) => {
+    const rows = groups.map(({family,points,count,probability,before}) => {
       const label = inGame ? `<span class="pc-long">${names[family]}</span><span class="pc-short">${family}</span>` : names[family];
       const start = `<th scope="row"><button type="button" data-key="${family}" aria-label="${names[family]}" aria-pressed="false" title="Highlight ${names[family].toLowerCase()}">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${symbol(family,8,8,5)}</svg>${label}</button></th>`;
@@ -98,11 +99,11 @@
         for (const key of ["mph","bend","lift","across","height"])
           summary[key] = points.reduce((s,p)=>s+p[key]*weight(p),0)/total;
       }
-      const usage = inGame ? (points.length ? Number((100*probability).toFixed(1))+"%" : "—") : percent(probability ?? 0);
+      const usage = inGame ? (count ? Number((100*probability).toFixed(1))+"%" : "—") : percent(probability ?? 0);
       const share = inGame ? `<td class="pc-after">${usage}</td>` :
         `<td class="pc-after pc-forecast" style="--mass:${100*(probability ?? 0)}%">${usage}</td>`;
       const speed = `<td>${points.length ? summary.mph.toFixed(1) : "—"}</td>`;
-      const numbers = inGame ? `<td>${points.length || "—"}</td>${share}${speed}` :
+      const numbers = inGame ? `<td>${count || "—"}</td>${share}${speed}` :
         forecast ? `<td>${percent(before)}</td>${share}` : speed;
       return `<tr data-family="${family}" style="--series:${seriesColor(family)}">${start}${numbers}${coordinateCells(points.length ? summary : null)}</tr>`;
     });
@@ -175,13 +176,16 @@
     if (root !== el) mount(el);
     const inGame = Array.isArray(series);
     if (inGame) forecast = null;
-    const delivery = actual ? measure(actual) : null;
-    const points = (inGame ? series : forecast ? forecast.paths : reference).map((p,i)=>({...measure(p), number:numbers?.[i]??i+1}));
+    const delivery = actual && reachesPlate(actual) ? measure(actual) : null;
+    const points = (inGame ? series : forecast ? forecast.paths : reference).map((p,i)=>
+      reachesPlate(p) ? {...measure(p), number:numbers?.[i]??i+1} : {family:p.family,grounded:true,weight:p.weight});
     const keys=families??(inGame?[...new Set(points.map(p=>p.family))]:Object.keys(lab.physics.presets));
     if(!keys.includes(pinned))pinned=null;
     const groups = keys.map(family=>{
       const samples = points.filter(p=>p.family===family && (!forecast || p.weight>0));
-      return {family, points:samples, before:family==="FF" ? prior : (1-prior)/2,
+      // Usage and type probabilities include dirt pitches. Neither chart has
+      // a mid-plate measurement for them, so omit them from both averages.
+      return {family, points:samples.filter(p=>!p.grounded), count:samples.length, before:family==="FF" ? prior : (1-prior)/2,
         probability:inGame ? samples.length / Math.max(points.length,1) : forecast?.familyWeights[family]};
     });
     const zone = lab.physics.zoneFor(height);
@@ -190,7 +194,7 @@
     const sample=period===""?"Current pitch only":`${points.length} ${points.length===1?"pitch":"pitches"} ${period??"so far"}`;
     const summaryLabel=inGame?`${pitcher??"Pitcher"} · ${sample}`:"";
     root.querySelector(".pc-table").innerHTML = table(groups,delivery,cutoff,forecast,inGame,summaryLabel,palette);
-    root.querySelector(".pc-note").textContent = inGame ?
+    const note = inGame ?
       summaryLabel+". Rows show average speed, movement and location by pitch type." +
       (delivery ? " The ring marks the current "+names[delivery.family].toLowerCase()+"." : "") +
       " The zone is for the current hitter." : (forecast ?
@@ -198,6 +202,10 @@
       "Select a pitch name to highlight its preset.") +
       (delivery ? " The ring marks the actual "+names[delivery.family].toLowerCase()+"." : "") +
       " All distances are in inches. A pitch with positive lift can still drop.";
+    const dirt = (actual && !delivery) || forecast?.groundProbability>0 || points.some(p=>p.grounded);
+    root.querySelector(".pc-note").textContent = note +
+      (actual && !delivery ? " The pitch hit the ground by mid-plate." : "") +
+      (dirt ? " Plots and averages include only pitches airborne at mid-plate." : "");
     preview = null;
     highlight();
   }

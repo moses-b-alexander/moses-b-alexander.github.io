@@ -43,7 +43,7 @@
 
   // Orthographic projection preserves distances in the selected viewing plane.
   // The oblique view widens smoothly to follow the approach during playback.
-  function project(camera,w,h,focus,hand) {
+  function project(camera,w,h,focus,hand,landmark) {
     const {yaw,tilt,view,zoom}=camera;
     const a=yaw*rad, b=tilt*rad, cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b);
     const full=view==="full", top=view==="top", oblique=view==="3d";
@@ -63,6 +63,15 @@
       k=Math.min(k,margin*(u<0?center[0]-32:w-center[0]-32)/(Math.abs(u)+1),
             margin*(v<0?center[1]-74:h-center[1]-55)/(Math.abs(v)+1));
     }
+    // Leave the normal scale alone unless the revealed event (e.g. a low
+    // pitch well in front of home or a late touch behind it) would be clipped.
+    if (landmark) {
+      const [u,v]=flatten(landmark);
+      // The camera presets stack above the legend on compact layouts.
+      const bottom=w<=520?96:65;
+      k=Math.min(k,((u<0?center[0]:w-center[0])-16)/(Math.abs(u)+2),
+        (v<0?center[1]-68:h-center[1]-bottom)/(Math.abs(v)+2));
+    }
     k*=zoom;
     function pos(p) {
       const [u,v]=flatten(p);
@@ -71,9 +80,34 @@
     return {pos,k};
   }
 
-  function traceEnd(p,swing) {
-    // Keep the mid-plate markers, but follow the ball through the rear tip.
-    return p.cross(Math.min(-P.zone.halfWidth-P.ballRadius,swing?.interceptY??0));
+  const groundTime=p=>p.groundTime??Infinity;
+  const reachesPlate=p=>p.plateTime<groundTime(p);
+  const plateEnd=p=>Math.min(p.plateTime,groundTime(p));
+  function traceEnd(p,swing,encounter) {
+    // The bat can meet the ball behind the rear tip or the planned plane.
+    // Analytical crossings after first ground contact are never drawn.
+    const rear=p.cross(Math.min(-P.zone.halfWidth-P.ballRadius,swing?.interceptY??0));
+    return Math.min(groundTime(p),Math.max(rear,encounter?.time??0));
+  }
+
+  function visiblePitch(model) {
+    const game=model.showActual&&model.gameData;
+    const activeSwing=game?.swung===false?null:model.swing;
+    if(!model.showActual)return {activeSwing};
+    const flight=model.flight;
+    const event=activeSwing&&model.encounter;
+    const encounter=event?.time<=groundTime(flight)?event:null;
+    const end=traceEnd(flight,activeSwing,encounter);
+    const dirt=!encounter?.hit&&end===groundTime(flight);
+    const surface=dirt?[flight.groundPoint[0],flight.groundPoint[1],0]:null;
+    return {game,activeSwing,flight,encounter,end,surface};
+  }
+
+  function drawDirt(ctx,[x,y]) {
+    const mark=[[x-7,y],[x+7,y]];
+    ctx.line(mark,"#362c23",4);
+    ctx.line(mark,"#e5bd91",2);
+    ctx.circle([x,y],2.8,"#e5bd91","#362c23",1);
   }
 
   function drawZone(ctx,pos,camera,height,midPlate) {
@@ -139,13 +173,13 @@
     c.globalAlpha=clamp(.9/Math.sqrt(game.trails.length),.13,.48);
     c.lineWidth=1.25;
     for(const p of game.trails){
-      const end=p.plateTime, color=game.colors[p.family];
+      const end=plateEnd(p), color=game.colors[p.family];
       const [x0,y0]=projectPoint(p.release,0), [xm,ym]=projectPoint(p.at(end/2),end/2);
       const [x,y]=projectPoint(p.at(end),end);
       c.beginPath();c.moveTo(x0,y0);
       c.quadraticCurveTo(2*xm-(x0+x)/2,2*ym-(y0+y)/2,x,y);
       c.strokeStyle=color;c.stroke();
-      if(x>=-radius&&x<=ctx.w+radius&&y>=-radius&&y<=ctx.h+radius)
+      if(reachesPlate(p)&&x>=-radius&&x<=ctx.w+radius&&y>=-radius&&y<=ctx.h+radius)
         markers.push({x,y,color,family:p.family});
     }
     c.globalAlpha=.92;
@@ -176,11 +210,11 @@
 
   // A second orthographic projection exposes the lateral component that is
   // invisible in the side elevation. Both projections use the same inch scale.
-  function overhead(ctx,pos,k,model,time) {
+  function overhead(ctx,pos,k,model,time,visible) {
     const {w,h,c,line,fill,circle,text}=ctx;
-    const {showActual,flight,swing,forecast,cue}=model;
-    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
-    const mid=h*(w<490?.735:.765);
+    const {showActual,swing,forecast,cue}=model;
+    const {flight,game,activeSwing,end,surface}=visible;
+    const mid=Math.min(h*(w<490?.735:.765),h-(w<=520?96:65));
     const point=([x,y])=>[pos([0,y,0])[0],mid+x*k];
     const plate=point([0,0]),rubber=point([0,P.pitchingPlateY]);
     const shape=(points,color)=>fill(points.map(point),color);
@@ -192,11 +226,10 @@
       const [x,t]=point([swing.stance.x,swing.stance.y+dy*P.box.halfStride]);
       line([[x,t-5*k],[x,t+5*k]],"#8bdbcd",Math.max(2,k*3));
     }
-    function path(p,color,width) {
-      const end=traceEnd(p,activeSwing);
-      line(samples(50,f=>point(p.at(f*end))),color,width);
+    function path(p,color,width,until=traceEnd(p,activeSwing)) {
+      line(samples(50,f=>point(p.at(f*until))),color,width);
       circle(point(p.release),2.3,color);
-      if(time<=end)circle(point(p.at(time)),3,color,"#f4f4ed");
+      if(time<=until)circle(point(p.at(time)),3,color,"#f4f4ed");
     }
     if(forecast){
       for(const p of forecast.paths){
@@ -214,7 +247,8 @@
       const [x,t]=point([model.params.rubberX,y+3]);
       circle([x,t],3.2,color,"#173831");
       line([[x,t],point(flight.release)],game?color+"99":"#ffc87999",1,[3,4]);
-      path(flight,color,2);
+      path(flight,color,2,end);
+      if(surface&&time>=end)drawDirt(ctx,point(surface));
     }
     if(activeSwing) {
       const pose=swing.at(time);
@@ -436,25 +470,25 @@
     circle(foot,3.5,"#352d24",color,1.5);
     // Draw the path all the way off the near edge, retaining the release
     // marker when the clock advances past the mound.
-    const trace=(p,until)=>samples(50,t=>pos(p.at(until*t)));
+    const trace=(p,until=plateEnd(p))=>samples(50,t=>pos(p.at(until*t)));
     if(forecast){
       for(const p of forecast.paths){
         c.globalAlpha=.23*Math.sqrt(p.weight*19);
-        line(trace(p,p.plateTime),colors.forecast,1.4);
+        line(trace(p),colors.forecast,1.4);
         circle(pos(p.release),2.5,colors.forecast);
-        if(time<p.plateTime)circle(pos(p.at(time)),2.5,colors.forecast);
+        if(time<plateEnd(p))circle(pos(p.at(time)),2.5,colors.forecast);
       }
       c.globalAlpha=1;
       const lead=forecast.paths[0];
-      line(trace(lead,lead.plateTime),"#e9dfff",1.8,[5,4]);
+      line(trace(lead),"#e9dfff",1.8,[5,4]);
       for(const sample of cue)circle(pos(sample.pos),3.7,"#192b42","#fff",1.5);
     }
     if(showActual){
       pitchHistory(ctx,game,pos,2.6);
-      const elapsed=Math.min(time,ref.plateTime);
-      line(trace(ref,ref.plateTime),game?color+"ba":"#ffcf8a",2,[6,5]);
-      line(trace(ref,elapsed),color,2.8);
-      for(let t=10;t<ref.plateTime;t+=10)circle(pos(ref.at(t)),2.4,game?color:"#ffdda5");
+      const end=plateEnd(ref);
+      line(trace(ref,end),game?color+"ba":"#ffcf8a",2,[6,5]);
+      line(trace(ref,Math.min(time,end)),color,2.8);
+      for(let t=10;t<end;t+=10)circle(pos(ref.at(t)),2.4,game?color:"#ffdda5");
     }
 
     // Keep the four captions clear of the camera controls and the legend.
@@ -471,7 +505,7 @@
     circle(dot,4.8,color,"#132e32",1.8);
     circle(release,6,"#163233",color,2);
     circle(release,2.2,color);
-    if(showActual && time<ref.plateTime)drawBall(ctx,pos(ref.at(time)),k*P.ballRadius,time);
+    if(showActual && time<plateEnd(ref))drawBall(ctx,pos(ref.at(time)),k*P.ballRadius,time);
 
     c.save();
     c.shadowColor="#03191f";c.shadowBlur=4;
@@ -492,15 +526,17 @@
   }
 
   function field(canvas,model,time,camera) {
-    const {flight,swing,encounter,forecast,cue,params,showActual}=model;
+    const {swing,forecast,cue,params,showActual}=model;
     const ctx=createSurface(canvas),{c,w,h,line,fill,circle,text}=ctx;
     const full=camera.view==="full", top=camera.view==="top";
+    const visible=visiblePitch(model);
+    const {game,activeSwing,flight,encounter,end,surface}=visible;
     const ref=showActual?flight:forecast.paths[0];
-    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
-    const miss=showActual&&activeSwing&&!encounter.hit;
+    const miss=encounter&&!encounter.hit&&!encounter.censored;
     const closest=miss&&time===encounter.time;
     const sweep=miss?clamp((Math.abs(time-encounter.time)-3)/22,0,1):1;
-    const {pos,k}=project(camera,w,h,ref.at(Math.min(time,traceEnd(ref,activeSwing))),params.hand);
+    const focus=ref.at(Math.min(time,end??traceEnd(ref,activeSwing)));
+    const {pos,k}=project(camera,w,h,focus,params.hand,surface??encounter?.ball);
     const path=(xyz,...args)=>line(xyz.map(pos),...args);
     const poly=(xyz,color)=>fill(xyz.map(pos),color);
     const ground=(x,y)=>[x,y,0];
@@ -568,7 +604,7 @@
         line([[p[0],p[1]-80*k-12],[p[0],p[1]]],"#dae6e764",1,[3,4]);
         text(name,[distance?rx+4:p[0],p[1]+17],"#c7ddd6",distance?"right":"left");
       }
-      if(camera.zoom<=1.05)overhead(ctx,pos,k,model,time);
+      if(camera.zoom<=1.05)overhead(ctx,pos,k,model,time,visible);
     }
     pitchHistory(ctx,game,pos,full?2:clamp(k*.65,2.5,4));
     swingHistory(ctx,game,pos);
@@ -597,34 +633,36 @@
       c.restore();
     }
 
-    const arc=(p,end=traceEnd(p,activeSwing))=>samples(55,f=>p.at(f*end));
+    const arc=(p,until)=>samples(55,f=>p.at(f*until));
     if (forecast) {
       for (const p of forecast.paths) {
         const weight=Math.sqrt(p.weight*19);
         if(weight<.025)continue;
         c.globalAlpha=.25*weight;
-        path(arc(p),colors.forecast,1.3);
+        const until=traceEnd(p,activeSwing);
+        path(arc(p,until),colors.forecast,1.3);
         c.globalAlpha=.74*weight;
-        circle(pos(p.at(p.plateTime)),full?1.3:2.5,colors.forecast);
-        if(time<traceEnd(p,swing))circle(pos(p.at(time)),full?1.8:3.2,"#192b42",colors.forecast,1.1);
+        if(reachesPlate(p))circle(pos(p.at(p.plateTime)),full?1.3:2.5,colors.forecast);
+        if(time<until)circle(pos(p.at(time)),full?1.8:3.2,"#192b42",colors.forecast,1.1);
       }
       c.globalAlpha=1;
-      path(arc(forecast.paths[0]),"#e0ceff",1.9,[6,5]);
+      path(arc(forecast.paths[0],traceEnd(forecast.paths[0],activeSwing)),"#e0ceff",1.9,[6,5]);
     }
     if(showActual){
       const color=game?game.colors[flight.family]:colors.ball;
-      const end=traceEnd(flight,activeSwing);
-      path(arc(flight),color+"a0",2,[5,5]);
+      path(arc(flight,end),color+"a0",2,[5,5]);
       path(arc(flight,Math.min(time,end)),color,2.8);
       for(let t=0;t<end;t+=full||k<2?50:10){
         circle(pos(flight.at(t)),full?1.9:2.6,game?color:"#ffcf8a");
       }
-      const [x,y]=pos(flight.at(flight.plateTime));
-      if(game){
-        c.beginPath();
-        (game.palette??Lab.pitches).drawMarker(c,flight.family,x,y,4.5);
-        c.fillStyle="#163233";c.fill();c.strokeStyle=color;c.lineWidth=1.8;c.stroke();
-      }else circle([x,y],4,"#163233",color,1.8);
+      if(reachesPlate(flight)){
+        const [x,y]=pos(flight.at(flight.plateTime));
+        if(game){
+          c.beginPath();
+          (game.palette??Lab.pitches).drawMarker(c,flight.family,x,y,4.5);
+          c.fillStyle="#163233";c.fill();c.strokeStyle=color;c.lineWidth=1.8;c.stroke();
+        }else circle([x,y],4,"#163233",color,1.8);
+      }
     }
     if(forecast) {
       for(const sample of cue)circle(pos(sample.pos),3.7,"#1a3334","#fcfff9",1.6);
@@ -634,13 +672,14 @@
       drawBat(ctx,pos,k,bat);
       circle(pos(bat.sweet),Math.max(3,Math.min(5,k*.6)),"#2bafba","#e7fffc",1.5);
     }
-    if(showActual && time<flight.plateTime+38) {
+    if(showActual && time<=groundTime(flight) && (time<=end||time<flight.plateTime+38)) {
       const ball=flight.at(time);
       if(floor)path([ground(ball[0],ball[1]),ball],game?game.colors[flight.family]+"66":"#ffcf8966",1,[2,4]);
       if(closest)path([ballSurface(encounter),encounter.surface],"#ffdc88",2);
       if(k<3)circle(pos(ball),7,null,"#fff4c4",1.3);
       drawBall(ctx,pos(ball),k*P.ballRadius,time);
     }
+    if(surface&&time>=end)drawDirt(ctx,pos(surface));
     if (camera.view==="catcher"||camera.view==="side") {
       for (const z of [12,24,36,48,60]) {
         const [,y]=pos([0,0,z]);
@@ -663,8 +702,8 @@
   }
 
   function timeline(canvas,model,time) {
-    const {flight,swing,forecast,cue,showActual,duration}=model;
-    const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
+    const {swing,forecast,cue,showActual,duration}=model;
+    const {game,activeSwing,flight,encounter,end,surface}=visiblePitch(model);
     const {c,w,h,line,circle,text,style}=createSurface(canvas);
     const scheme=globalThis.document?.documentElement?.dataset?.theme || style?.colorScheme;
     const dark=scheme==="dark" || (scheme==="light dark" && globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
@@ -700,9 +739,8 @@
     }
     const step=w<450?200:100;
     for(let t=0;t<=duration;t+=step)text(t+(t===0?" ms":""),[x(t),h-9],muted);
-    function trace(p,color,width){
-      const end=traceEnd(p,activeSwing);
-      line(samples(50,f=>[x(f*end),y(p.at(f*end)[2])]),color,width);
+    function trace(p,color,width,until=traceEnd(p,activeSwing)){
+      line(samples(50,f=>[x(f*until),y(p.at(f*until)[2])]),color,width);
     }
     if(forecast){
       const cutoff=cue.at(-1).t;
@@ -718,8 +756,8 @@
     }
     if(showActual){
       // The field palette needs a contrasting edge on light paper.
-      if(game&&!dark)trace(flight,ink,4);
-      trace(flight,ball,2.4);
+      if(game&&!dark)trace(flight,ink,4,end);
+      trace(flight,ball,2.4,end);
     }
     if(activeSwing)line(samples(75,f=>{
       const t=swing.start+f*(swing.end-swing.start);
@@ -728,7 +766,7 @@
     const px=x(time);
     line([[px,3],[px,y(0)]],ink,1.5);
     circle([px,5],4,ink);
-    if(showActual&&time<=traceEnd(flight,activeSwing)){
+    if(showActual&&time<=end){
       const py=y(flight.at(time)[2]);
       if(game){
         c.beginPath();
@@ -737,8 +775,13 @@
       }else circle([px,py],4,ball,panel,1.4);
     }
     if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
-    if(showActual&&activeSwing&&model.encounter?.hit&&time>=model.encounter.time){
-      const tx=x(model.encounter.time),ty=y(model.encounter.surface[2]);
+    if(surface&&time>=end){
+      const tx=x(end),ty=y(0),right=tx<w-42;
+      circle([tx,ty],3.6,dark?"#e5bd91":"#975422",panel,1.4);
+      text("Dirt",[tx+(right?8:-8),ty-9],muted,right?"left":"right");
+    }
+    if(encounter?.hit&&time>=encounter.time){
+      const tx=x(encounter.time),ty=y(encounter.surface[2]);
       line([[tx,7],[tx,ty-5]],dark?contactColor:contactInk,1.5,[3,3]);
       circle([tx,ty],5,contactColor,contactInk,1.6);
       circle([tx,6],5,contactColor,contactInk,1.6);

@@ -162,17 +162,22 @@
 
   const priorMass = new Map();
 
-  function interval(draws, key) {
+  function interval(draws, key, conditional) {
+    // A crossing interval is conditional on the ball reaching that plane.
+    // Sum surviving mass directly, even if the dirt probability rounds to 1.
+    const total = conditional ? draws.reduce((sum, d) => sum + d.weight, 0) : 1;
+    if (!total) return null;
     draws.sort((a, b) => a[key] - b[key]);
     let i = 0, mass = draws[0].weight;
     return [0.1, 0.5, 0.9].map(q => {
-      while (mass < q && i + 1 < draws.length) mass += draws[++i].weight;
+      while (mass < q * total && i + 1 < draws.length) mass += draws[++i].weight;
       return draws[i][key];
     });
   }
 
   function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, height = lab.physics.defaults.height, contactTester = null,
-                          knownDefaultRelease = false, inferReleaseHeight = false, variable = false, volumeZone = false } = {}) {
+                          knownDefaultRelease = false, inferReleaseHeight = false, variable = false, volumeZone = false,
+                          groundAware = false } = {}) {
     if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
       !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
       throw new TypeError("Expected timed 3D measurements.");
@@ -232,8 +237,9 @@
     }).sort((a, b) => b.logP - a.logP);
     const masses = modes.map(mode => Math.exp(mode.logP - modes[0].logP));
     const total = masses.reduce((a, b) => a + b);
-    const familyWeights = {}, shapeWeights = {}, paths = [], draws = [];
+    const familyWeights = {}, shapeWeights = {}, paths = [], crossings = [], arrivals = [];
     let strikeProbability = 0, contactProbability = 0;
+    let groundProbability = 0, interceptGroundProbability = 0;
     modes.forEach(({ family, shapes }, index) => {
       const mass = familyWeights[family] = masses[index] / total;
       shapeWeights[family] = [];
@@ -259,14 +265,23 @@
           const q = strides.map(stride => (((n >> 1) + i * stride) % n + 0.5) / n);
           const velocity = posterior.sample(q[0], q[1], q[2]);
           const origin = sampleOrigin(axes, velocity, q);
-          visit(physics.pitchFromVelocity(family, velocity, origin, node.index), weight);
+          const flight = physics.pitchFromVelocity(family, velocity, origin, node.index);
+          visit(groundAware ? physics.untilGround(flight) : flight, weight);
         }
       }
       sample(19, [7, 1, 8, 3, 4, 6], (flight, weight) => paths.push({ ...flight, family, weight }),true);
       // Denser quadrature keeps the readouts responsive near the zone boundary.
       sample(257, [81, 1, 113, 87, 116, 108], (flight, weight) => {
-        const [x, , z] = flight.at(flight.plateTime);
-        draws.push({ x, z, arrival: flight.cross(depth), weight });
+        const stop = flight.groundTime ?? Infinity;
+        const arrival = flight.cross(depth);
+        if (arrival < stop) arrivals.push({arrival, weight});
+        else interceptGroundProbability += weight;
+        if (flight.plateTime < stop) {
+          const [x, , z] = flight.at(flight.plateTime);
+          crossings.push({x, z, weight});
+        } else groundProbability += weight;
+        // The zone and bat can be reached before dirt, even on paths that
+        // never reach mid-plate. Score them against the full posterior.
         if (strike(flight, height)) strikeProbability += weight;
         if (contactTester) {
           const hit = contactTester(flight);
@@ -275,11 +290,17 @@
         }
       });
     });
-    return {
+    const result = {
       paths, familyWeights, shapeWeights, strikeProbability: Math.min(1, strikeProbability),
       contactProbability: contactTester ? Math.min(1, contactProbability) : null,
-      arrival: interval(draws, "arrival"), plateX: interval(draws, "x"), plateZ: interval(draws, "z")
+      arrival: interval(arrivals, "arrival", groundAware),
+      plateX: interval(crossings, "x", groundAware), plateZ: interval(crossings, "z", groundAware)
     };
+    if (groundAware) {
+      result.groundProbability = result.plateX ? Math.min(1,groundProbability) : 1;
+      result.interceptGroundProbability = result.arrival ? Math.min(1,interceptGroundProbability) : 1;
+    }
+    return result;
   }
 
   lab.perception = { observe, predict };

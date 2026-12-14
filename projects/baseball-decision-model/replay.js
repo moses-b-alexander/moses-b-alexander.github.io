@@ -57,13 +57,22 @@
     function load(){
       $("game-zone").value=volumeZone?"volume":"plane";
       $("bullpen").checked=bullpen;
-      const game=lab.game.generate(seed,true,{volumeZone,bullpen});
+      const profiles=lab.game.withProfiles(seed,true,{volumeZone,bullpen});
+      const seasonTag="exhibition-v1";
+      const gameTag=[seasonTag,seed,volumeZone?"volume":"plane",bullpen?"bullpen":"starters"].join("/");
       const pitchers=new Map();
-      all=game.pitches.map((r,i)=>{
+      all=profiles.game.pitches.map((r,i)=>{
         // Original games have one pitcher per side and no substitutions.
         const home=r.half==="top";
         const pitcherId=r.pitcherId??(home?"home-1":"away-1");
         const pitcherName=r.pitcherName??(home?"Home pitcher":"Away pitcher");
+        const hitterId=lab.game.hitterId(r.half,r.batter);
+        // Identify the original pitch even when a filter changes its position.
+        // Keep the recorded call separate from any estimated out description.
+        const source=Object.freeze({
+          seasonTag,gameTag,seed,pitchNumber:i+1,pa:r.pa,pitcherId,hitterId,
+          pitcher:profiles.pitchers[pitcherId],hitter:profiles.hitters[hitterId],swung:r.swung,call:r.call
+        });
         if(!pitchers.has(pitcherId))pitchers.set(pitcherId,{
           name:pitcherName,counts:Object.fromEntries(Object.keys(P.presets).map(k=>[k,0]))
         });
@@ -72,7 +81,7 @@
         const flight=P.pitch(r.params), swing=P.swing(r.params);
         const encounter=r.swung?P.encounter(flight,swing):null;
         const estimatedOut=lab.game.estimateOut(r.call,encounter);
-        return {...r,i,pitcherId,pitcherName,flight,swing,encounter,estimatedOut};
+        return {...r,i,pitcherId,pitcherName,flight,swing,encounter,estimatedOut,source};
       });
       // Retrospective display only. Freeze the key for the entire outing
       // before applying time, pitcher or plate-appearance filters.
@@ -206,7 +215,7 @@
         (volumeZone||bullpen?" · Resimulation":" · Original rules")+" · "+r.pitcherName;
       const comparison={actual:r.flight,height:r.params.height,series,numbers,families,palette,
         period:scope==="none"?"":period,pitcher:r.pitcherName};
-      return {flight:r.flight,swing:r.swing,params:r.params,encounter,entry,gameData,comparison,showActual:true,midPlate,
+      return {flight:r.flight,swing:r.swing,params:r.params,source:r.source,encounter,entry,gameData,comparison,showActual:true,midPlate,
         duration:Math.max(600,Math.ceil(r.swing.end/50)*50)};
     }
     return {frame,last,playLabel,next:()=>last()?0:current+1,reset(){
