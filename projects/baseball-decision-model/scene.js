@@ -152,7 +152,7 @@
     c.lineWidth=.75;c.strokeStyle="#082022";
     for(const {x,y,color,family} of markers){
       c.beginPath();
-      Lab.pitches.drawMarker(c,family,x,y,radius);
+      (game.palette??Lab.pitches).drawMarker(c,family,x,y,radius);
       c.fillStyle=color;c.fill();c.stroke();
     }
     c.restore();
@@ -295,6 +295,36 @@
 
   const gapLabel=gap=>(gap<.005?"<0.01":gap.toFixed(2))+" in";
   const ballSurface=({surface,ball,gap})=>mix(surface,ball,gap/(gap+P.ballRadius));
+  const contactColor="#ffe984", contactInk="#10292c";
+
+  // Keep the annotation on the first point of contact, even if playback
+  // continues along the original paths or the viewer moves the camera.
+  function drawContact(ctx,pos,k,event,bat){
+    const {w,h,c,line,circle,text,fontFamily}=ctx;
+    const [x,y]=pos(event.surface);
+    if(x<0||x>w||y<0||y>h)return;
+    const compact=w<480;
+    const radius=clamp(k*P.ballRadius*2+5,13,compact?26:40);
+    const width=compact?68:82, height=compact?24:28;
+    const reach=radius+width/2+(compact?14:30);
+    const direction=x<reach+width/2+12?1:x>w-reach-width/2-12?-1:x>pos(bat.knob)[0]?1:-1;
+    const cx=clamp(x+direction*reach,width/2+10,w-width/2-10);
+    const cy=clamp(y+(y<h*.55?1:-1)*(radius+(compact?30:44)),78,h-(compact?86:65));
+    const dx=cx-x,dy=cy-y, distance=Math.hypot(dx,dy);
+    const leader=[[x+radius*dx/distance,y+radius*dy/distance],[cx,cy]];
+    c.save();
+    line(leader,contactInk,4);
+    line(leader,contactColor,2);
+    circle([x,y],radius,null,contactInk,4);
+    circle([x,y],radius,null,contactColor,2);
+    circle([x,y],3.1,contactColor,contactInk,1.6);
+    c.beginPath();c.roundRect(cx-width/2,cy-height/2,width,height,5);
+    c.fillStyle=contactColor;c.fill();
+    c.strokeStyle=contactInk;c.lineWidth=1.5;c.stroke();
+    c.font="bold "+(compact?13:15)+"px "+fontFamily;
+    text("Contact",[cx,cy+1],contactInk);
+    c.restore();
+  }
 
   // Look squarely at the plane containing the bat axis and the ball center.
   // The two nearest surfaces also lie in it, even for a miss off the end cap.
@@ -581,7 +611,7 @@
       const [x,y]=pos(flight.at(flight.plateTime));
       if(game){
         c.beginPath();
-        Lab.pitches.drawMarker(c,flight.family,x,y,4.5);
+        (game.palette??Lab.pitches).drawMarker(c,flight.family,x,y,4.5);
         c.fillStyle="#163233";c.fill();c.strokeStyle=color;c.lineWidth=1.8;c.stroke();
       }else circle([x,y],4,"#163233",color,1.8);
     }
@@ -617,6 +647,8 @@
     shade.addColorStop(.82,"#08202200");shade.addColorStop(1,"#082022ce");
     c.fillStyle=shade;c.fillRect(0,0,w,h);
     if(closest&&!full)drawMiss(ctx,pos,swing.at(time),encounter);
+    if(showActual&&activeSwing&&encounter?.hit&&time>=encounter.time)
+      drawContact(ctx,pos,k,encounter,swing.at(encounter.time));
   }
 
   function timeline(canvas,model,time) {
@@ -679,11 +711,20 @@
       const py=y(flight.at(time)[2]);
       if(game){
         c.beginPath();
-        Lab.pitches.drawMarker(c,flight.family,px,py,4);
+        (game.palette??Lab.pitches).drawMarker(c,flight.family,px,py,4);
         c.fillStyle=ball;c.fill();c.strokeStyle=dark?panel:ink;c.lineWidth=1.4;c.stroke();
       }else circle([px,py],4,ball,panel,1.4);
     }
     if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
+    if(showActual&&activeSwing&&model.encounter?.hit&&time>=model.encounter.time){
+      const tx=x(model.encounter.time),ty=y(model.encounter.surface[2]);
+      line([[tx,7],[tx,ty-10]],dark?contactColor:contactInk,1.5,[3,3]);
+      circle([tx,ty],9,null,contactInk,4);
+      circle([tx,ty],9,null,contactColor,2);
+      circle([tx,6],5,contactColor,contactInk,1.6);
+      const right=tx<w-66;
+      text("Contact",[tx+(right?10:-10),9],muted,right?"left":"right");
+    }
   }
 
   Lab.scene={views,field,timeline,gapLabel};

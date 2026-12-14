@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const lab=globalThis.FlightLab, P=lab.physics, $=id=>document.getElementById(id);
-  const {names,colors,mark}=lab.pitches;
+  const {names}=lab.pitches;
   const hitter=r=>(r.half==="top"?"Away":"Home")+" #"+r.batter;
   const half=r=>(r.half==="top"?"Top ":"Bottom ")+r.inning;
 
@@ -10,6 +10,7 @@
   // positions in this list so a selected pitcher stays selected across innings.
   function create(navigate,changeView) {
     let all, records, starts, selected="", current=0, byBatter=false;
+    const palettes=new Map();
     let seed=271828, volumeZone=false, bullpen=false;
     const jump=i=>navigate(Math.max(0,Math.min(i,records.length-1)));
     const last=()=>current===records.length-1;
@@ -44,11 +45,19 @@
         const home=r.half==="top";
         const pitcherId=r.pitcherId??(home?"home-1":"away-1");
         const pitcherName=r.pitcherName??(home?"Home pitcher":"Away pitcher");
-        pitchers.set(pitcherId,pitcherName);
+        if(!pitchers.has(pitcherId))pitchers.set(pitcherId,{
+          name:pitcherName,counts:Object.fromEntries(Object.keys(P.presets).map(k=>[k,0]))
+        });
+        const {counts}=pitchers.get(pitcherId);
+        counts[r.params.family]=(counts[r.params.family]??0)+1;
         return {...r,i,pitcherId,pitcherName,flight:P.pitch(r.params),swing:P.swing(r.params)};
       });
+      // Retrospective display only. Freeze the key for the entire outing
+      // before applying time, pitcher or plate-appearance filters.
+      palettes.clear();
+      for(const [id,{counts}] of pitchers)palettes.set(id,lab.pitches.byUsage(counts));
       $("pitcher-filter").innerHTML='<option value="">All pitchers</option>'+
-        [...pitchers].map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join("");
+        [...pitchers].map(([id,{name}])=>'<option value="'+id+'">'+name+'</option>').join("");
       follow("");
       $("game-seed").textContent="Synthetic "+(volumeZone||bullpen?"resimulation":"game")+" · Seed "+seed+
         (bullpen?". Relievers enter in the sixth and eighth innings.":". One pitcher per side.");
@@ -104,7 +113,7 @@
       $("choose-pa").selectedIndex=pa;
       $("game-log").innerHTML=records.slice(starts[pa],starts[pa+1]).map((p,j)=>
         '<button data-idx="'+(starts[pa]+j)+'"'+(p===r?' aria-current="true"':'')+'>'+
-        '<span>'+mark(p.params.family)+p.params.family+'</span><span>'+p.params.mph.toFixed(1)+
+        '<span>'+palettes.get(p.pitcherId).mark(p.params.family)+p.params.family+'</span><span>'+p.params.mph.toFixed(1)+
         ' mph</span><span>'+p.call+(p.runs?" · +"+p.runs:"")+'</span></button>').join("");
     }
 
@@ -117,11 +126,12 @@
       const pitches=[...past.filter(p=>p.pitcherId===r.pitcherId),r];
       const series=pitches.map(p=>p.flight);
       const numbers=pitches.map(p=>p.i+1);
-      const families=[...new Set([...Object.keys(P.presets),...series.map(p=>p.family)])];
+      const palette=palettes.get(r.pitcherId);
+      const {order:families,colors,mark}=palette;
       const swings=past.filter(p=>sameHitter(p)&&p.swung);
       const trails=byBatter?[]:series.slice(0,-1);
       const swingTrails=byBatter?swings.map(p=>p.swing):[];
-      const gameData={swung:r.swung,trails,swingTrails,colors};
+      const gameData={swung:r.swung,trails,swingTrails,colors,palette};
       board(r);
       $("pitch-history").setAttribute("aria-pressed",!byBatter);
       $("swing-history").setAttribute("aria-pressed",byBatter);
@@ -145,7 +155,8 @@
             Number((n*100/series.length).toFixed(1))+'%</strong></div>';
         }).join("");
       $("player-stats").innerHTML=body+'<p class="note">'+(byBatter?"Blue paths show earlier swings by this hitter. Takes add no swing.":
-        (scope==="none"?"Showing only the current pitch.":series.length+(series.length===1?" pitch ":" pitches ")+period+"."))+'</p>';
+        (scope==="none"?"Showing only the current pitch.":series.length+(series.length===1?" pitch ":" pitches ")+period+".")+
+          " Symbols follow this pitcher’s full-game usage.")+'</p>';
       $("trail-key").innerHTML=families.map(k=>'<span style="color:'+colors[k]+'">'+mark(k)+k+'</span>').join("")+
         (swingTrails.length?'<span style="color:#79ceff">Prior swings</span>':'');
       $("bat-key").hidden=!r.swung;
@@ -168,7 +179,7 @@
       const midPlate=!volumeZone;
       $("source").textContent=(midPlate?"Mid-plate":"3D zone")+(bullpen?" · Relievers":"")+
         (volumeZone||bullpen?" · Resimulation":" · Original rules")+" · "+r.pitcherName;
-      const comparison={actual:r.flight,height:r.params.height,series,numbers,families,
+      const comparison={actual:r.flight,height:r.params.height,series,numbers,families,palette,
         period:scope==="none"?"":period,pitcher:r.pitcherName};
       return {flight:r.flight,swing:r.swing,params:r.params,encounter,entry,gameData,comparison,showActual:true,midPlate,
         duration:Math.max(600,Math.ceil(r.swing.end/50)*50)};
@@ -177,5 +188,5 @@
       seed=271828;current=0;all=null;byBatter=false;volumeZone=false;bullpen=false;$("trail-scope").value="game";
     }};
   }
-  lab.replay={create,colors};
+  lab.replay={create};
 })();

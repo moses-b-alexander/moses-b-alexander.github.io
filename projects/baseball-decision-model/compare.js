@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const lab = globalThis.FlightLab;
-  const {names,symbol,series:seriesColor}=lab.pitches;
+  const {names}=lab.pitches;
   const signed = n => (n >= .05 ? "+" : "") + (Math.abs(n) < .05 ? "0.0" : n.toFixed(1).replace("-", "−"));
   const percent = p => p === 1 ? "100%" : p === 0 ? "0%" :
     p >= .995 ? "&gt;99%" : p < .005 ? "&lt;1%" : Math.round(p*100)+"%";
@@ -14,7 +14,8 @@
       lift:(acceleration[2]+386.09)*halfT2, weight:flight.weight};
   }
 
-  function chart(location, groups, actual, zone, forecasting, inGame) {
+  function chart(location, groups, actual, zone, forecasting, inGame, palette) {
+    const {symbol,series:seriesColor}=palette;
     const title = location ? "Mid-plate location" : "Movement";
     const horizontal = location ? "Across" : "Bend", vertical = location ? "Height" : "Lift vs. gravity";
     const x = p => location ? p.across : p.bend, y = p => location ? p.height : p.lift;
@@ -80,7 +81,8 @@
       `<td class="pc-${i < 2 ? "movement" : "location"}">${p ? key === "height" ? p.height.toFixed(1) : signed(p[key]) : "—"}</td>`).join("");
   }
 
-  function table(groups, actual, cutoff, forecast, inGame, summaryLabel) {
+  function table(groups, actual, cutoff, forecast, inGame, summaryLabel, palette) {
+    const {symbol,series:seriesColor}=palette;
     const header = inGame ? '<th scope="col">Count</th><th scope="col">Usage</th><th scope="col">mph</th>' :
       forecast ? `<th scope="col">Prior</th><th scope="col">At <span>${cutoff} ms</span></th>` : '<th scope="col">mph</th>';
     const rows = groups.map(({family,points,probability,before}) => {
@@ -169,7 +171,7 @@
       highlight();
     }
   });
-  function render(el, {actual, forecast, prior, cutoff, height, reference, series, numbers, families, period, pitcher}) {
+  function render(el, {actual, forecast, prior, cutoff, height, reference, series, numbers, families, period, pitcher, palette=lab.pitches}) {
     if (root !== el) mount(el);
     const inGame = Array.isArray(series);
     if (inGame) forecast = null;
@@ -184,10 +186,10 @@
     });
     const zone = lab.physics.zoneFor(height);
     root.querySelector(".pc-charts").innerHTML = [false,true].map(location =>
-      chart(location,groups,delivery,zone,!!forecast,inGame)).join("");
+      chart(location,groups,delivery,zone,!!forecast,inGame,palette)).join("");
     const sample=period===""?"Current pitch only":`${points.length} ${points.length===1?"pitch":"pitches"} ${period??"so far"}`;
     const summaryLabel=inGame?`${pitcher??"Pitcher"} · ${sample}`:"";
-    root.querySelector(".pc-table").innerHTML = table(groups,delivery,cutoff,forecast,inGame,summaryLabel);
+    root.querySelector(".pc-table").innerHTML = table(groups,delivery,cutoff,forecast,inGame,summaryLabel,palette);
     root.querySelector(".pc-note").textContent = inGame ?
       summaryLabel+". Rows show average speed, movement and location by pitch type." +
       (delivery ? " The ring marks the current "+names[delivery.family].toLowerCase()+"." : "") +

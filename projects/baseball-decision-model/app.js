@@ -22,9 +22,18 @@
   document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
   const defaults={...P.defaults,cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
   const reference=Object.keys(P.presets).map(family=>P.pitch({family}));
-  const {names:pitchName,mark:pitchMark,colors}=FlightLab.pitches;
-  $("pitch-symbols").innerHTML=Object.entries(pitchName).map(([code,name])=>
-    "<li>"+pitchMark(code)+"<b>"+code+"</b>"+name+"</li>").join("");
+  const {names:pitchName}=FlightLab.pitches;
+  let copiedPalette;
+  function showSymbols(){
+    const key=model.gameData?.palette??FlightLab.pitches;
+    const active=key===FlightLab.pitches?key.order.filter(code=>Object.hasOwn(P.presets,code)):key.order;
+    const reserved=FlightLab.pitches.order.slice(active.length);
+    $("pitch-key-context").textContent=gameMode?model.comparison.pitcher+" · Full-game ranking":
+      key===FlightLab.pitches?"Single-pitch view · Fixed symbols":"Physics · Symbols from the copied game pitch";
+    $("pitch-symbols").innerHTML=active.map(code=>
+      "<li>"+key.mark(code)+"<b>"+code+"</b>"+pitchName[code]+"</li>").join("")+
+      reserved.map((code,i)=>"<li>"+FlightLab.pitches.mark(code)+"Usage rank "+(active.length+i+1)+"</li>").join("");
+  }
   const params={...defaults},camera={zoom:1};
   let model, perception=false, time=0, playing=false, last, anim, followEvent=true;
   let player="hitter", comparing=false, gameMode=false, auto=false, delay;
@@ -149,6 +158,7 @@
   function compare(){
     if(!comparing)return;
     const {flight,forecast,showActual}=model;
+    const palette=model.gameData?.palette??FlightLab.pitches;
     $("scouting").hidden=gameMode;
     if(gameMode){
       FlightLab.compare.render($("comparison"),model.comparison);
@@ -156,7 +166,7 @@
     }
     // Restrict this view to the public repertoire, forecast and optional reveal.
     FlightLab.compare.render($("comparison"),{
-      actual:showActual?flight:null,forecast,reference,prior:params.prior/100,
+      actual:showActual?flight:null,forecast,reference,prior:params.prior/100,palette,
       height:params.height,cutoff:params.cutoff,variable:params.variable
     });
     const sd=params.variable?P.movementSD:0;
@@ -173,7 +183,7 @@
       const updated=Math.sqrt(p.reduce((s,w,i)=>s+w*(v[i]-avg)**2,0));
       return base+"<br><strong>→ "+signed(avg)+" ± "+fixed(updated)+"</strong>";
     };
-    $("shape-table").innerHTML=Object.keys(P.presets).map(type=>"<tr><th scope='row'>"+pitchMark(type)+pitchName[type]+
+    $("shape-table").innerHTML=Object.keys(P.presets).map(type=>"<tr><th scope='row'>"+palette.mark(type)+pitchName[type]+
       "</th><td>"+stat(type,0)+"</td><td>"+stat(type,2)+"</td></tr>").join("");
   }
   function display(show){
@@ -321,11 +331,12 @@
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
     model={flight,swing,encounter,cue,forecast,params,showActual,duration};
-    // Reserve purple for forecasts in perception mode. Single-pitch Physics
-    // and game playback share the same family palette.
-    if(!perception)model.gameData={swung:true,colors};
+    // A copied pitch keeps its replay key in Physics. In perception mode
+    // no feature of the completed game can affect the forecast display.
+    const palette=Array.isArray(params.shape)&&copiedPalette&&!perception?copiedPalette:FlightLab.pitches;
+    if(!perception)model.gameData={swung:true,colors:palette.colors,palette};
     $("pitch-key").innerHTML=perception?'<i class="sample pitch"></i>Ball':
-      '<span style="color:'+colors[flight.family]+'">'+pitchMark(flight.family)+pitchName[flight.family]+'</span>';
+      '<span style="color:'+palette.colors[flight.family]+'">'+palette.mark(flight.family)+pitchName[flight.family]+'</span>';
     $("bat-key").querySelector("i").style.color=perception?"":"#c6f5ff";
     $("scrub").max=duration;
     $("physical").setAttribute("aria-pressed",!perception);
@@ -349,7 +360,8 @@
     if(!comparing)scene.field($("field"),model,time,camera);
     scene.timeline($("profile"),model,time);
     $("scrub").value=time;$("clock").value=time.toFixed(1)+" ms";
-    $("scrub").setAttribute("aria-valuetext",$("clock").value);
+    const atContact=model.showActual&&model.encounter?.hit&&time===model.encounter.time;
+    $("scrub").setAttribute("aria-valuetext",$("clock").value+(atContact?", bat and ball contact":""));
     $("prev").disabled=time<=0;$("next").disabled=time>=model.duration;
   }
   function seek(ms){
@@ -434,6 +446,7 @@
     animate(focusTime());
   };
   $("inspect-game").onclick=()=>{
+    copiedPalette=model.gameData.palette;
     Object.assign(params,model.params,{variable:true});
     player="hitter";perception=false;changeMode(false);
     followEvent=true;update();display(false);
@@ -444,7 +457,11 @@
   $("jump").onclick=()=>{pause();seek(focusTime());};
   $("prev").onclick=()=>{pause();seek(time-1);};
   $("next").onclick=()=>{pause();seek(time+1);};
-  $("scrub").oninput=()=>{pause();seek($("scrub").valueAsNumber);};
+  $("scrub").oninput=()=>{
+    pause();
+    const t=$("scrub").valueAsNumber;
+    seek(Math.abs(t-focusTime())<.05?focusTime():t);
+  };
   document.addEventListener("keydown",e=>{
     if($("info").open||e.target.matches("input,button,select,a,summary")||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.code==="Space"){e.preventDefault();play();}
@@ -515,7 +532,7 @@
     FlightLab.compare.reset();display(false);
     $("rate").value=".1";followEvent=true;setView("3d");update();
   };
-  $("notes").onclick=()=>{pause();$("info").showModal();};
+  $("notes").onclick=()=>{pause();showSymbols();$("info").showModal();};
   $("close").onclick=()=>$("info").close();
   $("info").onclick=e=>{
     if(e.target!==$("info"))return;
