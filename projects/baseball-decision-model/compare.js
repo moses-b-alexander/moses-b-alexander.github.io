@@ -23,7 +23,7 @@
   }
 
   function chart(location, groups, actual, zone, forecasting, inGame) {
-    const title = location ? "Plate location" : "Movement";
+    const title = location ? "Mid-plate location" : "Movement";
     const horizontal = location ? "Across" : "Bend", vertical = location ? "Height" : "Lift vs. gravity";
     const x = p => location ? p.across : p.bend, y = p => location ? p.height : p.lift;
     // Keep one inch the same size on both axes. Extend for unusually wide

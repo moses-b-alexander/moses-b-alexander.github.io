@@ -72,7 +72,60 @@
   }
 
   function traceEnd(p,swing) {
-    return swing?.interceptY<0?p.cross(swing.interceptY):p.plateTime;
+    // Keep the mid-plate markers, but follow the ball through the rear tip.
+    return p.cross(Math.min(-P.zone.halfWidth-P.ballRadius,swing?.interceptY??0));
+  }
+
+  function drawZone(ctx,pos,camera,height,midPlate) {
+    const {bottom:lo,top:hi,halfWidth:r}=P.zoneFor(height);
+    const path=(points,...args)=>ctx.line(points.map(pos),...args);
+    const wash=(points,color)=>ctx.fill(points.map(pos),color);
+    const rim=z=>P.plate.map(([x,y])=>[x,y,z]);
+    const edge="#e7faf6cc", guide="#d3f5eb60";
+    const {view,yaw,tilt}=camera;
+    if(view==="top"){
+      const base=rim(lo);
+      path([...base,base[0]],edge,1.6);
+      path([[-r,0,lo],[r,0,lo]],"#284949cc",midPlate?2:1,[4,4]);
+      return;
+    }
+    if(view==="side"||view==="full"){
+      // In elevation the front edge and the rear point are 17 inches apart.
+      const side=[[0,-r,lo],[0,r,lo],[0,r,hi],[0,-r,hi]];
+      wash(side,"#bcf4ed12");
+      path([...side,side[0]],edge,1.4);
+      if(view==="side")path([[0,0,lo],[0,0,hi]],midPlate?edge:guide,midPlate?2:1,[4,4]);
+      return;
+    }
+    if(view==="3d"){
+      const bottom=rim(lo),top=rim(hi);
+      const near=top.map(([x,y],i)=>{
+        const [u,v]=top[(i+1)%top.length];
+        return (v-y)*Math.sin(yaw*rad)+(u-x)*Math.cos(yaw*rad)>1e-8;
+      });
+      // Fade the far edges so that the narrowing back of the zone is clear.
+      for(let i=0;i<top.length;i++){
+        const j=(i+1)%top.length;
+        if(near[i])wash([bottom[i],bottom[j],top[j],top[i]],"#91e7d40e");
+        path([bottom[i],bottom[j]],near[i]?edge:guide,1.3,near[i]?[]:[3,4]);
+        const visible=near[i]||near[(i+top.length-1)%top.length];
+        path([bottom[i],top[i]],visible?edge:guide,1.25,visible?[]:[3,4]);
+        if(tilt>2)path([bottom[i],[...P.plate[i],0]],"#defff83d",1,[3,5]);
+      }
+      wash(top,"#a6f7e51c");
+      path([...top,top[0]],edge,1.4);
+      if(!midPlate)return;
+    }
+    // The catcher sees the full silhouette. In the original game this
+    // gridded slice also identifies the precise plane of the take call.
+    const grid=[[-r,0,lo],[r,0,lo],[r,0,hi],[-r,0,hi],[-r,0,lo]];
+    wash(grid,"#eafffa0c");
+    for(const i of [1,2]){
+      const x=r*(i*2/3-1),z=lo+(hi-lo)*i/3;
+      path([[x,0,lo],[x,0,hi]],guide);
+      path([[-r,0,z],[r,0,z]],guide);
+    }
+    path(grid,edge,1.4);
   }
 
   // All of our projections are affine. The release, midpoint and crossing
@@ -140,7 +193,7 @@
     const hw=P.mound.halfWidth,y=P.pitchingPlateY;
     line([plate,rubber],"#dbe7d85c",1,[4,4]);
     shape([[-hw,y],[hw,y],[hw,y+6],[-hw,y+6]],"#dce5d6");
-    shape([[-8.5,8.5],[8.5,8.5],[8.5,0],[0,-8.5],[-8.5,0]],"#cbe2db");
+    shape(P.plate,"#cbe2db");
     for(const dy of [-1,1]){
       const [x,t]=point([swing.stance.x,swing.stance.y+dy*P.box.halfStride]);
       line([[x,t-5*k],[x,t+5*k]],"#8bdbcd",Math.max(2,k*3));
@@ -192,9 +245,9 @@
     }
   }
 
-  function drawBall(ctx,point,radius,ms) {
+  function drawBall(ctx,point,radius,ms,minRadius=3.8) {
     const {circle,c}=ctx;
-    const [x,y]=point, r=Math.max(3.8,radius);
+    const [x,y]=point, r=Math.max(minRadius,radius);
     c.save();c.translate(x,y);c.rotate(ms*.067);
     const g=c.createRadialGradient(-.25*r,-.35*r,.04*r,0,0,r);
     g.addColorStop(0,"#ffffff");g.addColorStop(.65,"#fff9e7");g.addColorStop(1,"#bcb3a3");
@@ -225,7 +278,7 @@
     [[0,"#bf874a"],[.17,"#f1c589"],[.35,"#ffe3b7"],[.57,"#eab87b"],[.82,"#a96c34"],[1,"#774625"]]
       .forEach(([t,color])=>wood.addColorStop(t,color));
     function band(from,to,paint) {
-      const side=samples(55,t=>from+t*(to-from));
+      const side=[from,...P.batSections.filter(f=>f>from&&f<to),to];
       fill([...side.map(f=>[length*f,-radius(f)]),...side.reverse().map(f=>[length*f,radius(f)])],paint);
     }
     c.shadowColor="#02191588";c.shadowBlur=5;c.shadowOffsetY=3;
@@ -239,8 +292,54 @@
       const p=(j-2)/3;
       line(samples(40,f=>{const u=.35+f*.65;return [length*u,radius(u)*(p+Math.sin(u*16+j)*.045)];}),"#5d391c35",.6);
     }
-    c.beginPath();c.ellipse(length,0,Math.max(.25,projected*1.3*k),1.3*k,0,0,tau);
-    c.fillStyle="#cd945e";c.fill();c.strokeStyle="#88532c";c.lineWidth=.65;c.stroke();
+    if(projected>1e-6){
+      c.beginPath();c.ellipse(length,0,projected*1.3*k,1.3*k,0,0,tau);
+      c.fillStyle="#cd945e";c.fill();c.strokeStyle="#88532c";c.lineWidth=.65;c.stroke();
+    }
+    c.restore();
+  }
+
+  const gapLabel=gap=>(gap<.005?"<0.01":gap.toFixed(2))+" in";
+  const ballSurface=({surface,ball,gap})=>mix(surface,ball,gap/(gap+P.ballRadius));
+
+  // Look squarely at the plane containing the bat axis and the ball center.
+  // The two nearest surfaces also lie in it, even for a miss off the end cap.
+  // This view preserves the full gap when a field projection hides it.
+  function drawMiss(ctx,pos,bat,event) {
+    const {w,h,c,line,text,fontFamily}=ctx;
+    const {ball,surface,gap,time}=event;
+    const cross=([x,y,z],[a,b,d])=>[y*d-z*b,z*a-x*d,x*b-y*a];
+    const unit=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);};
+    const axis=bat.tip.map((x,i)=>x-bat.knob[i]);
+    let normal=cross(axis,ball.map((x,i)=>x-bat.knob[i]));
+    if(Math.hypot(...normal)<1e-8)normal=cross(axis,[0,0,1]);
+    normal=unit(normal);
+    if(normal[1]>0)normal=normal.map(x=>-x);
+    const right=Math.hypot(normal[0],normal[1])<1e-8?[1,0,0]:unit([-normal[1],normal[0],0]);
+    const up=cross(normal,right);
+    const ballEdge=ballSurface(event);
+    const center=mix(surface,ballEdge,.5);
+    const compact=w<500, width=compact?Math.min(108,w*.34):164, height=compact?94:134;
+    const left=pos(center)[0]>w-width-30?12:w-width-12;
+    const top=h-height-(compact?84:60);
+    // Zoom in on the surfaces for sub-inch misses. Leave room for the
+    // ball's far side on a wider miss.
+    const scale=(height-26)/(gap+3.7+2.8*Math.min(1,gap));
+    const project=point=>{
+      const along=v=>v.reduce((sum,x,i)=>sum+x*(point[i]-center[i]),0);
+      return [left+width/2+scale*along(right),top+(height-26)/2-scale*along(up)];
+    };
+    c.save();
+    c.beginPath();c.roundRect(left,top,width,height,6);
+    c.fillStyle="#08282b";c.fill();
+    c.strokeStyle="#c2eae7a6";c.lineWidth=1.5;c.stroke();
+    c.clip();
+    drawBat(ctx,project,scale,bat);
+    drawBall(ctx,project(ball),scale*P.ballRadius,time,0);
+    if(gap*scale>5)line([project(surface),project(ballEdge)],"#ffdc88",2);
+    c.fillStyle="#041c20";c.fillRect(left,top+height-26,width,26);
+    c.font="600 "+(compact?12:14)+"px "+fontFamily;
+    text(gapLabel(gap)+" gap",[left+width/2,top+height-13],"#ffdc88");
     c.restore();
   }
 
@@ -363,6 +462,9 @@
     const full=camera.view==="full", top=camera.view==="top";
     const ref=showActual?flight:forecast.paths[0];
     const game=showActual&&model.gameData, activeSwing=game?.swung===false?null:swing;
+    const miss=showActual&&activeSwing&&!encounter.hit;
+    const closest=miss&&time===encounter.time;
+    const sweep=miss?clamp((Math.abs(time-encounter.time)-3)/22,0,1):1;
     const {pos,k}=project(camera,w,h,ref.at(Math.min(time,traceEnd(ref,activeSwing))),params.hand);
     const path=(xyz,...args)=>line(xyz.map(pos),...args);
     const poly=(xyz,color)=>fill(xyz.map(pos),color);
@@ -389,11 +491,11 @@
         path([ground(s*8.5,0),ground(s*220,211.5)],"#e5efe422",Math.max(1,k*.22));
       }
       drawStance(ctx,pos,k,swing.stance);
-      const plate=[[8.5,8.5],[-8.5,8.5],[-8.5,0],[0,-8.5],[8.5,0],[8.5,8.5]].map(([x,y])=>ground(x,y));
-      poly(plate,"#cee1d7bb");path(plate,"#e5f6ee",1.3);
-      if(activeSwing){
+      const plate=P.plate.map(([x,y])=>ground(x,y));
+      poly(plate,"#cee1d7bb");path([...plate,plate[0]],"#e5f6ee",1.3);
+      if(activeSwing&&sweep){
         const shade=samples(72,f=>swing.at(swing.start+f*(swing.end-swing.start)).sweet);
-        c.save();c.shadowColor="#041714";c.shadowBlur=5;
+        c.save();c.globalAlpha=sweep;c.shadowColor="#041714";c.shadowBlur=5;
         path(shade.map(([x,y])=>ground(x,y)),"#05171739",Math.max(1,k*.65));
         c.restore();
       }
@@ -408,19 +510,8 @@
       path([[-400,-800,0],[400,1100,0]],"#aecbc865",1.3);
       if(!full)path([[-8.5,-8.5,0],[8.5,8.5,0]],"#e0eee6",3);
     }
-    const {bottom:lo,top:hi,halfWidth:r}=P.zoneFor(params.height);
-    if (!top) {
-      const zone=[[-r,0,lo],[r,0,lo],[r,0,hi],[-r,0,hi],[-r,0,lo]];
-      poly(zone,"#eafffa0c");
-      for(const i of [1,2]) {
-        const x=r*(i*2/3-1),z=lo+(hi-lo)*i/3;
-        path([[x,0,lo],[x,0,hi]],"#edf7f355");
-        path([[-r,0,z],[r,0,z]],"#edf7f355");
-      }
-      path(zone,"#f4fffbaf",1.3);
-      if(floor)for(const s of [-1,1])path([[s*r,0,lo],ground(s*r,0)],"#defff844",1,[3,5]);
-    }else {
-      path([[-r,0,0],[r,0,0]],"#fbfff4",2,[4,4]);
+    drawZone(ctx,pos,camera,params.height,model.midPlate);
+    if(top){
       for(const side of [-1,1]){
         const offset=Math.min(w*.30,45*k);
         text(side===1?"1B ↗":"↖ 3B",[w/2+side*offset,Math.max(65,pos([0,36,0])[1]-15)],"#b8dcd4");
@@ -446,7 +537,8 @@
     }
     pitchHistory(ctx,game,pos,full?2:clamp(k*.65,2.5,4));
     swingHistory(ctx,game,pos);
-    if(activeSwing){
+    if(activeSwing&&sweep){
+      c.save();c.globalAlpha=sweep;
       // Trace the barrel's swept surface. Light ribs are synchronous snapshots.
       const blades=samples(112,t=>swing.at(swing.start+t*(swing.end-swing.start)));
       if (!full) {
@@ -467,6 +559,7 @@
       if (!full&&k>2) for(let t=swing.targetTime-80;t<swing.targetTime+90;t+=10) {
         circle(pos(swing.at(t).sweet),2.3,game?colors.gameBat:"#8ef1f1");
       }
+      c.restore();
     }
 
     const arc=(p,end=traceEnd(p,activeSwing))=>samples(55,f=>p.at(f*end));
@@ -504,9 +597,7 @@
     if(showActual && time<flight.plateTime+38) {
       const ball=flight.at(time);
       if(floor)path([ground(ball[0],ball[1]),ball],game?game.colors[flight.family]+"66":"#ffcf8966",1,[2,4]);
-      if(activeSwing&&!encounter.hit&&Math.abs(time-encounter.time)<.2){
-        path([encounter.ball,encounter.surface],"#f2faf3",1.6,[3,3]);
-      }
+      if(closest)path([ballSurface(encounter),encounter.surface],"#ffdc88",2);
       if(k<3)circle(pos(ball),7,null,"#fff4c4",1.3);
       drawBall(ctx,pos(ball),k*P.ballRadius,time);
     }
@@ -526,6 +617,7 @@
     shade.addColorStop(0,"#082022b3");shade.addColorStop(.18,"#08202200");
     shade.addColorStop(.82,"#08202200");shade.addColorStop(1,"#082022ce");
     c.fillStyle=shade;c.fillRect(0,0,w,h);
+    if(closest&&!full)drawMiss(ctx,pos,swing.at(time),encounter);
   }
 
   function timeline(canvas,model,time) {
@@ -588,5 +680,5 @@
     if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
   }
 
-  Lab.scene={views,field,timeline};
+  Lab.scene={views,field,timeline,gapLabel};
 })();

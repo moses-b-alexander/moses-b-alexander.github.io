@@ -13,8 +13,9 @@
     top:    {ff:.54, slider:.30, speed:.7, rubberX:-5, extension:78},
     bottom: {ff:.44, slider:.25, speed:-.6, rubberX:4, extension:72}
   };
-  function generate(seed=271828, variable=true) {
+  function generate(seed=271828, variable=true, {volumeZone=false}={}) {
     if (!Number.isSafeInteger(seed)) throw new RangeError("Expected an integer game seed.");
+    const strike = volumeZone ? P.isVolumeStrike : P.isStrike;
     let state = seed >>> 0;
     function random() {
       state = (state + 0x6d2b79f5) >>> 0;
@@ -81,7 +82,7 @@
         params.batSpeed -= 4;
         params.angle = Math.max(5,params.angle-3);
       }
-      if (!swung) return {swung, contact:false, call:P.isStrike(flight,params.height) ? "Called strike" : "Ball"};
+      if (!swung) return {swung, contact:false, call:strike(flight,params.height) ? "Called strike" : "Ball"};
       const y = params.boxDepth + params.depth;
       const t = flight.cross(y);
       const [x,,z] = flight.at(t);

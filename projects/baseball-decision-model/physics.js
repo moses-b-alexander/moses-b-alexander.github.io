@@ -61,7 +61,7 @@
     ...presets.FF, batSpeed: 72, angle: 12, timing: 0, aimX: 4, aimZ: 31, depth: 12, hand: "R",
     boxDepth:0, plateGap:30, rubberX:0, extension:75.1, height:72,
   });
-  // Hitter height currently affects only the call at mid-plate. Flight,
+  // Hitter height affects only the zone. Flight,
   // stance, aim and swing geometry are all in absolute inches.
   const heightBounds = Object.freeze({min:60, max:84});
   function zoneFor(height = defaults.height) {
@@ -72,6 +72,9 @@
   }
   const zone = Object.freeze(zoneFor());
   const ballRadius = 1.45;
+  // From the mound-facing edge around to the catcher's point, in [x,y].
+  const w = zone.halfWidth;
+  const plate = Object.freeze([[w,w],[-w,w],[-w,0],[0,-w],[w,0]].map(Object.freeze));
 
   // Stance midpoint between two shoe centers. Box depth is positive toward
   // the mound. Gap is unsigned and is measured from the nearest plate edge.
@@ -142,6 +145,7 @@
     return pitchFromVelocity(family, d.map((distance, i) => distance / t - 0.5 * a[i] * t),origin,params.shape ?? 0);
   }
 
+  // Keep the mid-plate rule for the original game, V2.1 and its diagnostics.
   function isStrike(flight, height = defaults.height) {
     const {halfWidth, bottom, top} = zoneFor(height);
     const [x, , z] = flight.at(flight.plateTime);
@@ -150,11 +154,60 @@
     return Math.hypot(dx, dz) <= ballRadius + 1e-9;
   }
 
+  // Can any part of the unobstructed ball touch the pentagonal prism?
+  // Include the radius before the front edge and beyond the rear point.
+  function zoneEntry(flight, height = defaults.height, first = true) {
+    const {halfWidth:r, bottom, top} = zoneFor(height);
+    const radius = ballRadius + 1e-9;
+    const {velocity, acceleration} = flight;
+    function search(start, end) {
+      const mid = (start + end) / 2;
+      const [x,y,z] = flight.at(mid);
+      // Displacement from the nearest point in the solid. Reflect the rear
+      // triangle onto the right half and project onto its finite diagonal.
+      const u = Math.abs(x);
+      let dx = 0, dy = 0;
+      if (y >= 0) {
+        dx = Math.max(0, u - r);
+        dy = Math.max(0, y - r);
+      } else if (u > y + r) {
+        const edge = Math.max(0, Math.min(r, (u + y + r) / 2));
+        dx = u - edge;
+        dy = y - (edge - r);
+      }
+      const delta = [Math.sign(x)*dx, dy, z - Math.max(bottom, Math.min(top, z))];
+      const d2 = dot(delta, delta);
+      // Forecasts only need a yes/no answer. A replay can refine the first
+      // touch, without assuming a curved pitch stays inside once it enters.
+      const inside = d2 <= radius*radius;
+      if (inside && (!first || end - start < 1e-7)) return mid;
+
+      // The whole zone lies behind the supporting plane normal to delta.
+      // Minimize that projection over the interval (a quadratic in seconds).
+      // Subdivide only if a crossing is still possible between samples.
+      const dt = (end - start) / 2000;
+      const a = dot(acceleration, delta);
+      const v = dot(velocity, delta) + a * mid / 1000;
+      const t = a > 0 ? Math.min(dt, Math.abs(v)/a) : dt;
+      const nearest = d2 - Math.abs(v)*t + a*t*t/2;
+      if (nearest > radius*Math.sqrt(d2) || mid === start || mid === end) return null;
+      return search(start, mid) ?? search(mid, end);
+    }
+    const edge = r + ballRadius, end = flight.cross(-edge);
+    if (!Number.isFinite(end)) throw new RangeError("Pitch cannot clear the plate.");
+    return search(Math.max(0, flight.cross(edge)), end);
+  }
+
+  function isVolumeStrike(flight, height) {
+    return zoneEntry(flight, height, false) !== null;
+  }
+
   // Revolved profile in inches along the bat from the knob to the barrel.
   const batLength = 34;
   const sweetDistance = 28;
   const profile = [[0, 0.93], [0.6, 0.93], [1.1, 0.48], [12, 0.48],
                    [17, 0.62], [25, 1.22], [28, 1.30], [34, 1.30]];
+  const batSections = Object.freeze(profile.map(([u]) => u / batLength));
   function batRadius(fraction) {
     const u = clamp(fraction) * batLength;
     for (let i = 1; i < profile.length; ++i) {
@@ -399,6 +452,7 @@
   lab.physics = Object.freeze({
     defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, mound, box, stance,
     accelerations, shapes, movementSD, pitch, pitchFromVelocity, swing, encounter, contactTester,
-    isStrike, motion, matchSwing, zone, zoneFor, heightBounds, ballRadius, batRadius, batLength, sweetFraction: sweetDistance / batLength,
+    isStrike, isVolumeStrike, zoneEntry, plate, motion, matchSwing, zone, zoneFor, heightBounds,
+    ballRadius, batRadius, batSections, batLength, sweetFraction: sweetDistance / batLength,
   });
 })();

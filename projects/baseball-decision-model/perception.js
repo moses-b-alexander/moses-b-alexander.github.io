@@ -172,7 +172,7 @@
   }
 
   function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, height = lab.physics.defaults.height, contactTester = null,
-                          knownDefaultRelease = false, variable = false } = {}) {
+                          knownDefaultRelease = false, variable = false, volumeZone = false } = {}) {
     if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
       !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
       throw new TypeError("Expected timed 3D measurements.");
@@ -182,6 +182,7 @@
     if (contactTester !== null && typeof contactTester !== "function")
       throw new TypeError("Expected a fixed-swing contact test or null.");
     const physics = lab.physics;
+    const strike = volumeZone ? physics.isVolumeStrike : physics.isStrike;
     const { release, mound, pitchingPlateY } = physics;
     const originSD = knownDefaultRelease ? [0, 0, 0] : [7, 12, 0]; // inches
     const xLimits = [release[0] - mound.halfWidth, release[0] + mound.halfWidth];
@@ -257,7 +258,7 @@
       sample(257, [81, 1, 113, 87, 116], (flight, weight) => {
         const [x, , z] = flight.at(flight.plateTime);
         draws.push({ x, z, arrival: flight.cross(depth), weight });
-        if (physics.isStrike(flight, height)) strikeProbability += weight;
+        if (strike(flight, height)) strikeProbability += weight;
         if (contactTester) {
           const hit = contactTester(flight);
           if (typeof hit !== "boolean") throw new TypeError("Contact test must return a boolean.");

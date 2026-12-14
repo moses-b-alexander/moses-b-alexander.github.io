@@ -35,6 +35,7 @@
 #game-run:hover { opacity:.9 }
 #game-range { margin:0; display:block; width:100%; height:1.12rem; cursor:ew-resize }
 #game-panel :is(.selector select,.pa-nav select) { min-width:0; width:100%; font-weight:400 }
+#zone-restart { margin-bottom:.75rem }
 #game-panel .usage { font-size:.9375rem; padding:.24rem 0; border-bottom:1px solid var(--line) }
 #game-panel .usage span:first-child { flex:1 }
 #game-panel .usage strong { min-width:3.75em; text-align:right }

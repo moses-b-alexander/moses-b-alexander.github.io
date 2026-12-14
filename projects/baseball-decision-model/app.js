@@ -264,9 +264,9 @@
     const timing=Math.abs(dt)<.1?"On time":fixed(Math.abs(dt))+" <small>ms "+(dt<0?"early":"late")+"</small>";
     const metric=(label,value,cls="")=>'<div><dt>'+label+'</dt><dd class="'+cls+'">'+value+'</dd></div>';
     const range=(a,unit,d=1)=>fixed(a[0],d)+" – "+fixed(a[2],d)+" <small>"+unit+"</small>";
-    const result=metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":fixed(e.gap,2)+" <small>in miss</small>",e.hit?"hit":"miss");
-    const take=metric("If taken",P.isStrike(flight,params.height)?"Strike":"Ball");
-    $("zone-note").textContent="Strike zone "+zoneLimits()+" above ground";
+    const result=metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":scene.gapLabel(e.gap)+" <small>miss</small>",e.hit?"hit":"miss");
+    const take=metric("If taken · 3D zone",P.isVolumeStrike(flight,params.height)?"Strike":"Ball");
+    $("zone-note").textContent="3D zone "+zoneLimits()+" above home plate";
     const band=P.speedBounds[params.family];
     $("range-note").textContent=showActual?"Synthetic range "+band.min+"–"+band.max+" mph · "+
       fixed(flight.plateTime)+" ms to plate":"";
@@ -293,9 +293,9 @@
         metric("Swing timing",timing)+take;
     }else{
       $("metrics").innerHTML=metric("Contact estimate",pct(f.contactProbability))+
-        metric("Strike estimate",pct(f.strikeProbability))+
+        metric("Strike estimate · 3D",pct(f.strikeProbability))+
         metric("Arrival · 80%",range(f.arrival,"ms",0))+
-        (showActual?metric("Actual swing",e.hit?"Contact":"Miss",e.hit?"hit":"miss"):
+        (showActual?result:
           metric("Swing target",fixed(swing.targetTime)+" <small>ms</small>"));
       $("distribution").innerHTML="<small>Estimated pitch mix</small>"+
         ["Four-seam","Slider","Changeup"].map((label,i)=>"<span>"+label+"<b>"+
@@ -315,7 +315,7 @@
     const cue=perception?belief.observe(flight,params):null;
     const forecast=cue?belief.predict(cue,{
       noise:params.noise,prior:params.prior/100,depth:swing.interceptY,height:params.height,
-      variable:params.variable,contactTester:P.contactTester(swing)
+      variable:params.variable,volumeZone:true,contactTester:P.contactTester(swing)
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
     model={flight,swing,encounter,cue,forecast,params,showActual,duration};
@@ -341,7 +341,7 @@
     stats();compare();seek(followEvent?focusTime():time);
   }
 
-  function focusTime(){return model.showActual?(model.encounter?.time??model.flight.plateTime):model.swing.targetTime;}
+  function focusTime(){return model.showActual?(model.encounter?.time??model.entry??model.flight.plateTime):model.swing.targetTime;}
   function paint(){
     if(!comparing)scene.field($("field"),model,time,camera);
     scene.timeline($("profile"),model,time);

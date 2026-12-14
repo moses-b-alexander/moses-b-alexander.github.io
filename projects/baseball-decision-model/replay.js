@@ -10,11 +10,12 @@
   const half=r=>(r.half==="top"?"Top ":"Bottom ")+r.inning;
 
   function create(navigate,changeView) {
-    let game, records, seed=271828, current=0, byBatter=false, starts, halves;
+    let game, records, seed=271828, current=0, byBatter=false, starts, halves, volumeZone=false;
     const jump=i=>navigate(Math.max(0,Math.min(i,records.length-1)));
     const last=()=>current===records.length-1;
     function load(){
-      game=lab.game.generate(seed);
+      $("game-zone").value=volumeZone?"volume":"plane";
+      game=lab.game.generate(seed,true,{volumeZone});
       records=game.pitches.map((r,i)=>({...r,i,flight:P.pitch(r.params),swing:P.swing(r.params)}));
       starts=records.filter((r,i)=>!i||r.pa!==records[i-1].pa);
       halves=starts.filter((r,i)=>!i||r.half!==starts[i-1].half);
@@ -35,6 +36,7 @@
     $("pitch-history").onclick=()=>selectPlayer(false);
     $("swing-history").onclick=()=>selectPlayer(true);
     $("new-game").onclick=()=>{seed++;load();jump(0);};
+    $("game-zone").onchange=()=>{volumeZone=$("game-zone").value==="volume";load();jump(0);};
     $("game-forward").onclick=()=>jump(current+1);
     $("game-back").onclick=()=>jump(current-1);
     $("pa-next").onclick=()=>jump(starts[records[current].pa].i);
@@ -54,9 +56,9 @@
       $("scoreline").innerHTML='<span class="score">'+(last()?"Final · ":"")+
         'Away <b>'+(last()?r.after.away:r.away)+'</b> &nbsp; Home <b>'+(last()?r.after.home:r.home)+'</b></span>'+
         '<b>'+half(r)+'</b>'+diamond+'<span title="Pre-pitch count and outs">'+r.balls+"–"+r.strikes+' · '+r.outs+' out</span><span>'+hitter(r)+' · '+r.params.hand+'HB</span>';
-      $("game-position").textContent=(current+1)+" / "+records.length;
+      $("game-position").textContent=(volumeZone?"3D · ":"")+(current+1)+" / "+records.length;
       $("game-range").value=current+1;
-      $("game-range").setAttribute("aria-valuetext","Pitch "+(current+1)+" of "+records.length+", "+half(r));
+      $("game-range").setAttribute("aria-valuetext",(volumeZone?"3D resimulation, ":"")+"Pitch "+(current+1)+" of "+records.length+", "+half(r));
       $("inning").value=halves.find(h=>h.inning===r.inning&&h.half===r.half).i;
       $("game-forward").disabled=last();
       $("game-back").disabled=!current;
@@ -111,11 +113,12 @@
         (byBatter?'<span style="color:#79ceff">Prior swings</span>':'');
       $("bat-key").hidden=!r.swung;
       $("inspect-game").textContent=r.swung?"Open pitch in Physics":"Try a swing in Physics";
-      $("jump-title").textContent=!r.swung?"Go to plate":r.contact?"Go to contact":"Closest pass";
+      const entry=volumeZone&&!r.swung?P.zoneEntry(r.flight,r.params.height):null;
+      $("jump-title").textContent=!r.swung?(entry===null?"Go to plate":"Zone entry"):r.contact?"Go to contact":"Closest pass";
       const encounter=r.swung?P.encounter(r.flight,r.swing):null;
       const stat=(title,value)=>'<div><dt>'+title+'</dt><dd>'+value+'</dd></div>';
       $("metrics").innerHTML=stat("Pitch",names[r.params.family])+stat("Speed",r.params.mph.toFixed(1)+" <small>mph</small>")+
-        stat(r.swung?"Swing":"Decision",!r.swung?"Take":r.contact?"Contact":"Miss")+
+        stat(r.swung?"Swing":"Decision",!r.swung?"Take":r.contact?"Contact":"Miss · "+lab.scene.gapLabel(encounter.gap))+
         stat("Result",r.call+(r.runs?" · +"+r.runs:""));
       $("measured").hidden=false;
       const a=r.flight.acceleration, h=.5*(r.flight.plateTime/1000)**2;
@@ -123,13 +126,15 @@
       const motion=encounter&&P.motion(r.swing,encounter.time);
       $("measured").innerHTML='<strong>'+hitter(r)+'</strong><span>Bend <b>'+fmt(a[0]*h)+' in</b></span><span>Lift <b>'+
         fmt((a[2]+386.09)*h)+' in</b></span>'+(r.swung?'<span>Attack <b>'+fmt(motion.angle)+'°</b></span><span>Bat <b>'+
-        motion.speed.toFixed(1)+' mph</b></span>':'<span>At plate <b>'+r.flight.plateTime.toFixed(1)+' ms</b></span>');
-      $("source").textContent="Count and bases before the pitch · FF four-seam · SL slider · CH changeup";
-      return {flight:r.flight,swing:r.swing,params:r.params,encounter,gameData,series,showActual:true,
+        motion.speed.toFixed(1)+' mph</b></span>':'<span>'+(entry===null?'Mid-plate':'Zone entry')+' <b>'+
+        (entry??r.flight.plateTime).toFixed(1)+' ms</b></span>');
+      const midPlate=!volumeZone;
+      $("source").textContent=(midPlate?"Mid-plate replay":"3D resimulation")+" · FF four-seam · SL slider · CH changeup";
+      return {flight:r.flight,swing:r.swing,params:r.params,encounter,entry,gameData,series,showActual:true,midPlate,
         duration:Math.max(600,Math.ceil(r.swing.end/50)*50)};
     }
     return {frame,last,next:()=>last()?0:current+1,reset(){
-      seed=271828;current=0;game=null;byBatter=false;$("trail-scope").value="game";
+      seed=271828;current=0;game=null;byBatter=false;volumeZone=false;$("trail-scope").value="game";
     }};
   }
   lab.replay={create,colors};
