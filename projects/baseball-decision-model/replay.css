@@ -42,6 +42,11 @@
 #game-panel .usage span:first-child { flex:1 }
 #game-panel .usage strong { min-width:3.75em; text-align:right }
 #player-stats p { line-height:1.45; font-size:.9rem }
+#out-summary { margin-top:.55rem; font-size:.9rem }
+#out-summary summary { color:var(--accent); cursor:pointer; width:fit-content; font-weight:650 }
+#out-counts { display:grid; grid-template-columns:1fr auto; gap:.3rem .6rem; margin:.65rem 0 }
+#out-counts dd { text-align:right; font-weight:650 }
+#out-summary .note { margin-top:.45rem; line-height:1.45 }
 #swing-list { margin-top:.8rem }
 #game-log { margin-block:.65rem; max-height:21rem; overflow-y:auto }
 #game-log button { display:grid; grid-template-columns:3.6em 5.35em minmax(0,1fr); gap:.25em; font-size:.875rem;

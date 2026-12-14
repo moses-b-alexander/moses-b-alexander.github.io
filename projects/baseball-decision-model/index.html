@@ -13,18 +13,18 @@
   <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=12">
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=8"></script>
-  <link rel="stylesheet" href="styles.css?v=4bd817db78d3">
+  <link rel="stylesheet" href="styles.css?v=6fc73614edf7">
   <link rel="stylesheet" href="compare.css?v=12f80eb79e06">
-  <link rel="stylesheet" href="replay.css?v=22ac992fcd9e">
+  <link rel="stylesheet" href="replay.css?v=65a8e331dc8b">
   <script defer src="physics.js?v=096a15365b3e"></script>
   <script defer src="pitches.js?v=e9e06c767387"></script>
   <script defer src="perception.js?v=6ae6215a84c7"></script>
   <script defer src="park.js?v=22248edbafce"></script>
-  <script defer src="scene.js?v=bb3d55d530a0"></script>
+  <script defer src="scene.js?v=b9ae9738824c"></script>
   <script defer src="compare.js?v=27a72466807e"></script>
-  <script defer src="game.js?v=b730fe5f704e"></script>
-  <script defer src="replay.js?v=dcd50ba7a319"></script>
-  <script defer src="app.js?v=12ca6c439abf"></script>
+  <script defer src="game.js?v=df38d8de139a"></script>
+  <script defer src="replay.js?v=b2ef3bcd3d4f"></script>
+  <script defer src="app.js?v=43281e61854a"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -104,7 +104,7 @@
         <input type="range" aria-label="Pitch in game" id="game-range" min="1" step="1">
       </section>
       <div class="stage" id="stage">
-        <canvas id="field" role="img" aria-label="Pitch, swing and 3D strike zone over home plate. Drag the 3D view to rotate." aria-describedby="metrics"></canvas>
+        <canvas id="field" role="img" aria-label="Pitch, swing and 3D strike zone over home plate. Drag the 3D view to rotate." aria-describedby="metrics measured"></canvas>
         <div class="upper">
           <nav id="views" class="seg" aria-label="Camera">
             <button data-view="3d" aria-pressed="true"><span data-icon="cube"></span>3D</button>
@@ -247,6 +247,11 @@
         <select id="jump-player"></select>
       </label>
       <div id="player-stats"></div>
+      <details id="out-summary">
+        <summary id="out-total"></summary>
+        <dl id="out-counts"></dl>
+        <p class="note">In-play out types are estimates from the ball’s position at contact. The replay records both kinds of strikeout.</p>
+      </details>
       <label class="selector" id="swing-list" hidden>Review this hitter’s swings
         <select id="jump-swing"></select>
       </label>
@@ -279,10 +284,10 @@
     <div class="heading"><h2>Model notes</h2><button id="close" aria-label="Close notes" data-icon="close"></button></div>
     <div id="explain">
       <h3>Two moving objects</h3>
-      <p>At first contact, the yellow dot marks the point where the ball touches the bat. The blue dot marks the sweet spot, 6 inches from the tip. Compare them to see where the hitter made contact. The yellow marker stays at the first touch as you scrub forward.</p>
+      <p>The yellow dot marks first contact. The blue dot follows the sweet spot, 6 inches from the tip of the bat. The contact label measures distance along the bat from that spot toward the handle or tip. The yellow dot stays at the first touch as you scrub forward.</p>
       <p>On a miss, choose Closest pass in 3D, Catcher, Side or Top. The swing trail fades near that instant. The close-up looks straight at the plane containing the bat and ball center, so you can see the full gap even when they overlap in the main view.</p>
       <p>The default swing reaches 12 inches in front of mid-plate at 400 ms. Timing shifts the start of that motion. Positive values mean later. A faster bat arrives sooner. A deeper target toward the mound calls for an earlier start from the same loaded position.</p>
-      <p>Set nominal attack angle and bat speed 12 inches ahead of the stance center. Swing aim height is the setting at the default 12° angle. Tilting the path pivots it 16 inches behind the reference plane. The curved path changes slope, so timing changes the angle at touch. The event row measures sweet-spot velocity and the nearest barrel surface. Offset is positive toward the tip.</p>
+      <p>Set nominal attack angle and bat speed 12 inches ahead of the stance center. Swing aim height is the setting at the default 12° angle. Tilting the path pivots it 16 inches behind the reference plane. The curved path changes slope, so timing changes the angle at touch. On a miss, Offset locates the closest point on the bat along its length. Positive values run toward the tip.</p>
       <p>Matching uses the actual delivery to adjust timing and aim within the available ranges. Play and scrub show uninterrupted paths, even after contact.</p>
       <h3>Pitcher and batter position</h3>
       <p>Moving across the rubber shifts release sideways by the same amount. Left and right follow the catcher’s view. Extension measures forward from the rubber. The release stays 72 inches high and 11 inches left of the pitcher’s position. We solve a new launch direction to keep the same speed and plate target. Horizontal approach is measured at mid-plate, positive to the catcher’s right.</p>
@@ -316,6 +321,9 @@
       <p>The game samples movement between the menu settings using two bounded triangular distributions. They have the same averages and standard deviations as the 9-point forecast approximation. A pitch opened in Physics keeps its exact game movement until you choose another.</p>
       <p>Pitch paths groups earlier deliveries by pitcher. Swing paths follows the current hitter’s sweet spot across swings and skips takes. Choose This plate appearance to clear the paths, both comparison plots and their counts at the start of every plate appearance. Current pitch only isolates one delivery. Open a pitch in Physics to try another swing without changing the game.</p>
       <p>The game uses synthetic hitters and a simple decision rule. It does not run the six-observation forecast or a trained policy. Contact uses the same bat and ball geometry as Physics. Outcomes after contact are sampled. Runners advance by hit length, with no steals or pinch runners. Tied games continue with empty bases in extra innings.</p>
+      <h3>Out breakdown</h3>
+      <p>The breakdown follows the active pitcher or hitter and the selected history. Strikeouts are recorded as swinging or looking. For a generic in-play out, we estimate the type from the line pointing from first contact to the ball’s center. We measure its angle above horizontal and use these illustrative cutoffs.</p>
+      <p>Below 10° gives a groundout, 10° to under 25° a lineout, 25° to under 50° a flyout and 50° or higher a popout. The game does not simulate the ball’s rebound or fielding. These labels leave outs, runners and scores unchanged.</p>
     </div>
   </dialog>
 </body>

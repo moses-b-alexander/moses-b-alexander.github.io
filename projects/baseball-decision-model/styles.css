@@ -87,7 +87,7 @@
 .baseball .stats dd small { font-size:.875rem; font-weight:400; letter-spacing:0 }
 .baseball .stats .hit { color:var(--accent) }
 .baseball .stats .miss,#limit { color:var(--focus) }
-.baseball .measured { padding:.6rem 0; font-size:.875rem; border-block:1px solid var(--line); flex-wrap:wrap; color:var(--muted) }
+.baseball .measured { padding:.6rem 0; font-size:.875rem; border-block:1px solid var(--line); flex-wrap:wrap; gap:.25rem .6rem; color:var(--muted) }
 .baseball .measured :is(strong,b) { color:var(--ink); font-weight:650 }
 .baseball .timeline { padding:1rem 0 .3rem; border-bottom:1px solid var(--line) }
 .baseball .transport { gap:.35rem; flex-wrap:wrap }
@@ -173,8 +173,8 @@
   .baseball .lower { bottom:.65rem }
   .baseball .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem 0 }
   .baseball .stats > div:nth-child(odd) { border:none; padding-left:0 }
-  .baseball .measured { display:grid; grid-template-columns:1fr 1fr }
-  .baseball .measured strong { grid-column:1/-1 }
+  #measured { display:grid; grid-template-columns:1fr 1fr }
+  #measured :is(strong,.bat-offset) { grid-column:1/-1 }
   .baseball .transport { justify-content:space-between; gap:.4rem .18rem }
   #jump { flex:1 0 100% }
   #clock { margin-inline:0; min-width:auto; font-size:.875rem }

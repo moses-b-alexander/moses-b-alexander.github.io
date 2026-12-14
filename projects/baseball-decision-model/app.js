@@ -297,8 +297,9 @@
       const angle=measured.angle===null?"Stationary":fixed(measured.angle)+"°";
       $("measured").innerHTML="<strong>"+(e.hit?"At touch":"At closest pass")+"</strong>"+
         "<span>Attack <b>"+angle+"</b></span><span>Speed <b>"+fixed(measured.speed)+" mph</b></span>"+
-        "<span>Depth <b>"+fixed(e.surface[1])+" in</b></span><span>Offset <b>"+
-        (e.offset>=.05?"+":"")+fixed(e.offset)+" in</b></span>";
+        "<span>Depth <b>"+fixed(e.surface[1])+" in</b></span>"+
+        (e.hit?'<span class="bat-offset">From sweet spot <b>'+scene.contactLabel(e.offset)+"</b></span>":
+          "<span>Offset <b>"+(e.offset>=.05?"+":"")+fixed(e.offset)+" in</b></span>");
     }else $("measured").replaceChildren();
     if(!f){
       $("metrics").innerHTML=result+metric(e.hit?"Contact time":"Closest at",fixed(e.time)+" <small>ms</small>")+
@@ -361,7 +362,8 @@
     scene.timeline($("profile"),model,time);
     $("scrub").value=time;$("clock").value=time.toFixed(1)+" ms";
     const atContact=model.showActual&&model.encounter?.hit&&time===model.encounter.time;
-    $("scrub").setAttribute("aria-valuetext",$("clock").value+(atContact?", bat and ball contact":""));
+    $("scrub").setAttribute("aria-valuetext",$("clock").value+(atContact?
+      ", bat and ball contact, "+scene.contactLabel(model.encounter.offset):""));
     $("prev").disabled=time<=0;$("next").disabled=time>=model.duration;
   }
   function seek(ms){

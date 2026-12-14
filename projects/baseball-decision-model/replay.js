@@ -5,6 +5,25 @@
   const {names}=lab.pitches;
   const hitter=r=>(r.half==="top"?"Away":"Home")+" #"+r.batter;
   const half=r=>(r.half==="top"?"Top ":"Bottom ")+r.inning;
+  const outLabels={
+    Groundout:"Groundouts",Lineout:"Lineouts",Flyout:"Flyouts",Popout:"Popouts",
+    "Strikeout swinging":"Strikeouts swinging","Strikeout looking":"Strikeouts looking"
+  };
+  const result=r=>r.estimatedOut?r.estimatedOut+" (est.)":r.call;
+  function showOuts(records){
+    const counts=new Map();
+    let total=0;
+    for(const r of records){
+      if(r.after.outs===r.outs)continue;
+      const key=r.estimatedOut??r.call;
+      counts.set(key,(counts.get(key)??0)+1);
+      total++;
+    }
+    $("out-total").textContent="Out breakdown · "+total;
+    $("out-counts").innerHTML=Object.entries(outLabels).map(([key,label])=>
+      "<dt>"+label+"</dt><dd>"+(counts.get(key)??0)+"</dd>").join("")+
+      (counts.has("In play, out")?"<dt>Unclassified in play</dt><dd>"+counts.get("In play, out")+"</dd>":"");
+  }
 
   // Records retain their full-game index. Every transport and jump menu uses
   // positions in this list so a selected pitcher stays selected across innings.
@@ -50,7 +69,10 @@
         });
         const {counts}=pitchers.get(pitcherId);
         counts[r.params.family]=(counts[r.params.family]??0)+1;
-        return {...r,i,pitcherId,pitcherName,flight:P.pitch(r.params),swing:P.swing(r.params)};
+        const flight=P.pitch(r.params), swing=P.swing(r.params);
+        const encounter=r.swung?P.encounter(flight,swing):null;
+        const estimatedOut=lab.game.estimateOut(r.call,encounter);
+        return {...r,i,pitcherId,pitcherName,flight,swing,encounter,estimatedOut};
       });
       // Retrospective display only. Freeze the key for the entire outing
       // before applying time, pitcher or plate-appearance filters.
@@ -114,7 +136,7 @@
       $("game-log").innerHTML=records.slice(starts[pa],starts[pa+1]).map((p,j)=>
         '<button data-idx="'+(starts[pa]+j)+'"'+(p===r?' aria-current="true"':'')+'>'+
         '<span>'+palettes.get(p.pitcherId).mark(p.params.family)+p.params.family+'</span><span>'+p.params.mph.toFixed(1)+
-        ' mph</span><span>'+p.call+(p.runs?" · +"+p.runs:"")+'</span></button>').join("");
+        ' mph</span><span>'+result(p)+(p.runs?" · +"+p.runs:"")+'</span></button>').join("");
     }
 
     function frame(index=current){
@@ -128,7 +150,9 @@
       const numbers=pitches.map(p=>p.i+1);
       const palette=palettes.get(r.pitcherId);
       const {order:families,colors,mark}=palette;
-      const swings=past.filter(p=>sameHitter(p)&&p.swung);
+      const hitterPitches=past.filter(sameHitter);
+      const swings=hitterPitches.filter(p=>p.swung);
+      showOuts(byBatter?[...hitterPitches,r]:pitches);
       const trails=byBatter?[]:series.slice(0,-1);
       const swingTrails=byBatter?swings.map(p=>p.swing):[];
       const gameData={swung:r.swung,trails,swingTrails,colors,palette};
@@ -140,7 +164,7 @@
       if(byBatter){
         $("jump-player").value="";
         const options=records.map((p,j)=>sameHitter(p)&&p.swung?
-          '<option value="'+j+'">#'+(p.i+1)+' · '+p.params.family+' · '+p.call+'</option>':"").join("");
+          '<option value="'+j+'">#'+(p.i+1)+' · '+p.params.family+' · '+result(p)+'</option>':"").join("");
         $("jump-swing").innerHTML='<option value="">'+(options?"Choose a swing":"No swings")+'</option>'+options;
         $("jump-swing").value=r.swung?current:"";
       }
@@ -163,11 +187,11 @@
       $("inspect-game").textContent=r.swung?"Open pitch in Physics":"Try a swing in Physics";
       const entry=volumeZone&&!r.swung?P.zoneEntry(r.flight,r.params.height):null;
       $("jump-title").textContent=!r.swung?(entry===null?"Go to plate":"Zone entry"):r.contact?"Go to contact":"Closest pass";
-      const encounter=r.swung?P.encounter(r.flight,r.swing):null;
+      const {encounter}=r;
       const stat=(title,value)=>'<div><dt>'+title+'</dt><dd>'+value+'</dd></div>';
       $("metrics").innerHTML=stat("Pitch",names[r.params.family])+stat("Speed",r.params.mph.toFixed(1)+" <small>mph</small>")+
         stat(r.swung?"Swing":"Decision",!r.swung?"Take":r.contact?"Contact":"Miss · "+lab.scene.gapLabel(encounter.gap))+
-        stat("Result",r.call+(r.runs?" · +"+r.runs:""));
+        stat(r.estimatedOut?"Out type · estimated":"Result",(r.estimatedOut??r.call)+(r.runs?" · +"+r.runs:""));
       $("measured").hidden=false;
       const a=r.flight.acceleration, h=.5*(r.flight.plateTime/1000)**2;
       const fmt=n=>(n>=.05?"+":"")+n.toFixed(1).replace("-","−");
@@ -175,7 +199,8 @@
       $("measured").innerHTML='<strong>'+hitter(r)+'</strong><span>Bend <b>'+fmt(a[0]*h)+' in</b></span><span>Lift <b>'+
         fmt((a[2]+386.09)*h)+' in</b></span>'+(r.swung?'<span>Attack <b>'+fmt(motion.angle)+'°</b></span><span>Bat <b>'+
         motion.speed.toFixed(1)+' mph</b></span>':'<span>'+(entry===null?'Mid-plate':'Zone entry')+' <b>'+
-        (entry??r.flight.plateTime).toFixed(1)+' ms</b></span>');
+        (entry??r.flight.plateTime).toFixed(1)+' ms</b></span>')+
+        (encounter?.hit?'<span class="bat-offset">From sweet spot <b>'+lab.scene.contactLabel(encounter.offset)+'</b></span>':"");
       const midPlate=!volumeZone;
       $("source").textContent=(midPlate?"Mid-plate":"3D zone")+(bullpen?" · Relievers":"")+
         (volumeZone||bullpen?" · Resimulation":" · Original rules")+" · "+r.pitcherName;

@@ -8,6 +8,17 @@
     Math.min(hi, Math.max(lo, Math.round(value * step) / step));
   const hits = ["", "Single", "Double", "Triple", "Home run"];
 
+  // Retrospective detail for the browser game's existing fair outs only.
+  // The elevation of the normal at first touch is a proxy. The simulation
+  // does not compute a rebound, a launch angle or a fielder's play.
+  function estimateOut(call, touch){
+    if(call!=="In play, out"||!touch?.hit||!touch.ball||!touch.surface)return null;
+    const [x,y,z]=touch.ball.map((v,i)=>v-touch.surface[i]);
+    if(!(Math.hypot(x,y,z)>0))return null;
+    const elevation=Math.atan2(z,Math.hypot(x,y))*180/Math.PI;
+    return elevation<10?"Groundout":elevation<25?"Lineout":elevation<50?"Flyout":"Popout";
+  }
+
   // Index by batting side. These synthetic profiles use FF/SL shares (the
   // remainder is CH), a speed offset in mph and a multiplier on target error.
   const pitchers = {
@@ -184,5 +195,5 @@
     }
     return {seed,pitches,final:{away:s.away,home:s.home},innings:inning};
   }
-  lab.game = Object.freeze({generate});
+  lab.game = Object.freeze({generate,estimateOut});
 })();

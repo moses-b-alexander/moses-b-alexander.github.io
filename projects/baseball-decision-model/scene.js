@@ -294,35 +294,42 @@
   }
 
   const gapLabel=gap=>(gap<.005?"<0.01":gap.toFixed(2))+" in";
+  function contactLabel(offset){
+    const distance=Math.abs(offset);
+    if(distance<1e-8)return "On the sweet spot";
+    return gapLabel(distance)+" toward "+(offset<0?"handle":"tip");
+  }
   const ballSurface=({surface,ball,gap})=>mix(surface,ball,gap/(gap+P.ballRadius));
   const contactColor="#ffe984", contactInk="#10292c";
 
   // Keep the annotation on the first point of contact, even if playback
   // continues along the original paths or the viewer moves the camera.
-  function drawContact(ctx,pos,k,event,bat){
+  function drawContact(ctx,pos,event,bat,full){
     const {w,h,c,line,circle,text,fontFamily}=ctx;
     const [x,y]=pos(event.surface);
     if(x<0||x>w||y<0||y>h)return;
-    const compact=w<480;
-    const radius=clamp(k*P.ballRadius*2+5,13,compact?26:40);
-    const width=compact?68:82, height=compact?24:28;
-    const reach=radius+width/2+(compact?14:30);
-    const direction=x<reach+width/2+12?1:x>w-reach-width/2-12?-1:x>pos(bat.knob)[0]?1:-1;
-    const cx=clamp(x+direction*reach,width/2+10,w-width/2-10);
-    const cy=clamp(y+(y<h*.55?1:-1)*(radius+(compact?30:44)),78,h-(compact?86:65));
-    const dx=cx-x,dy=cy-y, distance=Math.hypot(dx,dy);
-    const leader=[[x+radius*dx/distance,y+radius*dy/distance],[cx,cy]];
     c.save();
+    const compact=w<500, detail=contactLabel(event.offset);
+    const detailFont=(compact?12:14)+"px "+fontFamily;
+    c.font=detailFont;
+    const width=Math.ceil(c.measureText(detail)?.width??detail.length*7)+22;
+    const height=compact?44:49, reach=width/2+(compact?20:50);
+    const direction=x<reach?1:x>w-reach?-1:x>pos(bat.knob)[0]?1:-1;
+    // The zoom controls stack on the right in narrow views. Leave the
+    // lower corners free for the legend and camera presets as well.
+    const cy=clamp(y+(!full&&y<h*.53?1:-1)*(compact?66:82),84,h-(compact?110:72));
+    const right=w<610&&cy-height/2<166?56:10;
+    const cx=clamp(x+direction*reach,width/2+10,w-width/2-right);
+    const leader=[[x,y],[cx,cy]];
     line(leader,contactInk,4);
     line(leader,contactColor,2);
-    circle([x,y],radius,null,contactInk,4);
-    circle([x,y],radius,null,contactColor,2);
-    circle([x,y],3.1,contactColor,contactInk,1.6);
+    circle([x,y],compact?5.2:6.2,contactColor,contactInk,2);
     c.beginPath();c.roundRect(cx-width/2,cy-height/2,width,height,5);
-    c.fillStyle=contactColor;c.fill();
-    c.strokeStyle=contactInk;c.lineWidth=1.5;c.stroke();
+    c.fillStyle="#08282b";c.fill();
+    c.strokeStyle=contactColor;c.lineWidth=1.4;c.stroke();
+    text(detail,[cx,cy+9],"#f6fbfa");
     c.font="bold "+(compact?13:15)+"px "+fontFamily;
-    text("Contact",[cx,cy+1],contactInk);
+    text("Contact",[cx,cy-9],contactColor);
     c.restore();
   }
 
@@ -648,7 +655,7 @@
     c.fillStyle=shade;c.fillRect(0,0,w,h);
     if(closest&&!full)drawMiss(ctx,pos,swing.at(time),encounter);
     if(showActual&&activeSwing&&encounter?.hit&&time>=encounter.time)
-      drawContact(ctx,pos,k,encounter,swing.at(encounter.time));
+      drawContact(ctx,pos,encounter,swing.at(encounter.time),full);
   }
 
   function timeline(canvas,model,time) {
@@ -718,14 +725,13 @@
     if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
     if(showActual&&activeSwing&&model.encounter?.hit&&time>=model.encounter.time){
       const tx=x(model.encounter.time),ty=y(model.encounter.surface[2]);
-      line([[tx,7],[tx,ty-10]],dark?contactColor:contactInk,1.5,[3,3]);
-      circle([tx,ty],9,null,contactInk,4);
-      circle([tx,ty],9,null,contactColor,2);
+      line([[tx,7],[tx,ty-5]],dark?contactColor:contactInk,1.5,[3,3]);
+      circle([tx,ty],5,contactColor,contactInk,1.6);
       circle([tx,6],5,contactColor,contactInk,1.6);
       const right=tx<w-66;
       text("Contact",[tx+(right?10:-10),9],muted,right?"left":"right");
     }
   }
 
-  Lab.scene={views,field,timeline,gapLabel};
+  Lab.scene={views,field,timeline,gapLabel,contactLabel};
 })();
