@@ -16,15 +16,15 @@
   <link rel="stylesheet" href="styles.css?v=6fc73614edf7">
   <link rel="stylesheet" href="compare.css?v=12f80eb79e06">
   <link rel="stylesheet" href="replay.css?v=65a8e331dc8b">
-  <script defer src="physics.js?v=096a15365b3e"></script>
+  <script defer src="physics.js?v=4eff542c0b4d"></script>
   <script defer src="pitches.js?v=e9e06c767387"></script>
-  <script defer src="perception.js?v=6ae6215a84c7"></script>
+  <script defer src="perception.js?v=f42043ae1eff"></script>
   <script defer src="park.js?v=22248edbafce"></script>
-  <script defer src="scene.js?v=b9ae9738824c"></script>
+  <script defer src="scene.js?v=b66a1c2a15df"></script>
   <script defer src="compare.js?v=27a72466807e"></script>
   <script defer src="game.js?v=df38d8de139a"></script>
   <script defer src="replay.js?v=b2ef3bcd3d4f"></script>
-  <script defer src="app.js?v=43281e61854a"></script>
+  <script defer src="app.js?v=e5bdea5dc06f"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -179,6 +179,13 @@
       <div id="pitcher-panel" role="tabpanel" aria-labelledby="pitcher-tab" hidden>
         <p id="hidden-pitch" hidden>In hitter perception, the mound shows an estimated release. Select “Overlay actual pitch” to see and edit the delivery.</p>
         <fieldset id="pitch" disabled aria-label="Pitch settings">
+        <div class="heading">
+          <h2>Release</h2>
+          <button id="show-release" class="subtle">Full flight</button>
+        </div>
+        <div id="pitcher-sliders" class="sliders"></div>
+        <p id="release-note" class="note"></p>
+        <div class="heading position"><h2>Delivery</h2></div>
         <label class="selector" for="family">Pitch type
           <select id="family">
             <option value="FF">Four-seam</option>
@@ -203,12 +210,6 @@
           </select>
         </label>
         <p class="note" id="shape-note"></p>
-        <div class="heading position">
-          <h2>Release</h2>
-          <button id="show-release" class="subtle">Full flight</button>
-        </div>
-        <div id="pitcher-sliders" class="sliders"></div>
-        <p id="release-note" class="note"></p>
         </fieldset>
       </div>
       <div id="hitter-panel" role="tabpanel" aria-labelledby="hitter-tab">
@@ -287,19 +288,22 @@
       <p>The yellow dot marks first contact. The blue dot follows the sweet spot, 6 inches from the tip of the bat. The contact label measures distance along the bat from that spot toward the handle or tip. The yellow dot stays at the first touch as you scrub forward.</p>
       <p>On a miss, choose Closest pass in 3D, Catcher, Side or Top. The swing trail fades near that instant. The close-up looks straight at the plane containing the bat and ball center, so you can see the full gap even when they overlap in the main view.</p>
       <p>The default swing reaches 12 inches in front of mid-plate at 400 ms. Timing shifts the start of that motion. Positive values mean later. A faster bat arrives sooner. A deeper target toward the mound calls for an earlier start from the same loaded position.</p>
-      <p>Set nominal attack angle and bat speed 12 inches ahead of the stance center. Swing aim height is the setting at the default 12° angle. Tilting the path pivots it 16 inches behind the reference plane. The curved path changes slope, so timing changes the angle at touch. On a miss, Offset locates the closest point on the bat along its length. Positive values run toward the tip.</p>
+      <p>Nominal angle and speed refer to the neutral part of the swing, 12 inches ahead of the stance for a 72-inch hitter. Swing aim height is the setting at the default 12° angle. The curved path changes slope, so timing changes the angle at touch. On a miss, Offset locates the closest point on the bat along its length. Positive values run toward the tip.</p>
       <p>Matching uses the actual delivery to adjust timing and aim within the available ranges. Play and scrub show uninterrupted paths, even after contact.</p>
-      <h3>Pitcher and batter position</h3>
-      <p>Moving across the rubber shifts release sideways by the same amount. Left and right follow the catcher’s view. Extension measures forward from the rubber. The release stays 72 inches high and 11 inches left of the pitcher’s position. We solve a new launch direction to keep the same speed and plate target. Horizontal approach is measured at mid-plate, positive to the catcher’s right.</p>
+      <h3>Height and reach</h3>
+      <p>Both players range from 63 to 81 inches. We scale limb lengths in proportion to height, with the same proportions for players of the same height. The reference player is 72 inches tall. These are synthetic assumptions.</p>
+      <p>Pitcher height scales the release above the 10-inch mound, the sideways arm reach and extension from the rubber. The reference release sits 62 inches above the mound and 11 inches to the catcher’s left of the pitcher’s position. Moving across the rubber shifts release by the same distance. Manual extension scales with height within the displayed limits.</p>
+      <p>The launch direction changes to preserve speed and plate target. At mid-plate, a positive horizontal angle points to the catcher’s right and a negative vertical angle points down.</p>
+      <p>Hitter height sets the hand path, reach, pivot and natural intercept. The aim and depth sliders carry your adjustments to the new height within their limits. At the same nominal bat speed, a longer hand path changes arrival time. The feet, 34-inch bat and sweet spot stay fixed. A pitch copied from Game retains the scripted swing until you change hitter height.</p>
       <p>Choose Hitter and use the sliders to position the stance. The midpoint of the feet sets both distances. Box depth starts at mid-plate, and the gap starts at the nearest plate edge. Moving the hitter shifts the entire swing with its original timing. Horizontal aim is an adjustment from the centered stance. Intercept distance runs from the stance toward the mound. The event row always reports depth from mid-plate.</p>
       <h3>Field landmarks</h3>
       <p>Drag the 3D scene to turn or use 3B, Backstop and 1B. The distant park and mound use compressed distances to help you orient yourself. Choose Mound for a closer look at the rubber and Full flight to see the whole delivery. The clock is inactive after release. The close-up, strike zone and collision calculations use their own inch scale.</p>
       <h3>Coordinates and calls</h3>
       <p>Horizontal position increases to the catcher's right. Height is above the ground. Depth runs toward the mound from mid-plate. Pitch targets and location plots show where the center crosses mid-plate.</p>
       <p>Physics and Hitter perception use the full space above the five sides of home plate. A pitch counts as a strike if any part of the ball touches that space during its free flight. A swing and miss is a strike anywhere. “If taken” shows what the call would have been without a swing.</p>
-      <p>The simulated zone is 17 inches wide. Its lower and upper edges are 27% and 53.5% of the hitter’s height. Changing hitter height moves those edges for both the actual call and the strike estimate. The pitch, swing and aim settings stay fixed in inches.</p>
+      <p>The simulated zone is 17 inches wide. Its lower and upper edges are 27% and 53.5% of the hitter’s height. Changing hitter height moves those edges for both the actual call and the strike estimate. The delivery stays fixed.</p>
       <h3>What the hitter could see</h3>
-      <p>Six rounded positions through the cutoff are observed with shared bias and frame noise. The hitter estimates release location and velocity from these cues, assuming a known release height. The remaining prior after four-seams is split equally between sliders and changeups. Each family supplies a prior on launch velocity. Candidate flights are reweighted with the cues.</p>
+      <p>Six rounded positions through the cutoff are observed with shared bias and frame noise. The hitter estimates release position, including height, and velocity from those cues. The true pitcher settings stay hidden. The remaining prior after four-seams is split equally between sliders and changeups. Each family supplies a prior on launch velocity. Candidate flights are reweighted with the cues.</p>
       <p>Purple lines show plausible paths, with a dashed line for a representative of the most likely family. Dots mark plate crossings and moving samples. The ranges cover the middle 80% of simulated arrivals at the chosen depth and positions at the plate.</p>
       <p>The contact estimate is the weighted share of forecast paths that touch this exact swing. The strike estimate uses the zone alone. Neither estimate includes motor error or the value of a hit.</p>
       <p>The forecast stays fixed while you scrub. Hitter perception hides the delivery and contact result until you overlay them. A swing you manually matched in Physics still carries your aim and timing.</p>

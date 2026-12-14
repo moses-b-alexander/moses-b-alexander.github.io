@@ -20,8 +20,8 @@
       '" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>';
   }
   document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
-  const defaults={...P.defaults,cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
-  const reference=Object.keys(P.presets).map(family=>P.pitch({family}));
+  const defaults={...P.defaults,pitcherHeight:72,proportionalSwing:true,
+    cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
   const {names:pitchName}=FlightLab.pitches;
   let copiedPalette;
   function showSymbols(){
@@ -39,6 +39,33 @@
   let player="hitter", comparing=false, gameMode=false, auto=false, delay;
   const replay=FlightLab.replay.create(index=>{pause();showPlay(index);},view=>{display(false);setView(view);});
   const inputs=[];
+  // Keep adjustments relative to the player's neutral position. Retain the
+  // original settings across rounding and temporary clipping at the limits.
+  let extensionAt72=defaults.extension;
+  const trim={aimX:0,aimZ:0,depth:0};
+  function hitterBody(){
+    return P.hitterGeometry(params.proportionalSwing?params.height:defaults.height,params.hand);
+  }
+  function rememberAim(keys){
+    const body=hitterBody();
+    for(const key of keys)trim[key]=params[key]-body[key];
+  }
+  function setControl(key,value){
+    params[key]=value;
+    if(key==="pitcherHeight"){
+      const body=P.pitcherGeometry(value);
+      params.extension=clamp(Math.round(10*extensionAt72*body.scale)/10,body.minExtension,body.maxExtension);
+    }else if(key==="extension"){
+      extensionAt72=value/P.pitcherGeometry(params.pitcherHeight).scale;
+    }else if(key==="height"){
+      params.proportionalSwing=true;
+      const body=hitterBody();
+      for(const name of Object.keys(trim)){
+        const slider=$(name),step=Number(slider.step);
+        params[name]=clamp(Math.round((body[name]+trim[name])/step)*step,+slider.min,+slider.max);
+      }
+    }else if(Object.hasOwn(trim,key))rememberAim([key]);
+  }
   function sliders(container,specs) {
     for(const [key,label,min,max,step,unit] of specs){
       const row=document.createElement("label");
@@ -53,6 +80,9 @@
         if(key==="mph"){
           const band=P.speedBounds[params.family];
           el.min=band.min;el.max=band.max;
+        }else if(key==="extension"){
+          const body=P.pitcherGeometry(params.pitcherHeight);
+          el.min=body.minExtension;el.max=body.maxExtension;
         }
         el.value=value;
         el.style.setProperty("--value",100*(value-el.min)/(el.max-el.min)+"%");
@@ -66,7 +96,7 @@
         el.setAttribute("aria-valuetext",valueText+gap+suffix);
       }
       inputs.push(sync);
-      el.oninput=()=>{if(!el.matches(":disabled")){params[key]=el.valueAsNumber;update();}};
+      el.oninput=()=>{if(!el.matches(":disabled")){setControl(key,el.valueAsNumber);update();}};
     }
   }
   sliders("pitch-sliders",[
@@ -74,9 +104,12 @@
     ["plateZ","Plate height",12,48,.25,"in"]
   ]);
   sliders("pitcher-sliders",[
+    ["pitcherHeight","Pitcher height",P.heightBounds.min,P.heightBounds.max,1,"in"],
     ["rubberX","On the rubber",-P.mound.halfWidth,P.mound.halfWidth,.5,"in"],
     ["extension","Release extension",P.mound.minExtension,P.mound.maxExtension,.1,"in"]
   ]);
+  $("pitcherHeight").setAttribute("aria-describedby","release-note");
+  $("extension").setAttribute("aria-describedby","release-note");
   sliders("height-slider",[
     ["height","Hitter height",P.heightBounds.min,P.heightBounds.max,1,"in"]
   ]);
@@ -128,7 +161,13 @@
     // Mirror the starter viewpoint only. Keep manually chosen viewpoints fixed.
     if(hand!==params.hand&&camera.view==="3d"&&camera.tilt===scene.views["3d"][1]&&
        Math.abs(camera.yaw)===scene.views["3d"][0])camera.yaw*=-1;
-    params.hand=hand;update();
+    if(hand!==params.hand&&params.proportionalSwing){
+      params.aimX=-params.aimX;
+      trim.aimX=-trim.aimX;
+    }
+    params.hand=hand;
+    if(!params.proportionalSwing)rememberAim(["aimX"]);
+    update();
   });
   function inspect(view){
     display(false);
@@ -145,7 +184,7 @@
     return fixed(bottom,3)+"–"+fixed(top,3)+" in";
   }
   function approach(flight){
-    return (flight.horizontalApproach>=.005?"+":"")+fixed(flight.horizontalApproach,2)+"°";
+    return signed(flight.horizontalApproach,2)+"° horizontal · "+signed(flight.verticalApproach,2)+"° vertical";
   }
   function signed(x,d=1){
     return (x>0&&+x.toFixed(d)>0?"+":"")+fixed(x,d);
@@ -165,6 +204,9 @@
       return;
     }
     // Restrict this view to the public repertoire, forecast and optional reveal.
+    const reference=forecast?null:Object.keys(P.presets).map(family=>P.pitch({
+      family,pitcherHeight:params.pitcherHeight,extension:params.extension,rubberX:params.rubberX
+    }));
     FlightLab.compare.render($("comparison"),{
       actual:showActual?flight:null,forecast,reference,prior:params.prior/100,palette,
       height:params.height,cutoff:params.cutoff,variable:params.variable
@@ -220,15 +262,17 @@
     }
     if(!pitching){
       const {flight}=model;
+      row("Pitcher",value("pitcherHeight")+" tall",fixed(flight.release[2],2)+" in release height");
       row("Pitch",$("family").selectedOptions[0].text,value("mph"));
       row("Movement",params.variable?$("shape").selectedOptions[0].text:"Fixed",...movement(flight));
       row("Plate aim",value("plateX")+" across",value("plateZ")+" high");
       row("Rubber",value("rubberX"),value("extension")+" extension");
       row("Flight",fixed(flight.release[1]/12,2)+" ft",fixed(flight.plateTime)+" ms");
-      row("Approach",approach(flight)+" horizontal");
+      row("Approach",approach(flight));
       return;
     }
     row("Batter",params.hand==="R"?"Right-handed":"Left-handed",value("height"));
+    row("Hand path",fixed(hitterBody().handRadius,2)+" in radius");
     row("Zone",zoneLimits()+" above ground");
     row("Stance",value("boxDepth"),value("plateGap")+" gap");
     row("Swing",value("timing"),value("batSpeed"),value("angle"));
@@ -278,14 +322,19 @@
     const range=(a,unit,d=1)=>fixed(a[0],d)+" – "+fixed(a[2],d)+" <small>"+unit+"</small>";
     const result=metric(e.hit?"First touch":"Minimum gap",e.hit?"Contact":scene.gapLabel(e.gap)+" <small>miss</small>",e.hit?"hit":"miss");
     const take=metric("If taken · 3D zone",P.isVolumeStrike(flight,params.height)?"Strike":"Ball");
-    $("zone-note").textContent="3D zone "+zoneLimits()+" above home plate";
+    const body=hitterBody();
+    $("zone-note").textContent="3D zone "+zoneLimits()+" · Hand path radius "+fixed(body.handRadius,2)+" in. "+
+      (params.proportionalSwing?"Height adjusts aim and intercept.":"Copied game swing. Change height to scale reach.");
     const band=P.speedBounds[params.family];
     $("range-note").textContent=showActual?"Synthetic range "+band.min+"–"+band.max+" mph · "+
       fixed(flight.plateTime)+" ms to plate":"";
     $("shape-choice").hidden=!params.variable;
     $("shape-note").textContent=showActual?movement(flight).join(" · ")+". Speed and plate target stay fixed.":"";
-    $("release-note").textContent=showActual?fixed(flight.release[1]/12,2)+" ft to plate · Horizontal approach "+
-      approach(flight):"";
+    const pitcher=P.pitcherGeometry(params.pitcherHeight);
+    $("release-note").textContent=showActual?
+      "Release "+fixed(flight.release[2],2)+" in high · "+fixed(-pitcher.sideOffset,2)+" in left of stance. "+
+      "Extension range "+fixed(pitcher.minExtension)+"–"+fixed(pitcher.maxExtension)+" in. "+
+      fixed(flight.release[1]/12,2)+" ft to plate · "+approach(flight):"";
     const target=swing.at(swing.targetTime).sweet;
     const plane=swing.interceptY===0?"at mid-plate":fixed(Math.abs(swing.interceptY))+
       (swing.interceptY>0?" in ahead of mid-plate":" in behind mid-plate");
@@ -328,7 +377,7 @@
     const cue=perception?belief.observe(flight,params):null;
     const forecast=cue?belief.predict(cue,{
       noise:params.noise,prior:params.prior/100,depth:swing.interceptY,height:params.height,
-      variable:params.variable,volumeZone:true,contactTester:P.contactTester(swing)
+      variable:params.variable,volumeZone:true,inferReleaseHeight:true,contactTester:P.contactTester(swing)
     }):null;
     const duration=Math.max(600,Math.ceil(swing.end/50)*50);
     model={flight,swing,encounter,cue,forecast,params,showActual,duration};
@@ -449,7 +498,9 @@
   };
   $("inspect-game").onclick=()=>{
     copiedPalette=model.gameData.palette;
-    Object.assign(params,model.params,{variable:true});
+    Object.assign(params,model.params,{variable:true,pitcherHeight:defaults.pitcherHeight,proportionalSwing:false});
+    extensionAt72=params.extension;
+    rememberAim(Object.keys(trim));
     player="hitter";perception=false;changeMode(false);
     followEvent=true;update();display(false);
     $("field-view").focus({preventScroll:true});
@@ -499,7 +550,8 @@
   $("resample").onclick=()=>{params.seed+=1;update();};
   $("example").onclick=()=>{
     Object.assign(params,P.presets.SL,{mph:85,plateX:0,plateZ:30,shape:0,
-      rubberX:0,extension:defaults.extension,seed:17,noise:.75,cutoff:150,prior:50,variable:true});
+      rubberX:0,pitcherHeight:defaults.pitcherHeight,extension:defaults.extension,seed:17,noise:.75,cutoff:150,prior:50,variable:true});
+    extensionAt72=params.extension;
     $("reveal").checked=false;followEvent=true;
     FlightLab.compare.reset();
     update();display(true);
@@ -516,6 +568,7 @@
   $("reveal").onchange=()=>{followEvent=true;update();};
   $("align").onclick=()=>{
     Object.assign(params,P.matchSwing(model.flight,params));
+    rememberAim(["aimX","aimZ"]);
     followEvent=true;update();
     const arrival=model.flight.cross(model.swing.interceptY);
     const target=model.flight.at(arrival);
@@ -529,6 +582,8 @@
   $("reset").onclick=()=>{
     changeMode(false);replay.reset();
     Object.assign(params,defaults);perception=false;$("reveal").checked=false;
+    extensionAt72=params.extension;
+    rememberAim(Object.keys(trim));
     player="hitter";
     $("scouting").open=false;
     FlightLab.compare.reset();display(false);
@@ -543,8 +598,14 @@
   };
   document.querySelector(".workspace").hidden=false;
   setView("3d");update();
-  // Optional review links restore a position in the first seeded game.
-  function gameLink(){
+  // Role links open the single-pitch lab. Game links restore the first seed.
+  function reviewLink(){
+    if(location.hash==="#pitcher"||location.hash==="#hitter"){
+      $("physical").click();
+      display(false);
+      selectPlayer(location.hash.slice(1));
+      return;
+    }
     const link=/^#game(?:\/(\d{1,4})\/(swings|pitches|compare))?$/.exec(location.hash);
     if(!link)return;
     replay.reset();
@@ -554,8 +615,8 @@
     $("game-range").dispatchEvent(new Event("input"));
     if(link[2]==="compare")display(true);
   }
-  window.addEventListener("hashchange",gameLink);
-  gameLink();
+  window.addEventListener("hashchange",reviewLink);
+  reviewLink();
   const watcher=new ResizeObserver(paint);
   watcher.observe(field);watcher.observe($("profile"));
   const appearance=new MutationObserver(()=>requestAnimationFrame(paint));

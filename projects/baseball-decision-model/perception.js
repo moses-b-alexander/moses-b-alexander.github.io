@@ -172,7 +172,7 @@
   }
 
   function predict(cue, { noise = 0.75, prior = 0.5, depth = 12, height = lab.physics.defaults.height, contactTester = null,
-                          knownDefaultRelease = false, variable = false, volumeZone = false } = {}) {
+                          knownDefaultRelease = false, inferReleaseHeight = false, variable = false, volumeZone = false } = {}) {
     if (!Array.isArray(cue) || !cue.length || cue.some(({ t, pos }) =>
       !Number.isFinite(t) || t < 0 || pos?.length !== 3 || !pos.every(Number.isFinite)))
       throw new TypeError("Expected timed 3D measurements.");
@@ -183,10 +183,23 @@
       throw new TypeError("Expected a fixed-swing contact test or null.");
     const physics = lab.physics;
     const strike = volumeZone ? physics.isVolumeStrike : physics.isStrike;
-    const { release, mound, pitchingPlateY } = physics;
-    const originSD = knownDefaultRelease ? [0, 0, 0] : [7, 12, 0]; // inches
-    const xLimits = [release[0] - mound.halfWidth, release[0] + mound.halfWidth];
-    const yLimits = [pitchingPlateY - mound.maxExtension, pitchingPlateY - mound.minExtension];
+    const { release, mound, pitchingPlateY, heightBounds, pitcherGeometry } = physics;
+    // The viewer estimates height from the six positions. Fixed-height callers
+    // retain the original release prior, including the fixed-origin calibration.
+    const estimateZ = inferReleaseHeight && !knownDefaultRelease;
+    const originSD = knownDefaultRelease ? [0, 0, 0] : [7, 12, estimateZ ? 4.5 : 0]; // inches
+    const zLimits = estimateZ && [pitcherGeometry(heightBounds.min).releaseHeight,
+                                 pitcherGeometry(heightBounds.max).releaseHeight];
+    function sampleOrigin(axes, velocity, q) {
+      const z = estimateZ ? axes[2].origin(velocity[2], q[5], zLimits) : release[2];
+      // Bound each draw by its own inferred reach. No private pitcher settings
+      // enter the family prior or the release fit.
+      const geometry = estimateZ ? physics.geometryAtRelease(z) : mound;
+      const side = geometry.sideOffset ?? release[0];
+      const xLimits = [side - mound.halfWidth, side + mound.halfWidth];
+      const yLimits = [pitchingPlateY - geometry.maxExtension, pitchingPlateY - geometry.minExtension];
+      return [axes[0].origin(velocity[0], q[3], xLimits), axes[1].origin(velocity[1], q[4], yLimits), z];
+    }
     const variance = noise ** 2 + grid ** 2 / 12; // approximate binning as uniform noise
     const priors = { FF: prior, SL: (1 - prior) / 2, CH: (1 - prior) / 2 };
     const modes = Object.keys(priors).map(family => {
@@ -245,17 +258,13 @@
           const {axes,posterior} = node;
           const q = strides.map(stride => (((n >> 1) + i * stride) % n + 0.5) / n);
           const velocity = posterior.sample(q[0], q[1], q[2]);
-          const origin = [
-            axes[0].origin(velocity[0], q[3], xLimits),
-            axes[1].origin(velocity[1], q[4], yLimits),
-            release[2]
-          ];
+          const origin = sampleOrigin(axes, velocity, q);
           visit(physics.pitchFromVelocity(family, velocity, origin, node.index), weight);
         }
       }
-      sample(19, [7, 1, 8, 3, 4], (flight, weight) => paths.push({ ...flight, family, weight }),true);
+      sample(19, [7, 1, 8, 3, 4, 6], (flight, weight) => paths.push({ ...flight, family, weight }),true);
       // Denser quadrature keeps the readouts responsive near the zone boundary.
-      sample(257, [81, 1, 113, 87, 116], (flight, weight) => {
+      sample(257, [81, 1, 113, 87, 116, 108], (flight, weight) => {
         const [x, , z] = flight.at(flight.plateTime);
         draws.push({ x, z, arrival: flight.cross(depth), weight });
         if (strike(flight, height)) strikeProbability += weight;

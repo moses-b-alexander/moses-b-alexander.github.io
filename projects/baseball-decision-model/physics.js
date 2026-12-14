@@ -61,13 +61,16 @@
     ...presets.FF, batSpeed: 72, angle: 12, timing: 0, aimX: 4, aimZ: 31, depth: 12, hand: "R",
     boxDepth:0, plateGap:30, rubberX:0, extension:75.1, height:72,
   });
-  // Hitter height affects only the zone. Flight,
-  // stance, aim and swing geometry are all in absolute inches.
-  const heightBounds = Object.freeze({min:60, max:84});
+  // Heights are standing heights in inches. A 72-inch player defines the
+  // reference geometry. Field dimensions and equipment never scale.
+  const heightBounds = Object.freeze({min:63, max:81});
+  function heightScale(height) {
+    if (!Number.isFinite(height) || height < heightBounds.min || height > heightBounds.max)
+      throw new RangeError("Player height must be between 63 and 81 inches.");
+    return height / defaults.height;
+  }
   function zoneFor(height = defaults.height) {
-    if (!Number.isFinite(height) || height < heightBounds.min || height > heightBounds.max) {
-      throw new RangeError("Hitter height must be between 60 and 84 inches.");
-    }
+    heightScale(height);
     return {halfWidth: 8.5, bottom: height * 0.270, top: height * 0.535};
   }
   const zone = Object.freeze(zoneFor());
@@ -90,13 +93,28 @@
       shiftX:sign*(plateGap-defaults.plateGap)};
   }
 
-  const mound = Object.freeze({halfWidth:12,minExtension:54,maxExtension:96});
+  const mound = Object.freeze({height:10,halfWidth:12,minExtension:54,maxExtension:96});
+  function pitcherGeometry(height=defaults.height) {
+    const scale=heightScale(height);
+    // Only the body above the fixed ten-inch mound changes. Extension
+    // already includes forward reach. Keep the original scenario limits
+    // and restrict the reference envelope to attainable slider ticks.
+    return {scale, releaseHeight:mound.height+(release[2]-mound.height)*scale, sideOffset:release[0]*scale,
+      extension:Math.round(defaults.extension*scale*10)/10,
+      minExtension:Math.ceil(mound.minExtension*Math.max(1,scale)*10-1e-9)/10,
+      maxExtension:Math.floor(mound.maxExtension*Math.min(1,scale)*10+1e-9)/10};
+  }
+  function geometryAtRelease(z) {
+    const height=defaults.height*(z-mound.height)/(release[2]-mound.height);
+    return pitcherGeometry(Math.max(heightBounds.min,Math.min(heightBounds.max,height)));
+  }
   function releasePoint(params={}) {
-    const {rubberX,extension}={...defaults,...params};
+    const body=pitcherGeometry(params.pitcherHeight);
+    const {rubberX=defaults.rubberX,extension=body.extension}=params;
     if (![rubberX,extension].every(Number.isFinite) || Math.abs(rubberX)>mound.halfWidth ||
-        extension<mound.minExtension || extension>mound.maxExtension)
+        extension<body.minExtension || extension>body.maxExtension)
       throw new RangeError("Invalid rubber position or extension.");
-    return [release[0]+rubberX, pitchingPlateY-extension, release[2]];
+    return [body.sideOffset+rubberX, pitchingPlateY-extension, body.releaseHeight];
   }
 
   function pitchFromVelocity(family, initial, origin=release, shape=0) {
@@ -128,7 +146,8 @@
     if (!Number.isFinite(plateTime)) throw new RangeError("Pitch cannot reach the plate.");
     const atPlate = i => velocity[i] + acceleration[i] * plateTime / 1000;
     const horizontalApproach = Math.atan2(atPlate(0), -atPlate(1)) / RAD;
-    return {family, release, velocity, acceleration, at, cross, speedAt, plateTime, horizontalApproach};
+    const verticalApproach = Math.atan2(atPlate(2), Math.hypot(atPlate(0),atPlate(1))) / RAD;
+    return {family, release, velocity, acceleration, at, cross, speedAt, plateTime, horizontalApproach, verticalApproach};
   }
 
   function pitch(params = {}) {
@@ -216,12 +235,20 @@
     }
   }
 
-  // A stance-anchored motor program. The neutral section of the arc is always
-  // 12 inches ahead of the stance. The program runs in local coordinates.
-  const handRadius = 14, handRatio = 0.70, back = 143 * RAD, through = 133 * RAD;
+  // A stance-anchored motor program. Scale the hand path, not the bat.
+  const handRatio = 0.70, back = 143 * RAD, through = 133 * RAD;
   const baseTilt = -13 * RAD, baseAngle = defaults.angle * RAD;
-  const lever = tilt => handRadius * handRatio + sweetDistance * Math.cos(tilt);
-  const baseLoadMs = 2000 * back * lever(baseTilt) / (defaults.batSpeed * MPH);
+  const lever = (tilt,radius) => radius * handRatio + sweetDistance * Math.cos(tilt);
+  const baseLoadMs = 2000 * back * lever(baseTilt,14) / (defaults.batSpeed * MPH);
+  function hitterGeometry(height=defaults.height,hand=defaults.hand){
+    const scale=heightScale(height);
+    const side=hand==="L"?-1:1;
+    // Reach from stance midpoint to the knob at the neutral angle. Adding
+    // the unscaled knob-to-sweet-spot projection recovers the target.
+    const reach=zone.halfWidth+defaults.plateGap+defaults.aimX-sweetDistance*Math.cos(baseTilt);
+    return {scale, handRadius:14*scale, pivot:16*scale, reach:reach*scale,
+      aimX:side*(defaults.aimX+reach*(scale-1)), aimZ:defaults.aimZ*scale, depth:defaults.depth*scale};
+  }
   function motion(bat, ms) {
     const dt = 0.01;
     const a = bat.at(ms - dt).sweet, b = bat.at(ms + dt).sweet;
@@ -231,17 +258,20 @@
   }
   function swing(params = {}) {
     const feet=stance(params);
-    const {aimX, aimZ, depth, hand, timing, batSpeed, angle} = {...defaults, ...params};
+    const {hand, timing, batSpeed, angle} = {...defaults, ...params};
+    // Older scripted games and shared experiment callers use height only
+    // for strike calls. The interactive swing opts into proportional reach.
+    const body=hitterGeometry(params.proportionalSwing?params.height:undefined,hand);
+    const {scale,handRadius}=body;
+    const {aimX=params.proportionalSwing?body.aimX:defaults.aimX, aimZ=body.aimZ, depth=body.depth}=params;
     if (![aimX,aimZ,depth,timing,batSpeed,angle].every(Number.isFinite) ||
         batSpeed <= 0 || depth < 2 || depth > 28 || angle < -10 || angle > 30 ||
         !["L","R"].includes(hand)) throw new RangeError("Invalid swing settings.");
     const side = hand === "L" ? -1 : 1;
     const alpha = angle * RAD;
-    // The plane pivots 16 in behind the neutral section. Tilting the path
-    // changes both its slope and its height, without re-aiming at the ball.
-    const height = aimZ + 16 * (Math.tan(alpha) - Math.tan(baseAngle));
-    const tilt = Math.max(-26, Math.min(-4, -13 + 0.9 * (height - 31))) * RAD;
-    const omega = batSpeed * MPH / lever(tilt);
+    const height = aimZ + body.pivot * (Math.tan(alpha) - Math.tan(baseAngle));
+    const tilt = Math.max(-26, Math.min(-4, -13 + 0.9 * (height/scale - defaults.aimZ))) * RAD;
+    const omega = batSpeed * MPH / lever(tilt,handRadius);
     const loadMs = 2000 * back / omega, throughMs = 2000 * through / omega;
     function pose(offset) {
       const load = offset < 0;
@@ -262,20 +292,20 @@
       const elevation = tilt + lift * ((load ? 50 : 24) * RAD - tilt);
       const forward = handRadius * Math.sin(handRatio * theta);
       const knob = [
-        aimX + setup * (side * defaults.aimX - aimX) - side * sweetDistance * Math.cos(wrist)
+        aimX + setup * (body.aimX - aimX) - side * sweetDistance * Math.cos(wrist)
           + side * handRadius * (Math.cos(handRatio * theta) - 1),
-        defaults.depth + sweetDistance * Math.sin(wrist) * sin + forward * cos - (load ? 8 : 3) * lift,
-        height + setup * (defaults.aimZ - height) - sweetDistance * Math.sin(wrist) * cos
-          + forward * sin + (load ? 11 : 6) * lift,
+        body.depth + sweetDistance * Math.sin(wrist) * sin + forward * cos - (load ? 8 : 3) * scale * lift,
+        height + setup * (body.aimZ - height) - sweetDistance * Math.sin(wrist) * cos
+          + forward * sin + (load ? 11 : 6) * scale * lift,
       ];
       const along = Math.cos(elevation) * Math.sin(theta);
       const up = Math.sin(elevation);
       const direction = [side * Math.cos(elevation) * Math.cos(theta),
                          along * cos - up * sin, along * sin + up * cos];
-      // Local vertical curvature (60 in radius at the neutral section).
+      // Local vertical curvature (60 in radius for the reference player).
       // A later phase generally meets the ball farther out and more steeply.
-      const dy = knob[1] + sweetDistance * direction[1] - defaults.depth;
-      knob[2] += dy * dy / (120 + dy * dy / 12);
+      const dy = knob[1] + sweetDistance * direction[1] - body.depth;
+      knob[2] += dy * dy / (120*scale + dy * dy / (12*scale));
       // On very low, steep swings raise the hands smoothly to keep the barrel
       // above ground. The adjustment vanishes above four inches of axis height.
       const low = knob[2] + Math.min(0, direction[2] * batLength);
@@ -314,6 +344,7 @@
   // the program to the requested pitch without changing its speed or angle.
   function matchSwing(flight, params = {}) {
     const plan = {...defaults, ...params, timing:0};
+    if(plan.proportionalSwing&&params.depth===undefined)plan.depth=hitterGeometry(plan.height).depth;
     const time = flight.cross(swing(plan).interceptY);
     const [x,,z] = flight.at(time);
     const fit = (value, lo, hi, step) => Math.max(lo, Math.min(hi, Math.round(value/step)*step));
@@ -450,8 +481,8 @@
   }
 
   lab.physics = Object.freeze({
-    defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, mound, box, stance,
-    accelerations, shapes, movementSD, pitch, pitchFromVelocity, swing, encounter, contactTester,
+    defaults, presets, speedBounds, release, pitchingPlateY, releasePoint, pitcherGeometry, geometryAtRelease, mound, box, stance,
+    accelerations, shapes, movementSD, pitch, pitchFromVelocity, hitterGeometry, swing, encounter, contactTester,
     isStrike, isVolumeStrike, zoneEntry, plate, motion, matchSwing, zone, zoneFor, heightBounds,
     ballRadius, batRadius, batSections, batLength, sweetFraction: sweetDistance / batLength,
   });

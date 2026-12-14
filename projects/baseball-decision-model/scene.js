@@ -381,17 +381,21 @@
     const {forecast,cue,showActual}=model;
     const ref=showActual?model.flight:forecast.paths[0];
     const [rx,ry,rz]=ref.release, rubberY=P.pitchingPlateY, half=P.mound.halfWidth;
-    // In the synthetic model the arm slot is fixed relative to the rubber.
-    // Derive both measures from the visible path, even in the hidden view.
-    const lateral=rx-P.release[0], extension=rubberY-ry;
+    // Recover the arm slot from this visible release above the 10-inch
+    // mound. A hidden view uses only the leading forecast path.
+    const lateral=rx-P.geometryAtRelease(rz).sideOffset, extension=rubberY-ry;
     const game=showActual&&model.gameData;
     const color=game?game.colors[ref.family]:showActual?colors.ball:colors.forecast;
     const yaw=camera.yaw*rad, tilt=camera.tilt*rad;
     const ca=Math.cos(yaw), sa=Math.sin(yaw), cb=Math.cos(tilt), sb=Math.sin(tilt);
     const compact=w<550, top=compact?58:68, bottom=h-(w<490?90:60);
     const left=compact?10:22, right=w-(compact?48:28);
-    const cx=(left+right)/2, cy=top+(bottom-top)*.46;
-    const k=Math.max(.2,Math.min((right-left)/152,(bottom-top)/121))*(camera.zoom||1);
+    // Fit the full projected height range (44 inches above the rubber,
+    // 48 below) between the captions at the default zoom. The frame stays
+    // fixed as the user changes pitcher height, extension or rubber position.
+    const span=bottom-top-40-25;
+    const cx=(left+right)/2, cy=top+40+span*44/92;
+    const k=Math.max(.2,Math.min((right-left)/152,span/92))*(camera.zoom||1);
     const at=(x,y,z)=>[cx+k*(30+x*ca+y*sa),cy+k*((x*sa-y*ca)*sb-(z-10)*cb)];
     const pos=([x,y,z])=>at(x,y-rubberY,z);
 
@@ -477,7 +481,7 @@
     const amount=Math.abs(lateral);
     const placement=amount<.05?"Centered":amount.toFixed(1)+" in "+(lateral>0?"right":"left");
     c.font=(compact?"12px ":"13px ")+fontFamily;
-    text(rz.toFixed(0)+" in high",[lx,top+21],color);
+    text(Number(rz.toFixed(2))+" in high",[lx,top+21],color);
     text(placement,[hx,top+21],color);
     text(extension.toFixed(1)+" in extension",[hx,base],"#f0fcf8");
     const arrow=lx-(compact?35:43);
@@ -677,7 +681,17 @@
     const ball=game?game.colors[flight.family]:token("--focus",dark?"#ffd181":"#ab5714");
     const bat=game?(dark?colors.gameBat:"#105e89"):token("--teal",dark?"#64d8d1":"#087e8b");
     const prediction=dark?"#d2b2ff":"#7040ad";
-    const maxZ=activeSwing?Math.max(80,swing.at(swing.start).sweet[2]+5,swing.at(swing.end).sweet[2]+5):80;
+    // Use only visible data to size the chart, including a possible short
+    // rise out of the hand and noisy cues above the release.
+    function peak(p){
+      if(p.velocity[2]<=0)return p.release[2];
+      const apex=-1000*p.velocity[2]/p.acceleration[2];
+      return p.at(Math.min(apex,traceEnd(p,activeSwing)))[2];
+    }
+    let high=showActual?peak(flight):0;
+    if(forecast)high=Math.max(high,...forecast.paths.map(peak),...cue.map(p=>p.pos[2]));
+    if(activeSwing)high=Math.max(high,swing.at(swing.start).sweet[2],swing.at(swing.end).sweet[2]);
+    const maxZ=Math.max(80,high+5);
     const x=t=>38+(w-55)*t/duration, y=z=>h-24-(h-36)*z/maxZ;
     line([[38,y(0)],[38,6]],grid);
     for(const height of [0,36,72]) {
