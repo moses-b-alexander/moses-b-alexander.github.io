@@ -22,7 +22,9 @@
   document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
   const defaults={...P.defaults,cutoff:150,noise:.75,seed:17,prior:50,shape:0,variable:true};
   const reference=Object.keys(P.presets).map(family=>P.pitch({family}));
-  const pitchName={FF:"Four-seam",SL:"Slider",CH:"Changeup"};
+  const {names:pitchName,mark:pitchMark,colors}=FlightLab.pitches;
+  $("pitch-symbols").innerHTML=Object.entries(pitchName).map(([code,name])=>
+    "<li>"+pitchMark(code)+"<b>"+code+"</b>"+name+"</li>").join("");
   const params={...defaults},camera={zoom:1};
   let model, perception=false, time=0, playing=false, last, anim, followEvent=true;
   let player="hitter", comparing=false, gameMode=false, auto=false, delay;
@@ -149,7 +151,7 @@
     const {flight,forecast,showActual}=model;
     $("scouting").hidden=gameMode;
     if(gameMode){
-      FlightLab.compare.render($("comparison"),{actual:flight,series:model.series,height:model.params.height});
+      FlightLab.compare.render($("comparison"),model.comparison);
       return;
     }
     // Restrict this view to the public repertoire, forecast and optional reveal.
@@ -171,7 +173,7 @@
       const updated=Math.sqrt(p.reduce((s,w,i)=>s+w*(v[i]-avg)**2,0));
       return base+"<br><strong>→ "+signed(avg)+" ± "+fixed(updated)+"</strong>";
     };
-    $("shape-table").innerHTML=Object.keys(pitchName).map(type=>"<tr><th scope='row'>"+pitchName[type]+
+    $("shape-table").innerHTML=Object.keys(P.presets).map(type=>"<tr><th scope='row'>"+pitchMark(type)+pitchName[type]+
       "</th><td>"+stat(type,0)+"</td><td>"+stat(type,2)+"</td></tr>").join("");
   }
   function display(show){
@@ -298,8 +300,8 @@
         (showActual?result:
           metric("Swing target",fixed(swing.targetTime)+" <small>ms</small>"));
       $("distribution").innerHTML="<small>Estimated pitch mix</small>"+
-        ["Four-seam","Slider","Changeup"].map((label,i)=>"<span>"+label+"<b>"+
-          pct(f.familyWeights[["FF","SL","CH"][i]])+"</b></span>").join("")+
+        Object.keys(P.presets).map(type=>"<span>"+pitchName[type]+"<b>"+
+          pct(f.familyWeights[type])+"</b></span>").join("")+
         "<small>Middle 80% at the plate</small><span>Horizontal<b>"+range(f.plateX,"in")+
         "</b></span><span>Height<b>"+range(f.plateZ,"in")+"</b></span>";
     }
@@ -321,8 +323,9 @@
     model={flight,swing,encounter,cue,forecast,params,showActual,duration};
     // Reserve purple for forecasts in perception mode. Single-pitch Physics
     // and game playback share the same family palette.
-    if(!perception)model.gameData={swung:true,colors:FlightLab.replay.colors};
-    $("pitch-key").querySelector("i").style.color=perception?"":FlightLab.replay.colors[flight.family];
+    if(!perception)model.gameData={swung:true,colors};
+    $("pitch-key").innerHTML=perception?'<i class="sample pitch"></i>Ball':
+      '<span style="color:'+colors[flight.family]+'">'+pitchMark(flight.family)+pitchName[flight.family]+'</span>';
     $("bat-key").querySelector("i").style.color=perception?"":"#c6f5ff";
     $("scrub").max=duration;
     $("physical").setAttribute("aria-pressed",!perception);
@@ -357,7 +360,7 @@
   function pause(advance=false){
     if(!advance){
       clearTimeout(delay);auto=false;
-      $("game-run").textContent=gameMode&&replay.last()?"Replay game":"Play game";
+      $("game-run").textContent=gameMode?replay.playLabel():"Play game";
     }
     if(!playing)return;
     cancelAnimationFrame(anim);playing=false;
@@ -390,7 +393,7 @@
   }
   function showPlay(index,fromStart=false){
     model=replay.frame(index);
-    $("game-run").textContent=auto?"Pause game":replay.last()?"Replay game":"Play game";
+    $("game-run").textContent=replay.playLabel(auto);
     $("scrub").max=model.duration;
     compare();
     seek(fromStart?0:focusTime());
@@ -427,7 +430,7 @@
     pause();auto=true;
     if(replay.last()&&time>=focusTime()-.1)showPlay(0,true);
     else if(time>=focusTime()-.1)seek(0);
-    $("game-run").textContent="Pause game";
+    $("game-run").textContent=replay.playLabel(true);
     animate(focusTime());
   };
   $("inspect-game").onclick=()=>{

@@ -2,8 +2,7 @@
 (() => {
   "use strict";
   const lab = globalThis.FlightLab;
-  const names = {FF:"Four-seam", SL:"Slider", CH:"Changeup"};
-  const keys = Object.keys(names);
+  const {names,symbol,series:seriesColor}=lab.pitches;
   const signed = n => (n >= .05 ? "+" : "") + (Math.abs(n) < .05 ? "0.0" : n.toFixed(1).replace("-", "−"));
   const percent = p => p === 1 ? "100%" : p === 0 ? "0%" :
     p >= .995 ? "&gt;99%" : p < .005 ? "&lt;1%" : Math.round(p*100)+"%";
@@ -13,13 +12,6 @@
     const halfT2 = .5 * (plateTime/1000)**2;
     return {family, mph:flight.speedAt(0), across, height, bend:acceleration[0]*halfT2,
       lift:(acceleration[2]+386.09)*halfT2, weight:flight.weight};
-  }
-
-  function symbol(family, x, y, size) {
-    const r = size;
-    if (family === "FF") return `<circle cx="${x}" cy="${y}" r="${r}"/>`;
-    if (family === "SL") return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>`;
-    return `<path d="M${x} ${y-r*1.3}l${r*1.3} ${r*1.3} ${-r*1.3} ${r*1.3} ${-r*1.3} ${-r*1.3}Z"/>`;
   }
 
   function chart(location, groups, actual, zone, forecasting, inGame) {
@@ -51,7 +43,7 @@
     }
     for (const {family,points,probability} of groups) {
       if (!points.length) continue;
-      parts.push(`<g class="pc-group" data-family="${family}"><title>${names[family]}</title>`);
+      parts.push(`<g class="pc-group" data-family="${family}" style="--series:${seriesColor(family)}"><title>${names[family]}</title>`);
       if (inGame) {
         for (const p of points) {
           const value = location ? signed(p.across)+" in across, "+p.height.toFixed(1)+" in high" :
@@ -88,7 +80,7 @@
       `<td class="pc-${i < 2 ? "movement" : "location"}">${p ? key === "height" ? p.height.toFixed(1) : signed(p[key]) : "—"}</td>`).join("");
   }
 
-  function table(groups, actual, cutoff, forecast, inGame) {
+  function table(groups, actual, cutoff, forecast, inGame, summaryLabel) {
     const header = inGame ? '<th scope="col">Count</th><th scope="col">Usage</th><th scope="col">mph</th>' :
       forecast ? `<th scope="col">Prior</th><th scope="col">At <span>${cutoff} ms</span></th>` : '<th scope="col">mph</th>';
     const rows = groups.map(({family,points,probability,before}) => {
@@ -105,15 +97,16 @@
           summary[key] = points.reduce((s,p)=>s+p[key]*weight(p),0)/total;
       }
       const usage = inGame ? (points.length ? Number((100*probability).toFixed(1))+"%" : "—") : percent(probability ?? 0);
-      const share = `<td class="pc-after" style="--mass:${100*(probability ?? 0)}%">${usage}</td>`;
+      const share = inGame ? `<td class="pc-after">${usage}</td>` :
+        `<td class="pc-after pc-forecast" style="--mass:${100*(probability ?? 0)}%">${usage}</td>`;
       const speed = `<td>${points.length ? summary.mph.toFixed(1) : "—"}</td>`;
       const numbers = inGame ? `<td>${points.length || "—"}</td>${share}${speed}` :
         forecast ? `<td>${percent(before)}</td>${share}` : speed;
-      return `<tr data-family="${family}">${start}${numbers}${coordinateCells(points.length ? summary : null)}</tr>`;
+      return `<tr data-family="${family}" style="--series:${seriesColor(family)}">${start}${numbers}${coordinateCells(points.length ? summary : null)}</tr>`;
     });
     if (actual) rows.push(`<tr class="pc-delivery"><th scope="row"><span aria-hidden="true">⊕</span> ${inGame ? "Now" : "Actual"}</th>
       ${forecast || inGame ? '<td colspan="2">'+names[actual.family]+'</td>' : ''}${!forecast ? '<td>'+actual.mph.toFixed(1)+'</td>' : ''}${coordinateCells(actual)}</tr>`);
-    const caption = inGame ? "This pitcher's game so far, with mean speed in mph and mean movement and location in inches" :
+    const caption = inGame ? summaryLabel+", with mean speed in mph and mean movement and location in inches" :
       forecast ? "Family probability and mean forecast coordinates in inches" : "Preset pitches in inches and miles per hour";
     return `<table aria-label="${caption}" class="${inGame ? "pc-game" : ""}">
       <thead><tr><th scope="col">${forecast || inGame ? "Pitch" : "Preset"}</th>${header}
@@ -176,12 +169,14 @@
       highlight();
     }
   });
-  function render(el, {actual, forecast, prior, cutoff, height, reference, series}) {
+  function render(el, {actual, forecast, prior, cutoff, height, reference, series, numbers, families, period, pitcher}) {
     if (root !== el) mount(el);
     const inGame = Array.isArray(series);
     if (inGame) forecast = null;
     const delivery = actual ? measure(actual) : null;
-    const points = (inGame ? series : forecast ? forecast.paths : reference).map((p,i)=>({...measure(p), number:i+1}));
+    const points = (inGame ? series : forecast ? forecast.paths : reference).map((p,i)=>({...measure(p), number:numbers?.[i]??i+1}));
+    const keys=families??(inGame?[...new Set(points.map(p=>p.family))]:Object.keys(lab.physics.presets));
+    if(!keys.includes(pinned))pinned=null;
     const groups = keys.map(family=>{
       const samples = points.filter(p=>p.family===family && (!forecast || p.weight>0));
       return {family, points:samples, before:family==="FF" ? prior : (1-prior)/2,
@@ -190,9 +185,11 @@
     const zone = lab.physics.zoneFor(height);
     root.querySelector(".pc-charts").innerHTML = [false,true].map(location =>
       chart(location,groups,delivery,zone,!!forecast,inGame)).join("");
-    root.querySelector(".pc-table").innerHTML = table(groups,delivery,cutoff,forecast,inGame);
+    const sample=period===""?"Current pitch only":`${points.length} ${points.length===1?"pitch":"pitches"} ${period??"so far"}`;
+    const summaryLabel=inGame?`${pitcher??"Pitcher"} · ${sample}`:"";
+    root.querySelector(".pc-table").innerHTML = table(groups,delivery,cutoff,forecast,inGame,summaryLabel);
     root.querySelector(".pc-note").textContent = inGame ?
-      `This pitcher has thrown ${points.length} ${points.length===1 ? "pitch" : "pitches"} so far. Each mark shows one pitch. Rows show average speed, movement and location by pitch type.` +
+      summaryLabel+". Rows show average speed, movement and location by pitch type." +
       (delivery ? " The ring marks the current "+names[delivery.family].toLowerCase()+"." : "") +
       " The zone is for the current hitter." : (forecast ?
       "Points show possible pitches. Percentages give likelihood. Coordinates average each family’s plotted paths." :

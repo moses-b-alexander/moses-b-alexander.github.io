@@ -30,12 +30,14 @@
 .diamond .occupied { background:var(--teal); border-color:var(--ink) }
 #replay-controls { margin:.65rem 0 .15rem; flex-wrap:wrap }
 #replay-controls :is(button,select),.pa-nav :is(button,select) { font-size:.875rem; padding:.15rem .5rem; min-height:2.16rem }
-#game-position { margin-left:auto; color:var(--muted); font-size:.875rem }
-#game-run { min-width:7em; background:var(--ink); color:var(--paper); border-color:var(--ink) }
+#replay-controls select { min-width:0; max-width:100%; cursor:pointer }
+#game-position { margin-left:auto; color:var(--muted); font-size:.875rem; text-align:right }
+#game-position small { display:block; font-size:.78rem }
+#game-run { min-width:8.5em; background:var(--ink); color:var(--paper); border-color:var(--ink) }
 #game-run:hover { opacity:.9 }
 #game-range { margin:0; display:block; width:100%; height:1.12rem; cursor:ew-resize }
 #game-panel :is(.selector select,.pa-nav select) { min-width:0; width:100%; font-weight:400 }
-#zone-restart { margin-bottom:.75rem }
+#zone-restart { margin-top:-.42rem }
 #game-panel .usage { font-size:.9375rem; padding:.24rem 0; border-bottom:1px solid var(--line) }
 #game-panel .usage span:first-child { flex:1 }
 #game-panel .usage strong { min-width:3.75em; text-align:right }
@@ -50,16 +52,22 @@
 #game-log button[aria-current] { box-shadow:inset 3px 0 var(--accent); font-weight:650 }
 #game-log button span:last-child { text-align:right }
 #inspect-game { width:100% }
-.arm { display:inline-block; width:.62rem; height:.62rem; vertical-align:middle; background:currentColor; margin:0 .42rem .12rem .1rem }
-.arm.FF { border-radius:50%; color:light-dark(#ac5100,#ffba59) }
-.arm.SL { color:light-dark(#7138a7,#c9aeff) }
-.arm.CH { transform:rotate(45deg); color:light-dark(#007765,#46dfbc) }
+.baseball .arm,#pitch-symbols .arm { display:inline-block; width:1rem; height:1rem; vertical-align:middle; color:var(--series); margin:0 .35rem .1rem 0 }
+#pitch-symbols { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap:.55rem 1rem; margin:.75rem 0 0 }
+#pitch-symbols b { display:inline-block; min-width:2em }
+#pitch-symbols .arm { width:1.35rem; height:1.35rem }
 #trail-key { display:inline-flex; flex-wrap:wrap; gap:.65rem; font-weight:650 }
-#trail-key .arm { color:inherit; margin:0; width:.48rem; height:.48rem }
+#trail-key span { gap:.15rem }
+#trail-key .arm { color:inherit; margin:0; width:.9rem; height:.9rem }
+#pitch-key .arm { color:inherit; margin:0 }
 .in-game .legend { padding:.24rem .4rem; background:#061e20cb; border-radius:.25rem; font-size:.8rem; gap:.35rem .6rem }
 .in-game .sample.swing { color:#c6f5ff }
 .in-game .stage { height:clamp(21rem,calc(100svh - 26rem),32rem) }
 .in-game .stats dd { font-size:clamp(1rem,2.4cqw,1.22rem); overflow-wrap:anywhere }
+@container(max-width:41rem) {
+  #pitcher-filter,#trail-scope { order:1; flex:1 0 42% }
+  #trail-scope { flex-basis:53% }
+}
 @container(max-width:35rem) {
   #scoreline { font-size:.85rem; padding:.4rem .5rem }
   #scoreline .score { font-size:.95rem }
@@ -70,10 +78,16 @@
   #trail-key { gap:.48rem }
 }
 @container(max-width:25rem) {
-  #game-position { flex-basis:100%; text-align:right; font-size:.78rem }
-  #replay-controls .inning-picker { margin-left:auto }
+  #game-position,#game-position small { font-size:.75rem }
+  #replay-controls select { font-size:clamp(.68rem,4cqw,.82rem); padding-inline:.12rem }
+  #game-run { min-width:7.75em }
   #scoreline { gap:.25rem; font-size:.8rem }
   #scoreline .score { font-size:.85rem }
+}
+@container(max-width:19rem) {
+  #scoreline { font-size:.72rem; padding-inline:.25rem }
+  #scoreline .score { font-size:.76rem }
+  #game-run { font-size:.76rem }
 }
 @media(max-width:58rem) {
   .in-game .stage { height:clamp(22rem,63vw,29rem) }

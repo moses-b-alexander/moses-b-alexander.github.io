@@ -148,17 +148,11 @@
       if(x>=-radius&&x<=ctx.w+radius&&y>=-radius&&y<=ctx.h+radius)
         markers.push({x,y,color,family:p.family});
     }
-    c.globalAlpha=.77;
+    c.globalAlpha=.92;
     c.lineWidth=.75;c.strokeStyle="#082022";
     for(const {x,y,color,family} of markers){
-      const r=radius;
       c.beginPath();
-      if(family==="FF")c.arc(x,y,r,0,tau);
-      else if(family==="SL")c.rect(x-r,y-r,2*r,2*r);
-      else {
-        const d=1.3*r;
-        c.moveTo(x-d,y);c.lineTo(x,y-d);c.lineTo(x+d,y);c.lineTo(x,y+d);c.closePath();
-      }
+      Lab.pitches.drawMarker(c,family,x,y,radius);
       c.fillStyle=color;c.fill();c.stroke();
     }
     c.restore();
@@ -584,7 +578,12 @@
       for(let t=0;t<end;t+=full||k<2?50:10){
         circle(pos(flight.at(t)),full?1.9:2.6,game?color:"#ffcf8a");
       }
-      circle(pos(flight.at(flight.plateTime)),4,"#163233",color,1.8);
+      const [x,y]=pos(flight.at(flight.plateTime));
+      if(game){
+        c.beginPath();
+        Lab.pitches.drawMarker(c,flight.family,x,y,4.5);
+        c.fillStyle="#163233";c.fill();c.strokeStyle=color;c.lineWidth=1.8;c.stroke();
+      }else circle([x,y],4,"#163233",color,1.8);
     }
     if(forecast) {
       for(const sample of cue)circle(pos(sample.pos),3.7,"#1a3334","#fcfff9",1.6);
@@ -676,7 +675,14 @@
     const px=x(time);
     line([[px,3],[px,y(0)]],ink,1.5);
     circle([px,5],4,ink);
-    if(showActual&&time<=traceEnd(flight,activeSwing))circle([px,y(flight.at(time)[2])],4,ball,game&&!dark?ink:panel,1.4);
+    if(showActual&&time<=traceEnd(flight,activeSwing)){
+      const py=y(flight.at(time)[2]);
+      if(game){
+        c.beginPath();
+        Lab.pitches.drawMarker(c,flight.family,px,py,4);
+        c.fillStyle=ball;c.fill();c.strokeStyle=dark?panel:ink;c.lineWidth=1.4;c.stroke();
+      }else circle([px,py],4,ball,panel,1.4);
+    }
     if(activeSwing&&time>=swing.start&&time<=swing.end)circle([px,y(swing.at(time).sweet[2])],4,bat,panel,1.4);
   }
 

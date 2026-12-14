@@ -14,9 +14,6 @@
 #comparison .pc-origin { stroke:var(--chart-rule,var(--control-border)); stroke-width:1.2 }
 #comparison .pc-zone { fill:var(--tint); stroke:var(--ink); stroke-width:1.6 }
 #comparison .pc-guide { stroke:var(--control-border); stroke-dasharray:3 3 }
-#comparison [data-family="FF"] { --series:light-dark(#ac5100,#ffba59) }
-#comparison [data-family="SL"] { --series:light-dark(#7138a7,#c9aeff) }
-#comparison [data-family="CH"] { --series:light-dark(#007765,#46dfbc) }
 #comparison .pc-group { cursor:pointer; color:var(--series) }
 #comparison .pc-vector { stroke:currentColor; stroke-width:2; stroke-linecap:round }
 #comparison .pc-preset { fill:var(--panel); stroke:currentColor; stroke-width:2.8 }
@@ -42,7 +39,8 @@
 #comparison tbody button svg { fill:var(--series) }
 #comparison tbody th,#comparison tbody td { padding-block:0 }
 #comparison tbody button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.19em }
-#comparison .pc-after { font-weight:650; background:linear-gradient(var(--series),var(--series)) left bottom / var(--mass) 2px no-repeat }
+#comparison .pc-after { font-weight:650 }
+#comparison .pc-forecast { background:linear-gradient(var(--series),var(--series)) left bottom / var(--mass) 2px no-repeat }
 #comparison .pc-short { display:none }
 #comparison .pc-game :is(th,td) { padding-inline:.32rem }
 #comparison .pc-game th:first-child { padding-left:0 }

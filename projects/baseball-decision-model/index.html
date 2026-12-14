@@ -14,16 +14,17 @@
   <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
   <script src="../../assets/portfolio/appearance.js?v=8"></script>
   <link rel="stylesheet" href="styles.css?v=4bd817db78d3">
-  <link rel="stylesheet" href="compare.css?v=90427963f1e0">
-  <link rel="stylesheet" href="replay.css?v=efd8532a80b6">
+  <link rel="stylesheet" href="compare.css?v=12f80eb79e06">
+  <link rel="stylesheet" href="replay.css?v=22ac992fcd9e">
   <script defer src="physics.js?v=096a15365b3e"></script>
+  <script defer src="pitches.js?v=65f4093a10b8"></script>
   <script defer src="perception.js?v=6ae6215a84c7"></script>
-  <script defer src="park.js?v=d8ce7051d6f4"></script>
-  <script defer src="scene.js?v=648cafe846af"></script>
-  <script defer src="compare.js?v=5468762279c6"></script>
-  <script defer src="game.js?v=cb34c573399b"></script>
-  <script defer src="replay.js?v=9f4b3d598b62"></script>
-  <script defer src="app.js?v=b0d80f174927"></script>
+  <script defer src="park.js?v=22248edbafce"></script>
+  <script defer src="scene.js?v=715743e397b4"></script>
+  <script defer src="compare.js?v=0c82a3e8735f"></script>
+  <script defer src="game.js?v=b730fe5f704e"></script>
+  <script defer src="replay.js?v=1f8178a3dbdf"></script>
+  <script defer src="app.js?v=988e7f5d0d70"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -92,7 +93,12 @@
           <button id="game-run">Play game</button>
           <button id="game-back" aria-label="Previous pitch" title="Previous pitch" data-icon="prev"></button>
           <button id="game-forward" aria-label="Next pitch" title="Next pitch" data-icon="next"></button>
-          <label for="inning" class="inning-picker"><select aria-label="Jump to half-inning" id="inning"></select></label>
+          <select id="pitcher-filter" aria-label="Follow a pitcher" title="Follow a pitcher"></select>
+          <select id="trail-scope" aria-label="History for field paths and comparison plots" title="History for field paths and comparison plots">
+            <option value="game">Game so far</option>
+            <option value="pa">This plate appearance</option>
+            <option value="none">Current pitch only</option>
+          </select>
           <output id="game-position" for="game-range"></output>
         </div>
         <input type="range" aria-label="Pitch in game" id="game-range" min="1" step="1">
@@ -237,22 +243,8 @@
     </aside>
     <aside id="game-panel" aria-label="Game controls" hidden>
       <div class="heading"><h2 id="log-title">Pitcher</h2><button id="new-game" class="subtle"><span data-icon="shuffle"></span>New game</button></div>
-      <label class="selector">Strike calls on takes
-        <select id="game-zone" aria-describedby="zone-restart">
-          <option value="plane">Mid-plate · original replay</option>
-          <option value="volume">3D zone · resimulate</option>
-        </select>
-      </label>
-      <p class="note" id="zone-restart">Changing the rule restarts this seed. Later pitches can change.</p>
-      <label class="selector">Jump to a player’s last pitch
+      <label class="selector" id="hitter-list" hidden>Jump to a hitter’s last pitch
         <select id="jump-player"></select>
-      </label>
-      <label class="selector">Show previous paths
-        <select id="trail-scope">
-          <option value="game">Game so far</option>
-          <option value="pa">This plate appearance</option>
-          <option value="none">None</option>
-        </select>
       </label>
       <div id="player-stats"></div>
       <label class="selector" id="swing-list" hidden>Review this hitter’s swings
@@ -266,6 +258,15 @@
       </div>
       <div id="game-log" aria-label="Pitches in this plate appearance"></div>
       <button id="inspect-game" class="outline">Open pitch in Physics</button>
+      <div class="heading position"><h2>Game setup</h2></div>
+      <label class="toggle"><input id="bullpen" type="checkbox" aria-describedby="zone-restart">Use relief pitchers</label>
+      <label class="selector">Strike calls on takes
+        <select id="game-zone" aria-describedby="zone-restart">
+          <option value="plane">Mid-plate</option>
+          <option value="volume">3D zone</option>
+        </select>
+      </label>
+      <p class="note" id="zone-restart">Changing either setting restarts this seed. Later pitches can change.</p>
       <p class="note" id="game-seed"></p>
     </aside>
     </div>
@@ -287,7 +288,7 @@
       <p>Moving across the rubber shifts release sideways by the same amount. Left and right follow the catcher’s view. Extension measures forward from the rubber. The release stays 72 inches high and 11 inches left of the pitcher’s position. We solve a new launch direction to keep the same speed and plate target. Horizontal approach is measured at mid-plate, positive to the catcher’s right.</p>
       <p>Choose Hitter and use the sliders to position the stance. The midpoint of the feet sets both distances. Box depth starts at mid-plate, and the gap starts at the nearest plate edge. Moving the hitter shifts the entire swing with its original timing. Horizontal aim is an adjustment from the centered stance. Intercept distance runs from the stance toward the mound. The event row always reports depth from mid-plate.</p>
       <h3>Field landmarks</h3>
-      <p>Choose Pitcher for the mound and Hitter for the batter’s box. Drag the 3D scene to turn or use 3B, Backstop and 1B. The distant park is an orientation guide with compressed distances. The clock is inactive after release. The close-up, strike zone and collision calculations use their own inch scale.</p>
+      <p>Drag the 3D scene to turn or use 3B, Backstop and 1B. The distant park and mound use compressed distances to help you orient yourself. Choose Mound for a closer look at the rubber and Full flight to see the whole delivery. The clock is inactive after release. The close-up, strike zone and collision calculations use their own inch scale.</p>
       <h3>Coordinates and calls</h3>
       <p>Horizontal position increases to the catcher's right. Height is above the ground. Depth runs toward the mound from mid-plate. Pitch targets and location plots show where the center crosses mid-plate.</p>
       <p>Physics and Hitter perception use the full space above the five sides of home plate. A pitch counts as a strike if any part of the ball touches that space during its free flight. A swing and miss is a strike anywhere. “If taken” shows what the call would have been without a swing.</p>
@@ -297,6 +298,9 @@
       <p>Purple lines show plausible paths, with a dashed line for a representative of the most likely family. Dots mark plate crossings and moving samples. The ranges cover the middle 80% of simulated arrivals at the chosen depth and positions at the plate.</p>
       <p>The contact estimate is the weighted share of forecast paths that touch this exact swing. The strike estimate uses the zone alone. Neither estimate includes motor error or the value of a hit.</p>
       <p>The forecast stays fixed while you scrub. Hitter perception hides the delivery and contact result until you overlay them. A swing you manually matched in Physics still carries your aim and timing.</p>
+      <h3>Pitch symbols</h3>
+      <p>Match a pitch by its shape, code or color. The current simulation throws four-seams, sliders and changeups. Six other symbols are reserved for future repertoires.</p>
+      <ul id="pitch-symbols"></ul>
       <h3>Movement within a pitch type</h3>
       <p>Compare pitches separates movement from location. Bend and lift measure how far the ball moves from a gravity-only flight with the same starting velocity. To change movement while holding the plate target and speed fixed, the pitcher must change launch direction.</p>
       <p>With variation on, each family has 9 possible movements. Across and vertical acceleration each have an assumed standard deviation of 25 in/s². Each axis takes its mean with probability ⅔, or a value 43.3 in/s² to either side with probability ⅙ each. The hitter updates the odds of all 27 possibilities using the cues. The movement menu changes just the delivery. Turn variation off to use only family averages for both the pitch and forecast.</p>
@@ -305,10 +309,11 @@
       <p>This synthetic pitcher has a 93.3 mph reference fastball. Each family has its own assumed release-speed range, enforced in the delivery and the forecasts. No tracking records or trained model are used.</p>
       <h3>Game replay</h3>
       <p>The original game calls takes at the middle of the plate, marked by the grid. Choose 3D zone to simulate the game again from the same seed. On a called strike, playback stops as the ball first touches the zone. A changed count can alter later pitches. Reset and game links restore the original rule.</p>
-      <p>Each side has one pitcher and 9 hitters. Play game advances through the full sequence. The controls below the field replay one pitch. The scoreboard gives the situation before that pitch and the log shows the outcome. The final score appears on the last pitch.</p>
+      <p>Each side starts with one pitcher and 9 hitters. Select Use relief pitchers in Game setup to simulate a game with pitching changes in the sixth and eighth innings. This restarts the game and can change the score and length.</p>
+      <p>All pitchers plays the game in order. Choose one pitcher to follow only their deliveries with the slider, arrows and playback. The smaller number gives the pitch’s position in the whole game. The controls below the field replay one pitch. The scoreboard gives the situation before that pitch and the log shows the outcome. The final score appears on the last pitch of the game.</p>
       <p>The game samples movement between the menu settings using two bounded triangular distributions. They have the same averages and standard deviations as the 9-point forecast approximation. A pitch opened in Physics keeps its exact game movement until you choose another.</p>
-      <p>Pitch paths groups earlier deliveries by pitcher. Swing paths follows the current hitter’s sweet spot across swings and skips takes. Jump to a player’s last pitch to see their history. Compare pitches summarizes the pitcher through the current pitch. Open a pitch in Physics to try another swing without changing the game.</p>
-      <p>The game uses synthetic hitters and a simple decision rule. It does not run the six-observation forecast or a trained policy. Contact uses the same bat and ball geometry as Physics. Outcomes after contact are sampled. Runners advance by hit length, with no steals or substitutions. Tied games continue with empty bases in extra innings.</p>
+      <p>Pitch paths groups earlier deliveries by pitcher. Swing paths follows the current hitter’s sweet spot across swings and skips takes. Choose This plate appearance to clear the paths, both comparison plots and their counts at the start of every plate appearance. Current pitch only isolates one delivery. Open a pitch in Physics to try another swing without changing the game.</p>
+      <p>The game uses synthetic hitters and a simple decision rule. It does not run the six-observation forecast or a trained policy. Contact uses the same bat and ball geometry as Physics. Outcomes after contact are sampled. Runners advance by hit length, with no steals or pinch runners. Tied games continue with empty bases in extra innings.</p>
     </div>
   </dialog>
 </body>

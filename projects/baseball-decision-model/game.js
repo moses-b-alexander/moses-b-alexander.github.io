@@ -8,12 +8,21 @@
     Math.min(hi, Math.max(lo, Math.round(value * step) / step));
   const hits = ["", "Single", "Double", "Triple", "Home run"];
 
-  // Index by batting side. The home pitcher works the top of every inning.
+  // Index by batting side. These synthetic profiles use FF/SL shares (the
+  // remainder is CH), a speed offset in mph and a multiplier on target error.
   const pitchers = {
-    top:    {ff:.54, slider:.30, speed:.7, rubberX:-5, extension:78},
-    bottom: {ff:.44, slider:.25, speed:-.6, rubberX:4, extension:72}
+    top: [
+      {id:"home-1", name:"Home starter",  ff:.54, slider:.30, speed: .7, rubberX:-5, extension:78, command:1},
+      {id:"home-2", name:"Home relief 1", ff:.38, slider:.46, speed: .1, rubberX:-2, extension:75, command:.94},
+      {id:"home-3", name:"Home relief 2", ff:.63, slider:.27, speed:1.5, rubberX:-7, extension:81, command:1.06}
+    ],
+    bottom: [
+      {id:"away-1", name:"Away starter",  ff:.44, slider:.25, speed:-.6, rubberX:4, extension:72, command:1},
+      {id:"away-2", name:"Away relief 1", ff:.41, slider:.18, speed:-.9, rubberX:1, extension:74, command:.90},
+      {id:"away-3", name:"Away relief 2", ff:.56, slider:.34, speed:1.2, rubberX:6, extension:77, command:1.03}
+    ]
   };
-  function generate(seed=271828, variable=true, {volumeZone=false}={}) {
+  function generate(seed=271828, variable=true, {volumeZone=false, bullpen=false}={}) {
     if (!Number.isSafeInteger(seed)) throw new RangeError("Expected an integer game seed.");
     const strike = volumeZone ? P.isVolumeStrike : P.isStrike;
     let state = seed >>> 0;
@@ -39,8 +48,7 @@
     let pa=1, inning=1, half="top";
     let s = {away:0, home:0, balls:0, strikes:0, outs:0, bases:0};
 
-    function delivery(batter) {
-      const arm = pitchers[half];
+    function delivery(batter, arm) {
       const ahead = s.strikes > s.balls;
       const choice = random() + (ahead ? .07 : s.balls > s.strikes ? -.08 : 0);
       const family = choice < arm.ff ? "FF" : choice < arm.ff + arm.slider ? "SL" : "CH";
@@ -50,8 +58,8 @@
       const side = random() < (family==="SL" ? .78 : family==="CH" ? .26 : .5) ? 1 : -1;
       const high = random() < (family==="FF" ? .73 : .18) ? 1 : -1;
       const edge = ahead && random() < .44 ? 11 : s.balls===3 ? 7 : 7.5;
-      const plateX = edge * side + 4.1*normal();
-      const plateZ = .4025*batter.height + edge * high + 4.7*normal();
+      const plateX = edge * side + 4.1*arm.command*normal();
+      const plateZ = .4025*batter.height + edge * high + 4.7*arm.command*normal();
       // Split a uniform 32-bit draw into two independent 16-bit quantiles.
       // The symmetric triangular approximation has mean 0, SD 1 and bounded
       // tails. This avoids quantizing all the game's breaks to the 3×3 grid.
@@ -111,7 +119,9 @@
     while (true) {
       const offense = half==="top" ? "away" : "home";
       const batter = next[half]+1;
-      const params = delivery(players[half][batter-1]);
+      // Change arms only between innings. The last reliever handles extras.
+      const arm = pitchers[half][!bullpen || inning<=5 ? 0 : inning<=7 ? 1 : 2];
+      const params = delivery(players[half][batter-1], arm);
       const {swung, contact, call:result} = play(params);
       const after = {...s};
       let call=result, runs=0, ended=false;
@@ -155,7 +165,12 @@
         after.balls=after.strikes=0;
         next[half]=batter%9;
       }
-      pitches.push({inning,half,batter,pa,...s,params,swung,contact,call,runs,ended,after});
+      const record = {inning,half,batter,pa,...s,params,swung,contact,call,runs,ended,after};
+      if (bullpen) {
+        record.pitcherId = arm.id;
+        record.pitcherName = arm.name;
+      }
+      pitches.push(record);
       if (ended) pa++;
       s=after;
       if (inning>=9 && half==="bottom" && s.home>s.away) break;

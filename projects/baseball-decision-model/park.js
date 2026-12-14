@@ -70,6 +70,34 @@
     rect(0,horizon,w,74,fade);
     rect(0,horizon-2,w,2,"#bc8d62ab");
 
+    // At the plate's inch scale the mound is far outside the close-up.
+    // Keep it on the center-field bearing in the compressed panorama.
+    // The Mound and Full flight cameras draw their own measured geometry.
+    if(camera.view==="3d"){
+      const center=x(0), radius=Math.max(23,scale*8.5);
+      if(center+radius>0&&center-radius<w){
+        const depth=radius*(.12+tilt*.0035);
+        const y=horizon+10+depth;
+        const oval=(dx,dy,rx,ry,paint)=>{
+          c.beginPath();
+          c.ellipse(center+dx,y+dy,rx,ry,0,0,Math.PI*2);
+          c.fillStyle=paint;c.fill();
+        };
+        oval(0,2,radius+2,depth+1,"#051e2099");
+        oval(0,0,radius,depth,gradient(y-depth,y+depth,[
+          [0,"#97603d"],[.32,"#cc9060"],[.64,"#ac7146"],[1,"#71452f"]
+        ]));
+        oval(0,-depth*.28,.64*radius,.66*depth,"#e7ad755e");
+        oval(0,depth*.2,.21*radius,.36*depth,"#74462d6b");
+        // The front of the rubber faces the plate. Its angle tracks yaw.
+        const a=yaw*Math.PI/180, half=Math.max(4,radius*.14);
+        const dx=half*Math.cos(a),dy=half*Math.sin(a)*depth/radius;
+        const rubber=y-depth*.36;
+        line([[center-dx,rubber-dy+1.5],[center+dx,rubber+dy+1.5]],"#623b2c",3.5);
+        line([[center-dx,rubber-dy],[center+dx,rubber+dy]],"#fff9e9",3);
+      }
+    }
+
     // A net and a stopped clock sit behind the catcher. No countdown runs
     // after release. The second clock is mounted on the center-field wall.
     for(const a of [0,180]){
