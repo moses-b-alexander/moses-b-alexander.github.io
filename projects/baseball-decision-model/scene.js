@@ -730,12 +730,29 @@
     let high=showActual?peak(flight):0;
     if(forecast)high=Math.max(high,...forecast.paths.map(peak),...cue.map(p=>p.pos[2]));
     if(activeSwing)high=Math.max(high,swing.at(swing.start).sweet[2],swing.at(swing.end).sweet[2]);
-    const maxZ=Math.max(80,high+5);
-    const x=t=>38+(w-55)*t/duration, y=z=>h-24-(h-36)*z/maxZ;
+    // In a blind forecast, infer the top guide only from the visible path.
+    // The scripted game uses the reference pitcher, independent of the batter.
+    const standing=showActual?(model.params.pitcherHeight??P.defaults.height):
+      P.geometryAtRelease(forecast.paths[0].release[2]).scale*P.defaults.height;
+    const top=standing+P.mound.height, zone=P.zoneFor(model.params.height);
+    const maxZ=Math.max(top,high+5);
+    const x=t=>38+(w-55)*t/duration, y=z=>h-24-(h-40)*z/maxZ;
+    const label=showActual?top+" in":"≈"+Math.round(top)+"″";
+    const inches=z=>Math.round(z*1000)/1000;
+    const summary="Height in inches since release. "+(showActual?"":"Estimated ")+
+      "pitcher plus mound "+inches(top)+". Strike zone "+inches(zone.bottom)+" to "+inches(zone.top)+". Dirt at zero.";
+    if(canvas.title!==summary){
+      canvas.title=summary;
+      canvas.setAttribute?.("aria-label",summary);
+    }
     line([[38,y(0)],[38,6]],grid);
-    for(const height of [0,36,72]) {
-      const v=y(height);line([[38,v],[w-17,v]],grid);
-      text(height+(height===72?" in":""),[32,v],muted,"right");
+    for(const [height,tick,dashed] of [[top,label,false],[zone.top,zone.top.toFixed(2),true],
+      [zone.bottom,zone.bottom.toFixed(2),true],[0,"0",false]]) {
+      const v=y(height);
+      c.globalAlpha=dashed?.65:1;
+      line([[38,v],[w-17,v]],dashed?muted:grid,1,dashed?[5,4]:[]);
+      c.globalAlpha=1;
+      c.textAlign="right";c.fillStyle=muted;c.fillText(tick,33,v,32);
     }
     const step=w<450?200:100;
     for(let t=0;t<=duration;t+=step)text(t+(t===0?" ms":""),[x(t),h-9],muted);

@@ -96,7 +96,7 @@
 .baseball .transport :is(button,select) { min-height:2.25rem; font-size:.875rem; padding-inline:.58rem }
 #clock { font-weight:650; margin:0 .28rem; min-width:4.65em }
 #jump { margin-left:auto }
-.baseball .plot { height:6.3rem; margin-top:.5rem; position:relative }
+.baseball .plot { height:max(7.5rem,116px); margin-top:.5rem; position:relative }
 #scrub { position:absolute; top:0; left:38px; width:calc(100% - 55px); height:100%; margin:0; opacity:0; appearance:none; cursor:ew-resize }
 #scrub::-webkit-slider-thumb { width:0; appearance:none }
 #scrub::-moz-range-thumb { width:0; border:0 }
