@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Watch full synthetic exhibitions with recorded ball and bat paths, from pitch release to the first field event.">
+  <title>Baseball exhibitions · Physics replay</title>
+  <link rel="stylesheet" href="../../assets/portfolio/footer.css">
+  <link rel="stylesheet" href="../../assets/portfolio/site.css?v=4">
+  <link rel="stylesheet" href="../../assets/portfolio/appearance.css?v=12">
+  <link id="dark-palette" rel="stylesheet" href="../../assets/portfolio/dark.css" media="screen and (prefers-color-scheme: dark)">
+  <script src="../../assets/portfolio/appearance.js?v=8"></script>
+  <link rel="stylesheet" href="gen06.css?v=520490f1eef3">
+  <script defer src="gen06-catalog.js?v=7e178fd7f7dc"></script>
+  <script defer src="gen06-field.js?v=1c1c515e4109"></script>
+  <script defer src="gen06.js?v=446ee72c4992"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="global-header">
+    <div class="global-bar">
+      <nav class="global-links" aria-label="Main navigation">
+        <a href="/index.html">Home</a>
+        <div class="project-navigation">
+          <button type="button" class="project-toggle" id="project-toggle" aria-current="location" aria-expanded="false" aria-controls="project-links" hidden>Projects</button>
+          <div class="project-links" id="project-links">
+            <a href="/projects/air-pollution-forecasting/index.html">Air Pollution Forecasting</a>
+            <a href="/projects/football-play-generation/index.html">Football Play Generation</a>
+            <a href="/projects/cincog/missing-letters-probabilities/index.html">Missing Letters Probabilities</a>
+          </div>
+        </div>
+        <a href="/miscellaneous/index.html">Miscellaneous</a>
+      </nav>
+      <div class="appearance-controls" role="group" aria-label="Appearance">
+        <select id="font" aria-label="Font" hidden>
+          <option value="serif">Serif</option><option value="system">System sans</option><option value="mono">Monospace</option>
+        </select>
+        <div class="theme-controls" id="theme-control" role="group" aria-label="Theme" hidden>
+          <button type="button" id="theme" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+            <svg class="theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1a9 9 0 1 0 10 10Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="mast">
+      <div><a href="index.html">← Baseball decision model</a><h1>Exhibition replays</h1></div>
+      <div class="pick">
+        <label>Dataset<select id="version"></select></label>
+        <label>Sampling<select id="exposure"><option value="population">Population</option><option value="training">Coverage-weighted</option></select></label>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to view these recorded games.</noscript>
+    <div id="status" role="status">Loading the recording…</div>
+    <div id="viewer" hidden>
+      <section class="scoreboard" aria-label="Game state">
+        <div class="score"><span>Away</span><b id="away"></b><i>–</i><b id="home"></b><span>Home</span></div>
+        <span id="inning"></span><span id="count"></span><span id="outs"></span>
+        <div id="bases" role="img"><i></i><i></i><i></i></div><span id="match"></span>
+      </section>
+      <div class="layout">
+        <section class="screen" aria-label="Physics player">
+          <div class="stage">
+            <canvas id="field" width="900" height="510" aria-label="Recorded path of the ball and bat"></canvas>
+            <span id="angle"></span><span id="clock"></span>
+          </div>
+          <div class="controls">
+            <div class="time"><label for="motion">Pitch time</label><input type="range" id="motion" min="0" step="0.1" value="0"><button id="moment">At plate</button></div>
+            <div class="transport">
+              <button class="primary" id="play">Play game</button>
+              <button id="once">Replay pitch</button>
+              <select id="speed" aria-label="Playback speed"><option value="0.125">⅛×</option><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+              <select id="camera" aria-label="Camera"><option value="auto">Auto camera</option><option value="plate">Catcher</option><option value="side">Side</option><option value="park">Field</option></select>
+            </div>
+          </div>
+        </section>
+        <aside aria-label="Pitch details">
+          <div class="badge" id="number"></div>
+          <h2 id="family"></h2>
+          <div id="velocity"></div>
+          <div id="ruling"></div>
+          <div id="impact"></div>
+          <div class="jump">
+            <label for="half">Half-inning</label><select id="half"></select>
+            <label for="appearance">Plate appearance</label><select id="appearance"></select>
+            <div class="pair"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+            <button id="contact">Next contact ↗</button>
+          </div>
+        </aside>
+      </div>
+      <div class="progress"><label for="pitch">Game pitch</label><input id="pitch" type="range" min="1" value="1"><output id="where" for="pitch"></output></div>
+      <div class="ledger">
+        <h2>Pitch log</h2><select id="filter" aria-label="Filter pitch log"><option value="all">All pitches</option><option value="contact">Contact</option><option value="swings">Swings</option><option value="runs">Scoring plays</option></select>
+        <span id="summary"></span>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Pitch</th><th>Inning</th><th>Batter</th><th>Count</th><th>Type</th><th>mph</th><th>Result</th><th>Score</th></tr></thead><tbody id="log"></tbody></table></div>
+      <p id="tags"></p>
+      <details><summary>How the exhibition was made</summary>
+        <p>Each round contains 609 simulated opportunities. We chose the 18 hitters with the most opportunities and set two nine-player lineups. Pitchers rotate by opportunity. Population mode shuffles each batter’s pitches uniformly. Coverage mode gives rarer locations and profiles a greater chance of appearing early. When a batter runs out of pitches, their deck is shuffled again.</p>
+        <p>Six observations in the first 120 ms inform the swing decision. An available swing is chosen when the estimated chance of a strike reaches 50%. Count affects scoring only. A cyan trail shows the pitch. Amber follows the batted ball. Auto camera moves to the field after contact. The replay uses recorded Julia positions, with interpolation between frames.</p>
+        <p>Nine fixed fielders can catch the ball. The simulation stops at a catch, wall or first ground contact. A catch is an out. A fair fence clearance is a home run and a fair wall hit is a double. We score fair landings under 120 feet as outs, from 120 to under 330 as singles and farther as doubles. This approximates fielding and runner advancement. No throws or bounces are simulated.</p>
+        <p>Pitch and swing entropy summarize pairs of motion features on fixed grids. The three pitch families have equal weight. These figures describe the source dataset. The game is a sample. Timing and movement are synthetic. Family spin estimates use <a href="https://doi.org/10.17632/xfnz6mkdzm.3">N. David Pifer’s college scrimmage tracking data, V3</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <p>Use the arrow keys for pitches and Space for playback. The address bar links to the selected game and pitch.</p>
+      </details>
+    </div>
+  </main>
+  <footer class="portfolio-footer">© 2026 Moses B. Alexander</footer>
+</body>
+</html>
